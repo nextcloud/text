@@ -11,7 +11,7 @@ namespace OCA\Text\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -34,32 +34,32 @@ class Version030201Date20201116123153 extends SimpleMigrationStep {
 		if (!$schema->hasTable('text_documents')) {
 			// Recreate table from the first migration since we cannot alter the autoincrement on the id column with oracle
 			$table = $schema->createTable('text_documents');
-			$table->addColumn('id', Types::BIGINT, [
+			$table->addColumn('id', ColumnType::Bigint, [
 				'notnull' => true,
 				'unsigned' => true,
 			]);
-			$table->addColumn('current_version', Types::BIGINT, [
+			$table->addColumn('current_version', ColumnType::Bigint, [
 				// 'notnull' => true,
 				'notnull' => false,
 				'default' => 0,
 				'unsigned' => true,
 			]);
-			$table->addColumn('last_saved_version', Types::BIGINT, [
+			$table->addColumn('last_saved_version', ColumnType::Bigint, [
 				// 'notnull' => true,
 				'notnull' => false,
 				'default' => 0,
 				'unsigned' => true,
 			]);
-			$table->addColumn('last_saved_version_time', Types::BIGINT, [
+			$table->addColumn('last_saved_version_time', ColumnType::Bigint, [
 				'length' => 20,
 				'unsigned' => true,
 			]);
-			$table->addColumn('last_saved_version_etag', Types::STRING, [
+			$table->addColumn('last_saved_version_etag', ColumnType::String, [
 				'notnull' => false,
 				'length' => 64,
 				'default' => ''
 			]);
-			$table->addColumn('base_version_etag', Types::STRING, [
+			$table->addColumn('base_version_etag', ColumnType::String, [
 				'notnull' => false,
 				'length' => 64,
 				'default' => ''
