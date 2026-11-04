@@ -70,7 +70,7 @@ class VersionsControllerTest extends TestCase {
 		$userFolder = $this->createMock(IUserFolder::class);
 		$userFolder->method('getRelativePath')->with('/alice/files/Notes/plan.md')->willReturn('/Notes/plan.md');
 		$this->rootFolder->method('getUserFolder')->with('alice')->willReturn($userFolder);
-		$versions = [new VersionEnd('current', 2000, 30, '', 'alice', 'Alice'), new VersionEnd('1000', 1000, 20, 'Draft', 'bob', 'Bob')];
+		$versions = [new VersionEnd('current', 2000, 30, '', 'alice', 'Alice', null), new VersionEnd('1000', 1000, 20, 'Draft', 'bob', 'Bob', null)];
 		$this->versionAccessService->method('resolveFile')->with($user, 42)->willReturn($file);
 		$this->versionAccessService->method('listVersions')->with($user, $file)->willReturn($versions);
 		$this->versionAccessService->method('hasVersions')->willReturn(true);

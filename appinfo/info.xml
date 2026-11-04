@@ -15,7 +15,7 @@
 - **💾 Open format:** Files are saved as [Markdown](https://en.wikipedia.org/wiki/Markdown), so you can edit them from any other text app too.
 - **✊ Strong foundation:** We use [🐈 tiptap](https://tiptap.scrumpy.io) which is based on [🦉 ProseMirror](https://prosemirror.net) – huge thanks to them!
 	]]></description>
-	<version>10.0.0-dev.4</version>
+	<version>10.0.0-dev.5</version>
 	<licence>agpl</licence>
 	<author mail="jus@bitgrid.net">Julius Härtl</author>
 	<namespace>Text</namespace>
@@ -50,5 +50,8 @@
 			<step>OCA\Text\Migration\ResetSessionsBeforeYjs</step>
 			<step>OCA\Text\Migration\QueueReleaseAbandonedLocks</step>
 		</post-migration>
+		<uninstall>
+			<step>OCA\Text\Migration\PurgeVersionSummaries</step>
+		</uninstall>
 	</repair-steps>
 </info>

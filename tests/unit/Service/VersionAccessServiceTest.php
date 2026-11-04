@@ -32,6 +32,7 @@ class VersionAccessServiceTest extends TestCase {
 	private IRootFolder&MockObject $rootFolder;
 	private IVersionManager&MockObject $versionManager;
 	private IUserManager&MockObject $userManager;
+	private FileService&MockObject $fileService;
 	private IUserFolder&MockObject $userFolder;
 	private IUser&MockObject $user;
 	private ContainerInterface&MockObject $container;
@@ -42,6 +43,7 @@ class VersionAccessServiceTest extends TestCase {
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->versionManager = $this->createMock(IVersionManager::class);
 		$this->userManager = $this->createMock(IUserManager::class);
+		$this->fileService = $this->createMock(FileService::class);
 		$this->userFolder = $this->createMock(IUserFolder::class);
 		$this->user = $this->createMock(IUser::class);
 
@@ -55,6 +57,7 @@ class VersionAccessServiceTest extends TestCase {
 			$this->rootFolder,
 			$this->container,
 			$this->userManager,
+			$this->fileService,
 		);
 	}
 
@@ -98,8 +101,12 @@ class VersionAccessServiceTest extends TestCase {
 		return $version;
 	}
 
-	public function testResolvesAReadableMarkdownFile(): void {
-		$file = $this->file();
+	/**
+	 * @testWith ["text/markdown"]
+	 *           ["text/x-web-markdown"]
+	 */
+	public function testResolvesAReadableMarkdownFile(string $mime): void {
+		$file = $this->file($mime);
 		$this->userFolder->method('getFirstNodeById')->with(42)->willReturn($file);
 
 		$this->assertSame($file, $this->service->resolveFile($this->user, 42));
@@ -122,14 +129,41 @@ class VersionAccessServiceTest extends TestCase {
 	 * @param list<bool> $encryptedParents
 	 */
 	public function testRefuses(string $node, string $mime = 'text/markdown', bool $readable = true, array $encryptedParents = [false]): void {
-		$this->userFolder->method('getFirstNodeById')->with(42)->willReturn(match ($node) {
+		$found = match ($node) {
 			'file' => $this->file($mime, $readable, $encryptedParents),
 			'folder' => $this->createMock(Folder::class),
 			'none' => null,
-		});
+		};
+		$this->userFolder->method('getFirstNodeById')->with(42)->willReturn($found);
+		$this->userFolder->method('getById')->with(42)->willReturn($found === null ? [] : [$found]);
 
 		$this->expectException(NotFoundException::class);
 		$this->service->resolveFile($this->user, 42);
+	}
+
+	public function testSendsNothingOfAShareWithoutDownloads(): void {
+		$file = $this->file();
+		$this->userFolder->method('getFirstNodeById')->willReturn($file);
+		$this->userFolder->method('getById')->willReturn([$file]);
+		$this->fileService->method('isDownloadDisabled')->with($file)->willReturn(true);
+
+		// Its versions are still listed, as in the Versions tab
+		$this->assertSame($file, $this->service->resolveFile($this->user, 42));
+		$this->expectException(NotFoundException::class);
+		$this->service->resolveSendableFile($this->user, 42);
+	}
+
+	public function testUsesAnyMountThatAllowsIt(): void {
+		// The same file shared twice: read-only without downloads first, then normally
+		$hidden = $this->file(readable: false);
+		$noDownloads = $this->file();
+		$usable = $this->file();
+		$this->userFolder->method('getFirstNodeById')->with(42)->willReturn($hidden);
+		$this->userFolder->method('getById')->with(42)->willReturn([$hidden, $noDownloads, $usable]);
+		$this->fileService->method('isDownloadDisabled')->willReturnCallback(fn (File $file) => $file === $noDownloads);
+
+		$this->assertSame($noDownloads, $this->service->resolveFile($this->user, 42));
+		$this->assertSame($usable, $this->service->resolveSendableFile($this->user, 42));
 	}
 
 	public function testListsTheCurrentFileFirstAndVersionsNewestFirst(): void {
@@ -159,6 +193,7 @@ class VersionAccessServiceTest extends TestCase {
 			'label' => '',
 			'author' => ['id' => 'bob', 'displayName' => 'Bob'],
 		], $ends[0]->jsonSerialize());
+		$this->assertNull($ends[0]->version);
 		$this->assertNull($ends[1]->jsonSerialize()['author']);
 		$this->assertSame(['id' => 'alice', 'displayName' => 'Alice'], $ends[2]->jsonSerialize()['author']);
 		$this->assertSame('First draft', $ends[2]->label);
@@ -168,12 +203,63 @@ class VersionAccessServiceTest extends TestCase {
 	public function testListsOnlyTheCurrentFileWithoutVersions(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \OCP\AppFramework\QueryException('IVersionManager'));
-		$disabled = new VersionAccessService($this->rootFolder, $container, $this->userManager);
+		$disabled = new VersionAccessService($this->rootFolder, $container, $this->userManager, $this->fileService);
 		// A storage that keeps no versions
 		$this->versionManager->method('getVersionsForFile')->willThrowException(new BackendNotFoundException('No backend'));
 
 		$this->assertFalse($disabled->hasVersions());
 		$this->assertSame(['current'], array_map(fn (VersionEnd $end) => $end->id, $disabled->listVersions($this->user, $this->file())));
 		$this->assertSame(['current'], array_map(fn (VersionEnd $end) => $end->id, $this->service->listVersions($this->user, $this->file())));
+	}
+
+	public function testResolvesTheCurrentFileByItsRevisionToo(): void {
+		$file = $this->file();
+		$versions = [new VersionEnd('current', 3000, 300, '', null, null, null), new VersionEnd('1000', 1000, 100, '', null, null, null)];
+
+		$this->assertSame('current', $this->service->resolveEnd($file, $versions, '3000')->id);
+		$this->assertSame('1000', $this->service->resolveEnd($file, $versions, '1000')->id);
+		$this->expectException(\OCA\Text\Exception\VersionNotFoundException::class);
+		$this->service->resolveEnd($file, $versions, '999');
+	}
+
+	public function testReadsAnEndUpToALimit(): void {
+		$file = $this->file();
+		$file->method('fopen')->willReturnCallback(fn () => $this->stream('# Current'));
+		$version = $this->version(1000, 100);
+		// Collectives reads its current page as a version backed by the live file too
+		$this->versionManager->method('read')->with($version)->willReturnCallback(fn () => $this->stream('# Old'));
+
+		$this->assertSame('# Current', $this->service->read($file, new VersionEnd('current', 3000, 9, '', null, null, null), 9));
+		$this->assertNull($this->service->read($file, new VersionEnd('current', 3000, 9, '', null, null, null), 8));
+		$this->assertSame('# Old', $this->service->read($file, new VersionEnd('1000', 1000, 5, '', null, null, $version), 100));
+	}
+
+	public static function dataUnreadable(): array {
+		return [
+			'a version it cannot read' => [false],
+			'a version that expired since it was listed' => [true],
+		];
+	}
+
+	/**
+	 * @dataProvider dataUnreadable
+	 */
+	public function testRefusesAVersionItCannotRead(bool $expired): void {
+		$version = $this->version(1000, 100);
+		$read = $this->versionManager->method('read');
+		$expired ? $read->willThrowException(new NotFoundException('expired')) : $read->willReturn(false);
+
+		$this->expectException(\OCA\Text\Exception\VersionNotFoundException::class);
+		$this->service->read($this->file(), new VersionEnd('1000', 1000, 5, '', null, null, $version), 100);
+	}
+
+	/**
+	 * @return resource
+	 */
+	private function stream(string $content) {
+		$stream = fopen('php://memory', 'r+');
+		fwrite($stream, $content);
+		rewind($stream);
+		return $stream;
 	}
 }

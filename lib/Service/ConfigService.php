@@ -11,12 +11,15 @@ use OCA\Text\AppInfo\Application;
 use OCP\Config\IUserConfig;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IDBConnection;
+use OCP\IUser;
 
 class ConfigService {
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly IUserConfig $userConfig,
 		private readonly IConfig $config,
+		private readonly IDBConnection $db,
 	) {
 	}
 
@@ -60,5 +63,43 @@ class ConfigService {
 	public function getOfflineReadonlyDelay(): int {
 		// Default to 20 seconds
 		return $this->appConfig->getValueInt(Application::APP_NAME, 'offline_readonly_delay', 5 * 60);
+	}
+
+	/**
+	 * @param bool $fresh Read the stored value, not the one cached for this request
+	 */
+	public function isVersionSummariesEnabled(bool $fresh = false): bool {
+		if (!$fresh) {
+			return $this->appConfig->getValueBool(Application::APP_NAME, 'version_summaries_enabled');
+		}
+		// One row, without emptying the cache of every app's config
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('configvalue')
+			->from('appconfig')
+			->where($qb->expr()->eq('appid', $qb->createNamedParameter(Application::APP_NAME)))
+			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('version_summaries_enabled')));
+		$result = $qb->executeQuery();
+		$value = $result->fetchOne();
+		$result->closeCursor();
+		return in_array(strtolower((string)$value), ['1', 'true', 'yes', 'on'], true);
+	}
+
+	/**
+	 * Whether this user may see and ask for summaries at all: the feature is
+	 * on, and core's rule for guests lets them use AI
+	 */
+	public function isVersionSummariesAvailableFor(?IUser $user): bool {
+		if ($user === null || !$this->isVersionSummariesEnabled()) {
+			return false;
+		}
+		if ($this->appConfig->getValueString('core', 'ai.taskprocessing_guests', 'false') === 'true') {
+			return true;
+		}
+		// The guests app's backend, which core's rule refers to
+		return $user->getBackendClassName() !== 'Guests';
+	}
+
+	public function setVersionSummariesEnabled(bool $enabled): void {
+		$this->appConfig->setValueBool(Application::APP_NAME, 'version_summaries_enabled', $enabled);
 	}
 }
