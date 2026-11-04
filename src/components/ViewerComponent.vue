@@ -16,19 +16,16 @@
 		:mime />
 	<SourceView
 		v-else
+		:content
 		:fileid
-		:filename
-		:isEncrypted
 		:mime
-		:source
 		v-bind="$attrs"
-		@loaded="onLoadedHandler"
 		@edit="toggleEdit" />
 </template>
 
 <script setup lang="ts">
 import { getSharingToken } from '@nextcloud/sharing/public'
-import { computed, onMounted, provide, ref, useAttrs, useTemplateRef } from 'vue'
+import { computed, onMounted, provide, ref, useTemplateRef } from 'vue'
 import EditorReloader from './EditorReloader.vue'
 import SourceView from './SourceView.vue'
 
@@ -42,7 +39,8 @@ const props = defineProps<{
 	active?: boolean
 	shareToken?: string
 	mime?: string | undefined
-	source?: string | undefined
+	/** Text of the file, shown where it is only read */
+	content?: string | undefined
 	isEmbedded?: boolean
 	forceSource?: boolean
 	onLoadedHandler?: () => void
@@ -52,14 +50,7 @@ provide('isEmbedded', props.isEmbedded)
 
 const hasToggledInteractiveEmbedding = ref(false)
 
-const attrs = useAttrs()
-const isEncrypted = computed(() => Boolean(attrs.e2EeIsEncrypted))
-
-const useSourceView = computed(() => props.source
-	&& (!props.fileid
-		|| props.isEmbedded
-		|| props.forceSource
-		|| isEncrypted.value)
+const useSourceView = computed(() => (props.isEmbedded || props.forceSource)
 	&& !hasToggledInteractiveEmbedding.value)
 
 onMounted(() => {
