@@ -23,6 +23,9 @@ vi.mock('@nextcloud/sharing/public', () => ({ isPublicShare: () => false }))
 const base = { source: 'https://cloud.example/v/1', encodedSource: 'https://cloud.example/v/1', path: '/plan.md' } as unknown as IFile
 const file = { source: 'https://cloud.example/f/plan.md', encodedSource: 'https://cloud.example/f/plan.md', path: '/plan.md' } as unknown as IFile
 
+// A file as the server sends it
+const bytes = (text: string) => new TextEncoder().encode(text).buffer
+
 // Let a load that just started fetch both files and compare them
 async function settle() {
 	await new Promise((resolve) => setTimeout(resolve))
@@ -38,15 +41,15 @@ afterEach(() => {
 describe('useSharedComparison', () => {
 	it('shows only the latest of overlapping reloads', async () => {
 		let late!: (data: string) => void
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: 'newest', headers: {} })
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: bytes('newest'), headers: {} })
 		const reloaded = { ...file, source: 'https://cloud.example/f/reloaded.md' } as unknown as IFile
 		const scope = effectScope()
 		const comparison = scope.run(() => useSharedComparison(base, reloaded))!
 		await settle()
 
 		// The first reload still fetches the newer file when the second one ends
-		get.mockResolvedValueOnce({ data: 'old', headers: {} }).mockReturnValueOnce(new Promise((resolve) => {
-			late = (data) => resolve({ data, headers: {} })
+		get.mockResolvedValueOnce({ data: bytes('old'), headers: {} }).mockReturnValueOnce(new Promise((resolve) => {
+			late = (data) => resolve({ data: bytes(data), headers: {} })
 		}) as never)
 		comparison.reload()
 		await settle()
@@ -61,7 +64,7 @@ describe('useSharedComparison', () => {
 
 	it('loads the file again only once the viewer shows a newer state than the one it loaded', async () => {
 		// The editor the comparison replaces saved the file, so the viewer shows it at its new etag
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: new TextEncoder().encode('text').buffer, headers: { etag: '"after-save"' } })
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: bytes('text'), headers: { etag: '"after-save"' } })
 		const current = (etag: string) => ({ ...file, fileid: 13, attributes: { etag } }) as unknown as IFile
 		const scope = effectScope()
 		scope.run(() => useSharedComparison(base, current('"before-save"')))
@@ -78,7 +81,7 @@ describe('useSharedComparison', () => {
 	})
 
 	it('loads the newer file once every editor closing on it has saved it', async () => {
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: 'saved', headers: {} })
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: bytes('saved'), headers: {} })
 		const source = 'https://cloud.example/remote.php/dav/files/alice/Notes/edited.md'
 		const edited = { ...file, source, encodedSource: source, path: '/Notes/edited.md', fileid: 7 } as unknown as IFile
 		const version = 'https://cloud.example/remote.php/dav/versions/alice/versions/7/100'
@@ -109,7 +112,7 @@ describe('useSharedComparison', () => {
 		// A save the server refused, as after a conflict or a lost write permission
 		['saved nothing to the file', 10, () => Promise.resolve(false)],
 	])('shows its error when the editor it replaces %s, and loads the file as the server has it when opened again', async (_, fileid, closing) => {
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: 'server', headers: {} })
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: bytes('server'), headers: {} })
 		const edited = { ...file, source: `https://cloud.example/f/${fileid}.md`, encodedSource: `https://cloud.example/f/${fileid}.md`, fileid } as unknown as IFile
 		trackClosingSave(fileid, closing())
 		const scope = effectScope()
@@ -136,7 +139,7 @@ describe('useSharedComparison', () => {
 		trackClosingSave(12, new Promise<boolean>(() => {}))
 		vi.spyOn(axios, 'get').mockImplementation(async (url: string) => url.includes('/ocs/v2.php/apps/text/versions/12')
 			? { data: { ocs: { data: { path: '/Notes/plan.md', versions: [], versionsAvailable: true } } } }
-			: { data: url.endsWith('/100') ? 'older' : 'newer', headers: {} })
+			: { data: bytes(url.endsWith('/100') ? 'older' : 'newer'), headers: {} })
 		const scope = effectScope()
 		const comparison = scope.run(() => useSharedComparison(version(100), version(200)))!
 		await settle()
