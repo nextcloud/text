@@ -37,6 +37,7 @@ const config = createAppConfig(
 		viewer: path.join(__dirname, 'src', 'viewer.js'),
 		editor: path.join(__dirname, 'src', 'editor.js'),
 		init: path.join(__dirname, 'src', 'init.js'),
+		'version-summaries': path.join(__dirname, 'src', 'versionSummary', 'sidebarEntry.ts'),
 	},
 	{
 		createEmptyCSSEntryPoints: true,
