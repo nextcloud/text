@@ -11,7 +11,7 @@ namespace OCA\Text\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType as SchemaColumnType;
 use OCP\Migration\Attributes\AddColumn;
 use OCP\Migration\Attributes\ColumnType;
 use OCP\Migration\IOutput;
@@ -23,7 +23,7 @@ class Version100000Date20261011000000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 		$table = $schema->getTable('text_documents');
 		if (!$table->hasColumn('last_attachment_cleanup')) {
-			$table->addColumn('last_attachment_cleanup', Types::BIGINT, [
+			$table->addColumn('last_attachment_cleanup', SchemaColumnType::Bigint, [
 				'notnull' => true,
 				'default' => 0,
 				'unsigned' => true,

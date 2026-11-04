@@ -11,7 +11,7 @@ namespace OCA\Text\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType as SchemaColumnType;
 use OCP\Migration\Attributes\AddColumn;
 use OCP\Migration\Attributes\ColumnType;
 use OCP\Migration\IOutput;
@@ -26,7 +26,7 @@ class Version040100Date20240611165300 extends SimpleMigrationStep {
 		if ($schema->hasTable('text_steps')) {
 			$table = $schema->getTable('text_steps');
 			if (!$table->hasColumn('timestamp')) {
-				$table->addColumn('timestamp', Types::BIGINT, [
+				$table->addColumn('timestamp', SchemaColumnType::Bigint, [
 					'notnull' => true,
 					'length' => 6,
 					'default' => 0,

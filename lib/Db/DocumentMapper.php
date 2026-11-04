@@ -49,7 +49,7 @@ class DocumentMapper extends QBMapper {
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->gt('id', $qb->createNamedParameter($documentId, IQueryBuilder::PARAM_INT)))
-			->orderBy('id', 'ASC')
+			->orderBy('id', \SortDirection::Ascending)
 			->setMaxResults($limit);
 		return $this->findEntities($qb);
 	}

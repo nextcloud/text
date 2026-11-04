@@ -93,7 +93,7 @@ class YjsMessage {
 	 */
 	public function isUpdate(): bool {
 		if ($this->getYjsMessageType() === self::YJS_MESSAGE_SYNC) {
-			if (in_array($this->getYjsSyncType(), [self::YJS_MESSAGE_SYNC_STEP2, self::YJS_MESSAGE_SYNC_UPDATE])) {
+			if (in_array($this->getYjsSyncType(), [self::YJS_MESSAGE_SYNC_STEP2, self::YJS_MESSAGE_SYNC_UPDATE], true)) {
 				return true;
 			}
 		}

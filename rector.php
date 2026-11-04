@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Nextcloud\Rector\Set\NextcloudSets;
 use Rector\Config\RectorConfig;
+use Rector\Renaming\Rector\Name\RenameClassRector;
 
 return RectorConfig::configure()
 	->withPaths([
@@ -20,6 +21,12 @@ return RectorConfig::configure()
 	->withTypeCoverageLevel(0)
 	->withSets([
 		NextcloudSets::NEXTCLOUD_35,
+	])
+	->withSkip([
+		// Drives the private OC\DB\Connection, which still throws Doctrine exceptions
+		RenameClassRector::class => [
+			__DIR__ . '/tests/unit/Migration/TextStepsIndexOracleTest.php',
+		],
 	])
 	->withDeadCodeLevel(0)
 	->withCodeQualityLevel(0);

@@ -354,7 +354,7 @@ class AttachmentController extends ApiController implements ISessionAwareControl
 	 * @return string
 	 */
 	private function getSecureMimeType(string $mimetype): string {
-		if (in_array($mimetype, self::IMAGE_MIME_TYPES)) {
+		if (in_array($mimetype, self::IMAGE_MIME_TYPES, true)) {
 			return $mimetype;
 		}
 		return $this->mimeTypeDetector->getSecureMimeType($mimetype);
