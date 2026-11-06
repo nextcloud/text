@@ -11,16 +11,17 @@ import type { ErrorType } from '../types/ErrorType.ts'
 import type { Lock } from '../types/Lock.ts'
 import type { GuestSession, Session, UserSession } from '../types/Session.ts'
 import type { Step } from '../types/Step.ts'
+import type { SessionTransport } from './SessionTransport.ts'
 
 import mitt from 'mitt'
-import { close, closeViaSendBeacon } from '../apis/connect.ts'
-import { push, sync } from '../apis/sync.ts'
+import { closeViaSendBeacon } from '../apis/connect.ts'
 import { logger } from '../helpers/logger.js'
 import { awarenessSteps } from '../helpers/steps.ts'
 import { documentStateToStep } from '../helpers/yjs.ts'
 import { ERROR_TYPE } from '../types/ErrorType.ts'
 import Outbox from './Outbox.ts'
 import PollingBackend from './PollingBackend.ts'
+import { browserSessionTransport } from './SessionTransport.ts'
 
 /**
  * Timeout after which the editor will consider a document without changes being synced as idle
@@ -100,14 +101,18 @@ class SyncService {
 	#openConnection: () => Promise<OpenData>
 	#lastStepPush = Date.now()
 	#pushing?: Promise<void>
+	readonly transport: SessionTransport
 
 	constructor({
 		connection,
 		openConnection,
+		transport = browserSessionTransport,
 	}: {
 		connection: ShallowRef<Connection | undefined>
 		openConnection: () => Promise<OpenData>
+		transport?: SessionTransport
 	}) {
+		this.transport = transport
 		this.connection = connection
 		this.#openConnection = openConnection
 	}
@@ -201,6 +206,21 @@ class SyncService {
 		return this.#pushing
 	}
 
+	async drain() {
+		clearInterval(this.#sendIntervalId)
+		this.#sendIntervalId = undefined
+		for (let pass = 0; pass < 32; pass++) {
+			if (!this.hasActiveConnection()) {
+				throw new Error('No active Text session')
+			}
+			if (!this.#pushing && !this.#outbox.hasPending) {
+				return this.version
+			}
+			await (this.#pushing ?? this.sendStepsNow())
+		}
+		throw new Error('Text updates did not drain')
+	}
+
 	async #push() {
 		clearInterval(this.#sendIntervalId)
 		this.#sendIntervalId = undefined
@@ -209,7 +229,7 @@ class SyncService {
 			return
 		}
 		const sendable = this.#outbox.getDataToSend()
-		return push(this.connection, {
+		return this.transport.push(this.connection, {
 			version: this.version,
 			...sendable,
 		})
@@ -330,7 +350,7 @@ class SyncService {
 			return
 		}
 		try {
-			await sync(connection, { version: this.version })
+			await this.transport.sync(connection, { version: this.version })
 		} catch (err) {
 			const status = (err as { response?: { status?: number } }).response?.status
 			if (status && [403, 404, 412].includes(status) && this.connection.value === connection) {
@@ -344,6 +364,9 @@ class SyncService {
 	 * Close the session while the page unloads
 	 */
 	closeViaSendBeacon() {
+		if (this.transport !== browserSessionTransport) {
+			return
+		}
 		if (this.connection.value && closeViaSendBeacon(this.connection.value)) {
 			this.invalidateSession()
 		}
@@ -359,7 +382,7 @@ class SyncService {
 		this.bus.emit('close')
 
 		if (activeConnection) {
-			await close(activeConnection)
+			await this.transport.close(activeConnection)
 				// Log and ignore possible network issues.
 				.catch((e) => {
 					logger.info('Failed to close connection.', { e })
