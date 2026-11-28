@@ -61,19 +61,6 @@ const config = createAppConfig(
 			plugins: [webpackStats(), rewriteMiddlewarePlugin],
 			build: {
 				cssCodeSplit: true,
-				rollupOptions: {
-					output: {
-						manualChunks: (id) => {
-							// Make the emoji related dependencies a custom chunk to reduce the size of the RichText chunk
-							if (
-								id.includes('emoji-mart-vue')
-								|| id.includes('emoji-datasource')
-							) {
-								return 'emoji-picker'
-							}
-						},
-					},
-				},
 			},
 			server: {
 				allowedHosts: [
