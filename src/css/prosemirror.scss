@@ -4,6 +4,7 @@
  */
 
 @use 'sass:selector';
+@use './preview.scss' as *;
 
 /**
  *
@@ -135,7 +136,7 @@ div.ProseMirror {
 		}
 	}
 
-	a {
+	a:not(:where(#{$in-preview})) {
 		color: var(--color-primary-element);
 		text-decoration: underline;
 		padding: 0.5em 0;
@@ -375,7 +376,7 @@ div.ProseMirror {
 	--table-color-background-hover: var(--color-primary-element-light);
 	--table-border-radius: var(--border-radius);
 
-	table {
+	table:not(:where(#{$in-preview})) {
 		border-spacing: 0;
 		width: 100%;
 		table-layout: auto;
@@ -385,8 +386,8 @@ div.ProseMirror {
 			margin-top: 1em;
 		}
 
-		td,
-		th {
+		td:not(:where(#{$in-preview})),
+		th:not(:where(#{$in-preview})) {
 			border: 1px solid var(--table-color-border);
 			border-left: 0;
 			vertical-align: top;
@@ -394,21 +395,21 @@ div.ProseMirror {
 			&:first-child {
 				border-left: 1px solid var(--table-color-border);
 			}
-			* {
+			*:not(:where(#{$in-preview})) {
 				z-index: 3;
 			}
 		}
-		td {
+		td:not(:where(#{$in-preview})) {
 			border-top: 0;
 			color: var(--color-main-text);
 			position: relative;
 			padding: calc((var(--default-clickable-area) - var(--default-font-size) * 1.5) / 2) 0.75em;
 
-			p:last-child {
+			p:last-child:not(:where(#{$in-preview})) {
 				margin-bottom: 0;
 			}
 		}
-		th {
+		th:not(:where(#{$in-preview})) {
 			font-weight: normal;
 			border-bottom-color: var(--table-color-heading-border);
 			color: var(--table-color-heading);
@@ -417,7 +418,7 @@ div.ProseMirror {
 				display: flex;
 			}
 		}
-		tr {
+		tr:not(:where(#{$in-preview})) {
 			background-color: var(--table-color-background);
 			&:hover,
 			&:active,
@@ -426,7 +427,7 @@ div.ProseMirror {
 			}
 		}
 
-		tr:first-child {
+		tr:first-child:not(:where(#{$in-preview})) {
 			th:first-child {
 				border-top-left-radius: var(--table-border-radius);
 			}
@@ -435,7 +436,7 @@ div.ProseMirror {
 			}
 		}
 
-		tr:last-child {
+		tr:last-child:not(:where(#{$in-preview})) {
 			td:first-child {
 				border-bottom-left-radius: var(--table-border-radius);
 			}
@@ -444,7 +445,7 @@ div.ProseMirror {
 			}
 		}
 
-		.selectedCell:after {
+		.selectedCell:not(:where(#{$in-preview})):after {
 			background: var(--color-background-dark);
 			content: '';
 			left: 0;
