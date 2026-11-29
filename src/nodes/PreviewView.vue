@@ -112,10 +112,10 @@ export default {
 	object-fit: contain;
 }
 
-// Align in upper right corner of preview image
+// Align in upper end corner of preview image
 .link-preview-header {
 	position: absolute;
-	right: 12px;
+	inset-inline-end: 12px;
 	// margin-top and border of preview a.widget-default container + 8px
 	top: calc((var(--default-grid-baseline, 4px) * 3) + 2px + 10px);
 
