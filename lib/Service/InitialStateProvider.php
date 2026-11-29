@@ -13,12 +13,10 @@ use OCP\TaskProcessing\IManager;
 class InitialStateProvider {
 	private const array ASSISTANT_TASK_TYPES = [
 		'core:text2text',
-		'core:text2text:formalization',
-		'core:text2text:headline',
-		'core:text2text:reformulation',
-		'core:text2text:simplification',
+		'core:text2text:changetone',
+		'core:text2text:improve',
+		'core:text2text:proofread',
 		'core:text2text:summary',
-		'core:text2text:topics',
 	];
 
 	public function __construct(
