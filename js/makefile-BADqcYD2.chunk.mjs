@@ -1,0 +1,2 @@
+import{a as c}from"./index-BGYdx1QX.chunk.mjs";import{r as f}from"./makefile-B-S9j5GT.chunk.mjs";function s(r,a){for(var o=0;o<a.length;o++){const t=a[o];if(typeof t!="string"&&!Array.isArray(t)){for(const e in t)if(e!=="default"&&!(e in r)){const n=Object.getOwnPropertyDescriptor(t,e);n&&Object.defineProperty(r,e,n.get?n:{enumerable:!0,get:()=>t[e]})}}}return Object.freeze(Object.defineProperty(r,Symbol.toStringTag,{value:"Module"}))}var i=f();const l=c(i),m=s({__proto__:null,default:l},[i]);export{m};
+//# sourceMappingURL=makefile-BADqcYD2.chunk.mjs.map

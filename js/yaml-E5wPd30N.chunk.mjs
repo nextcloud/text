@@ -1,0 +1,2 @@
+import{a as i}from"./index-BGYdx1QX.chunk.mjs";import{r as c}from"./yaml-98Prrxe1.chunk.mjs";function s(r,a){for(var o=0;o<a.length;o++){const t=a[o];if(typeof t!="string"&&!Array.isArray(t)){for(const e in t)if(e!=="default"&&!(e in r)){const n=Object.getOwnPropertyDescriptor(t,e);n&&Object.defineProperty(r,e,n.get?n:{enumerable:!0,get:()=>t[e]})}}}return Object.freeze(Object.defineProperty(r,Symbol.toStringTag,{value:"Module"}))}var f=c();const l=i(f),y=s({__proto__:null,default:l},[f]);export{y};
+//# sourceMappingURL=yaml-E5wPd30N.chunk.mjs.map
