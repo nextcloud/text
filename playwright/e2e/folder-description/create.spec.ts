@@ -6,8 +6,9 @@
 import { expect, mergeTests } from '@playwright/test'
 import { test as editorTest } from '../../support/fixtures/editor.ts'
 import { test as randomUserTest } from '../../support/fixtures/random-user.ts'
+import { test as textAssetsTest } from '../../support/fixtures/text-assets.ts'
 
-const test = mergeTests(editorTest, randomUserTest)
+const test = mergeTests(editorTest, randomUserTest, textAssetsTest)
 
 test('from new menu', async ({ page, editor }) => {
 	await page.goto('apps/files')
@@ -20,4 +21,17 @@ test('from new menu', async ({ page, editor }) => {
 	await expect(page
 		.locator('[data-cy-files-list-row-name="Readme.md"]')
 		.getByLabel('Actions')).toBeVisible()
+})
+
+test('loads the editor only once a description exists', async ({ page, editor, getLoadedTextAssetsSize }) => {
+	await page.goto('apps/files')
+	await page.waitForLoadState('networkidle')
+	expect(await getLoadedTextAssetsSize()).toBeLessThan(2_000_000)
+
+	await page.getByRole('button', { name: 'New' }).click()
+	await page.getByRole('menuitem', { name: 'Add folder description' }).click()
+	await editor.content.click()
+	await editor.typeHeading('Hello world')
+	await expect(editor.getHeading({ name: 'Hello world' })).toBeVisible()
+	expect(await getLoadedTextAssetsSize()).toBeGreaterThan(2_000_000)
 })
