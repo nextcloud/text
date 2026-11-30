@@ -32,7 +32,8 @@ const widget = `<div>${getContent('widget')}</div><div class="ProseMirror">${get
  */
 function getContentStyles(page: Page, id: string) {
 	return page.evaluate((id) => {
-		const style = (part: string) => getComputedStyle(document.getElementById(`${id}-${part}`)!)
+		const style = (part: string) =>
+			getComputedStyle(document.getElementById(`${id}-${part}`)!)
 		return {
 			link: style('link').textDecorationLine === 'underline',
 			table: style('table').marginBottom !== '0px',
@@ -48,7 +49,9 @@ test.beforeEach(async ({ baseURL, editor, page, user }) => {
 				file: {
 					id: 'file',
 					hasInteractiveView: false,
-					callback: (el: HTMLElement) => { el.innerHTML = html },
+					callback: (el: HTMLElement) => {
+						el.innerHTML = html
+					},
 					onDestroy: () => {},
 				},
 			},
@@ -64,18 +67,38 @@ test.beforeEach(async ({ baseURL, editor, page, user }) => {
 	await expect(editor.content.locator('#widget-link')).toBeVisible()
 })
 
-test('Content styles apply to the document, but not to its link previews', async ({ editor, page }) => {
-	await expect(editor.content.locator('a[href="https://cloud.test"]')).toHaveCSS('text-decoration-line', 'underline')
-	await expect(editor.content.getByRole('cell', { name: 'Cell' }).first()).toHaveCSS('border-bottom-style', 'solid')
+test('Content styles apply to the document, but not to its link previews', async ({
+	editor,
+	page,
+}) => {
+	await expect(editor.content.locator('a[href="https://cloud.test"]')).toHaveCSS(
+		'text-decoration-line',
+		'underline',
+	)
+	await expect(
+		editor.content.getByRole('cell', { name: 'Cell' }).first(),
+	).toHaveCSS('border-bottom-style', 'solid')
 
-	expect(await getContentStyles(page, 'widget')).toEqual({ link: false, table: false, cell: false })
+	expect(await getContentStyles(page, 'widget')).toEqual({
+		link: false,
+		table: false,
+		cell: false,
+	})
 })
 
-test('Content styles apply to an editor inside of a link preview', async ({ page }) => {
-	expect(await getContentStyles(page, 'nested')).toEqual({ link: true, table: true, cell: true })
+test('Content styles apply to an editor inside of a link preview', async ({
+	page,
+}) => {
+	expect(await getContentStyles(page, 'nested')).toEqual({
+		link: true,
+		table: true,
+		cell: true,
+	})
 })
 
-test('Content styles leave the row actions of a table to the table', async ({ editor }) => {
+test('Content styles leave the row actions of a table to the table', async ({
+	editor,
+}) => {
 	const rowActions = editor.content.locator('td.row-actions').first()
 
 	await expect(rowActions).toHaveCSS('position', 'sticky')
