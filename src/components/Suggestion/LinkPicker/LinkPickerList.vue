@@ -6,7 +6,9 @@
 	<SuggestionListWrapper
 		ref="suggestionList"
 		:command="command"
+		:editor="editor"
 		:items="items"
+		:label="t('text', 'Smart Picker')"
 		@select="(item) => $emit('select', item)">
 		<template #default="{ item }">
 			<div class="link-picker__item" :data-key="item.key">
@@ -38,6 +40,11 @@ export default {
 
 		command: {
 			type: Function,
+			required: true,
+		},
+
+		editor: {
+			type: Object,
 			required: true,
 		},
 	},
