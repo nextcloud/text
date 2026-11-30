@@ -43,6 +43,7 @@ describe('SuggestionListWrapper', () => {
 	const pressKey = (key: string) => mounted().vm.onKeyDown({ event: new KeyboardEvent('keydown', { key }) })
 
 	beforeEach(() => {
+		Element.prototype.scrollIntoView = vi.fn()
 		editor = createCustomEditor('<p>Hello world</p>', [])
 		wrapper = createWrapper({ editor })
 	})
@@ -70,6 +71,56 @@ describe('SuggestionListWrapper', () => {
 		await mounted().vm.$nextTick()
 		expect(options().map((option) => option.attributes('aria-selected'))).toEqual(['false', 'true', 'false'])
 		expect(editorAttribute('aria-activedescendant')).toBe(options()[1]?.attributes('id'))
+	})
+
+	it('scrolls the selected option into view', async () => {
+		pressKey('ArrowUp')
+		await vi.waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' }))
+		const scrolled = vi.mocked(Element.prototype.scrollIntoView).mock.contexts.at(-1) as Element
+		expect(scrolled.textContent).toBe('Third')
+	})
+
+	describe('groups', () => {
+		const groupedItems = [
+			{ label: 'First', suggestGroup: 'Suggestions' },
+			{ label: 'Second', suggestGroup: 'Formatting' },
+			{ label: 'Third', suggestGroup: 'Formatting' },
+		]
+		const groups = () => mounted().findAll('[role="group"]')
+
+		it('shows a labelled group per group name', () => {
+			mounted().unmount()
+			wrapper = createWrapper({ editor, items: groupedItems })
+			expect(groups().map((group) => {
+				const heading = mounted().get(`#${group.attributes('aria-labelledby')}`)
+				return [heading.text(), group.findAll('[role="option"]').map((option) => option.text())]
+			})).toEqual([
+				['Suggestions', ['First']],
+				['Formatting', ['Second', 'Third']],
+			])
+		})
+
+		it('keeps option indices across groups', async () => {
+			mounted().unmount()
+			wrapper = createWrapper({ editor, items: groupedItems })
+			pressKey('ArrowDown')
+			pressKey('ArrowDown')
+			await mounted().vm.$nextTick()
+			expect(editorAttribute('aria-activedescendant')).toBe(options()[2]?.attributes('id'))
+			expect(options()[2]?.text()).toBe('Third')
+		})
+
+		it('shows no groups for items without group names', () => {
+			expect(groups()).toHaveLength(0)
+			expect(mounted().find('.suggestion-list__group').exists()).toBe(false)
+		})
+
+		it('shows no groups if some items have no group name', () => {
+			mounted().unmount()
+			wrapper = createWrapper({ editor, items: [...groupedItems, { label: 'Fourth' }] })
+			expect(groups()).toHaveLength(0)
+			expect(options()).toHaveLength(4)
+		})
 	})
 
 	it('uses unique ids per list', () => {
