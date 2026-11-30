@@ -1,0 +1,8 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+// Content of a link preview, which its app styles, except for the content of an editor embedded there.
+// Use it in :where(), so that the rules for the document don't get more specific than those of other components.
+$in-preview: "[data-text-el='preview'] *:not([data-text-el='preview'] div.ProseMirror *)";
