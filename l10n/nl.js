@@ -24,7 +24,7 @@ OC.L10N.register(
     "Read-only permission cannot save document changes. Please reload the page." : "Met alleen leesrechten kunnen wijzigingen in het document niet worden opgeslagen. Herlaad de pagina.",
     "Readme" : "Leesmij",
     "Text" : "Tekst",
-    "📝 Collaborative document editing" : "Gezamenlijke documentbewerking",
+    "📝 Collaborative document editing" : "📝 Gezamenlijke documentbewerking",
     "** 📝 Collaborative document editing!**\n\n- **📝 Focused writing:** No distractions, only the formatting you need.\n- **🙋 Work together:** Share and collaborate with friends and colleagues, no matter if they use Nextcloud or not!\n- **💾 Open format:** Files are saved as [Markdown](https://en.wikipedia.org/wiki/Markdown), so you can edit them from any other text app too.\n- **✊ Strong foundation:** We use [🐈 tiptap](https://tiptap.scrumpy.io) which is based on [🦉 ProseMirror](https://prosemirror.net) – huge thanks to them!" : "** 📝 Gezamenlijke documentbewerking!**\n\n- **📝 Gericht schrijven:** Geen afleiding, alleen de edit mogelijkheden die je nodig hebt.\n- **🙋 Werk samen:** Deel en werk samen met vrienden en collega's, of je nu Nextcloud gebruikt of niet!\n- **💾 Open formaat:** Bestanden worden bewaard als [Markdown] (https://en.wikipedia.org/wiki/Markdown), je kan ze bewerken met elke andere tekst app.\n- **✊ Sterke basis:** We gebruiken [🐈 tiptap](https://tiptap.scrumpy.io) welke gebaseerd is op [🦉 ProseMirror](https://prosemirror.net) – Credits voor hen!",
     "Your editing permissions have been revoked. The document is now read-only." : "Je bewerkingsrechten zijn ingetrokken. Het document is nu alleen-lezen.",
     "You now have edit permissions for this document." : "Je hebt nu bewerkingsrechten voor dit document.",
