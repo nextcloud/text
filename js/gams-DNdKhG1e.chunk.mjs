@@ -1,0 +1,2 @@
+import{a}from"./index-BJJomqv5.chunk.mjs";import{r as c}from"./gams-ja02EC4u.chunk.mjs";function p(r,f){for(var o=0;o<f.length;o++){const e=f[o];if(typeof e!="string"&&!Array.isArray(e)){for(const t in e)if(t!=="default"&&!(t in r)){const n=Object.getOwnPropertyDescriptor(e,t);n&&Object.defineProperty(r,t,n.get?n:{enumerable:!0,get:()=>e[t]})}}}return Object.freeze(Object.defineProperty(r,Symbol.toStringTag,{value:"Module"}))}var i=c();const l=a(i),g=p({__proto__:null,default:l},[i]);export{g};
+//# sourceMappingURL=gams-DNdKhG1e.chunk.mjs.map

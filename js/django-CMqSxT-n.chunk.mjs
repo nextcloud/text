@@ -1,0 +1,2 @@
+import{a as i}from"./index-BJJomqv5.chunk.mjs";import{r as c}from"./django-la5rzxnI.chunk.mjs";function s(r,a){for(var o=0;o<a.length;o++){const e=a[o];if(typeof e!="string"&&!Array.isArray(e)){for(const t in e)if(t!=="default"&&!(t in r)){const n=Object.getOwnPropertyDescriptor(e,t);n&&Object.defineProperty(r,t,n.get?n:{enumerable:!0,get:()=>e[t]})}}}return Object.freeze(Object.defineProperty(r,Symbol.toStringTag,{value:"Module"}))}var f=c();const p=i(f),d=s({__proto__:null,default:p},[f]);export{d};
+//# sourceMappingURL=django-CMqSxT-n.chunk.mjs.map
