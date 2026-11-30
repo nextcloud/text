@@ -4,20 +4,34 @@
 -->
 
 <template>
-	<div class="suggestion-list">
+	<div
+		:id="listId"
+		class="suggestion-list"
+		role="listbox"
+		:aria-label="label">
 		<template v-if="hasResults">
-			<div v-for="(groupItems, key, groupIndex) in itemGroups" :key="key">
-				<div v-if="hasGroups" class="suggestion-list__group">
+			<div
+				v-for="(groupItems, key, groupIndex) in itemGroups"
+				:key="key"
+				:role="hasGroups ? 'group' : 'none'"
+				:aria-labelledby="hasGroups ? `${listId}-group-${groupIndex}` : undefined">
+				<div
+					v-if="hasGroups"
+					:id="`${listId}-group-${groupIndex}`"
+					class="suggestion-list__group">
 					{{ key }}
 				</div>
 				<div
 					v-for="(item, index) in groupItems"
+					:id="optionId(combineIndex(groupIndex, index))"
 					:key="combineIndex(groupIndex, index)"
 					class="suggestion-list__item"
 					:class="{
 						'is-selected':
 							combineIndex(groupIndex, index) === selectedIndex,
 					}"
+					role="option"
+					:aria-selected="String(combineIndex(groupIndex, index) === selectedIndex)"
 					@click="selectItem(combineIndex(groupIndex, index))">
 					<slot
 						:item="item"
@@ -27,7 +41,12 @@
 				</div>
 			</div>
 		</template>
-		<div v-else class="suggestion-list__item is-empty">
+		<div
+			v-else
+			class="suggestion-list__item is-empty"
+			role="option"
+			aria-disabled="true"
+			aria-selected="false">
 			{{ t('text', 'No suggestion found') }}
 		</div>
 	</div>
@@ -35,6 +54,8 @@
 
 <script>
 import { t } from '@nextcloud/l10n'
+
+let listCount = 0
 
 export default {
 	name: 'SuggestionListWrapper',
@@ -49,12 +70,27 @@ export default {
 			type: Function,
 			required: true,
 		},
+
+		/**
+		 * Editor whose input is completed by the list. Gets the ARIA attributes
+		 * that point screen readers to the list and the selected option.
+		 */
+		editor: {
+			type: Object,
+			default: null,
+		},
+
+		label: {
+			type: String,
+			required: true,
+		},
 	},
 
 	emits: ['select'],
 
 	data() {
 		return {
+			listId: `text-suggestion-list-${++listCount}`,
 			selectedIndex: 0,
 		}
 	},
@@ -93,6 +129,10 @@ export default {
 			return groups
 		},
 
+		activeDescendant() {
+			return this.hasResults ? this.optionId(this.selectedIndex) : null
+		},
+
 		combineIndex() {
 			return (groupIndex, index) => {
 				const previousItemCount = Object.values(this.itemGroups)
@@ -110,10 +150,44 @@ export default {
 			this.selectedIndex = 0
 			this.$el.scrollTop = 0
 		},
+
+		activeDescendant(id) {
+			this.setEditorAttribute('aria-activedescendant', id)
+		},
+	},
+
+	mounted() {
+		this.setEditorAttribute('aria-controls', this.listId)
+		this.setEditorAttribute('aria-autocomplete', 'list')
+		this.setEditorAttribute('aria-haspopup', 'listbox')
+		this.setEditorAttribute('aria-activedescendant', this.activeDescendant)
+	},
+
+	beforeUnmount() {
+		for (const name of ['aria-controls', 'aria-autocomplete', 'aria-haspopup', 'aria-activedescendant']) {
+			this.setEditorAttribute(name, null)
+		}
 	},
 
 	methods: {
 		t,
+
+		optionId(index) {
+			return `${this.listId}-option-${index}`
+		},
+
+		setEditorAttribute(name, value) {
+			const dom = this.editor?.view?.dom
+			if (!dom) {
+				return
+			}
+			if (value === null) {
+				dom.removeAttribute(name)
+			} else {
+				dom.setAttribute(name, value)
+			}
+		},
+
 		onKeyDown({ event }) {
 			// Ignore any key modifier combinations
 			if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) {
