@@ -13,11 +13,7 @@
 		:data-text-action-entry="actionEntry.key"
 		:name="actionEntry.label"
 		:open="menuOpen"
-		@update:open="
-			(open) => {
-				menuOpen = menuOpen || open
-			}
-		">
+		@update:open="onUpdateOpen">
 		<template #icon>
 			<component
 				:is="icon"
@@ -159,6 +155,19 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Show the "Link to website" button instead of the URL input whenever the menu opens
+		 *
+		 * @param {boolean} open New open state reported by the menu
+		 */
+		onUpdateOpen(open) {
+			if (open) {
+				this.isInputMode = false
+				this.href = ''
+			}
+			this.menuOpen = this.menuOpen || open
+		},
+
 		/**
 		 * Open dialog and ask user which file to link to
 		 * Triggered by the "link file" button
