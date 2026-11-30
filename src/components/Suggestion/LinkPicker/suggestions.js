@@ -93,6 +93,9 @@ export default () => createSuggestions({
 			commandChain.run()
 			return
 		}
+		// Removing the query closes the suggestion before the picker dialog opens.
+		// The cursor stays where the result gets inserted, also with remote changes in the meantime.
+		editor.commands.deleteRange(range)
 		getLinkWithPicker(props.providerId, true)
 			.then((link) => {
 				const isUrl = isValidUrl(link)
@@ -103,7 +106,7 @@ export default () => createSuggestions({
 					editor
 						.chain()
 						.focus()
-						.insertContentAt(range, content + ' ')
+						.insertContent(content + ' ')
 						.run()
 					return
 				}
@@ -111,12 +114,12 @@ export default () => createSuggestions({
 				editor
 					.chain()
 					.focus()
-					.deleteRange(range)
 					.insertPreview(link)
 					.run()
 			})
 			.catch((error) => {
 				logger.error('Smart picker promise rejected', error)
+				editor.commands.focus()
 			})
 	},
 	items: ({ editor, query }) => {
