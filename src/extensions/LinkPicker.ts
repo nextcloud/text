@@ -29,6 +29,19 @@ export interface LinkPickerOptions {
 	suggestion: Omit<SuggestionOptions, 'editor'>
 }
 
+/**
+ * Text that was selected when the link picker got opened. It ends at the trigger character.
+ */
+export interface SelectedText {
+	length: number
+	text: string
+}
+
+interface LinkPickerTrigger {
+	pos: number
+	selectedText: SelectedText | null
+}
+
 interface LinkPickerState {
 	active: boolean
 	range: Range
@@ -41,10 +54,10 @@ const TRIGGER_CHAR = '/'
 export const LinkPickerPluginKey = new PluginKey<LinkPickerState>('linkPicker')
 
 /**
- * Position of the trigger character inserted by `openLinkPicker`, or `null`.
+ * Trigger character inserted by `openLinkPicker`, or `null`.
  * Only kept while the cursor is in the query following that trigger character.
  */
-export const LinkPickerTriggerKey = new PluginKey<number | null>('linkPickerTrigger')
+export const LinkPickerTriggerKey = new PluginKey<LinkPickerTrigger | null>('linkPickerTrigger')
 
 /**
  * Start of the suggestion text in front of the cursor
@@ -79,6 +92,7 @@ export default Extension.create<LinkPickerOptions>({
 	name: 'linkPicker',
 
 	addOptions() {
+		const linkPickerSuggestions = suggestions()
 		return {
 			suggestion: {
 				char: TRIGGER_CHAR,
@@ -90,9 +104,14 @@ export default Extension.create<LinkPickerOptions>({
 						return false
 					}
 					return suggestionStart(state, [' ']) === range.from
-						|| LinkPickerTriggerKey.getState(state) === range.from
+						|| LinkPickerTriggerKey.getState(state)?.pos === range.from
 				},
-				...suggestions(),
+				...linkPickerSuggestions,
+				command: ({ editor, range, props }) => {
+					const trigger = LinkPickerTriggerKey.getState(editor.state)
+					const selectedText = trigger?.pos === range.from ? trigger.selectedText : null
+					linkPickerSuggestions.command({ editor, range, props, selectedText })
+				},
 			},
 		}
 	},
@@ -100,14 +119,17 @@ export default Extension.create<LinkPickerOptions>({
 	addCommands() {
 		return {
 			openLinkPicker: () => ({ state, tr, dispatch }) => {
-				const { to } = tr.selection
+				const { from, to, empty } = tr.selection
 				if (!isAllowedAt(state, to)) {
 					return false
 				}
 				if (dispatch) {
+					const selectedText = tr.selection instanceof TextSelection && !empty
+						? { length: to - from, text: tr.doc.textBetween(from, to, '\n') }
+						: null
 					tr.insertText(TRIGGER_CHAR, to)
 						.setSelection(TextSelection.create(tr.doc, to + TRIGGER_CHAR.length))
-						.setMeta(LinkPickerTriggerKey, { pos: to })
+						.setMeta(LinkPickerTriggerKey, { pos: to, selectedText })
 				}
 				return true
 			},
@@ -120,7 +142,7 @@ export default Extension.create<LinkPickerOptions>({
 			Escape: () => {
 				const { state } = this.editor
 				const picker = LinkPickerPluginKey.getState(state)
-				if (!picker?.active || LinkPickerTriggerKey.getState(state) !== picker.range.from) {
+				if (!picker?.active || LinkPickerTriggerKey.getState(state)?.pos !== picker.range.from) {
 					return false
 				}
 				return this.editor.commands.deleteRange(picker.range)
@@ -131,24 +153,22 @@ export default Extension.create<LinkPickerOptions>({
 	addProseMirrorPlugins() {
 		return [
 			// Needs to come before the suggestion plugin, which reads its state in `allow`
-			new Plugin<number | null>({
+			new Plugin<LinkPickerTrigger | null>({
 				key: LinkPickerTriggerKey,
 				state: {
 					init: () => null,
-					apply: (tr, pos, oldState, newState) => {
+					apply: (tr, trigger, oldState, newState) => {
 						const meta = tr.getMeta(LinkPickerTriggerKey)
 						if (meta) {
-							return meta.pos
+							return meta
 						}
-						if (pos === null || tr.getMeta(LinkPickerPluginKey)?.exit) {
+						if (trigger === null || tr.getMeta(LinkPickerPluginKey)?.exit) {
 							return null
 						}
 						const start = suggestionStart(newState, null)
 						// Remote changes replace the whole document, but keep the cursor in place
-						if (isChangeOrigin(tr)) {
-							return start
-						}
-						return start === tr.mapping.map(pos) ? start : null
+						const isSameTrigger = isChangeOrigin(tr) || start === tr.mapping.map(trigger.pos)
+						return start !== null && isSameTrigger ? { ...trigger, pos: start } : null
 					},
 				},
 			}),
