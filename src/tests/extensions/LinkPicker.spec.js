@@ -3,12 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { Extension } from '@tiptap/core'
 import { CodeBlock } from '@tiptap/extension-code-block'
-import { TextSelection } from '@tiptap/pm/state'
+import { Plugin, TextSelection } from '@tiptap/pm/state'
 import { exitSuggestion } from '@tiptap/suggestion'
 import { ySyncPluginKey } from '@tiptap/y-tiptap'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LinkPicker, { LinkPickerPluginKey } from '../../extensions/LinkPicker.js'
+import TextDirection from '../../extensions/TextDirection.ts'
 import createCustomEditor from '../testHelpers/createCustomEditor.ts'
 
 describe('LinkPicker extension', () => {
@@ -110,6 +112,63 @@ describe('LinkPicker extension', () => {
 			editor.setEditable(false)
 			editor.chain().setTextSelection(4).openLinkPicker().run()
 			expect(pickerState().active).toBe(false)
+		})
+	})
+
+	describe('with transactions appended by other plugins', () => {
+		beforeEach(() => {
+			editor.destroy()
+			editor = createCustomEditor('<p>Hello world</p>', [
+				TextDirection.configure({ types: ['paragraph'] }),
+				LinkPicker.configure({
+					suggestion: { items: () => [], render: () => ({}) },
+				}),
+			])
+		})
+
+		it('opens within a paragraph without text direction', () => {
+			expect(editor.state.doc.firstChild.attrs.dir).toBe(null)
+			editor.chain().setTextSelection(4).openLinkPicker().run()
+			expect(editor.state.doc.firstChild.attrs.dir).toBe('ltr')
+			expect(pickerState()).toMatchObject({ active: true, range: { from: 4, to: 5 } })
+		})
+
+		it('keeps the query while typing in a paragraph without text direction', () => {
+			editor.chain().setTextSelection(4).openLinkPicker().run()
+			editor.commands.insertContent('ab')
+			expect(pickerState()).toMatchObject({ active: true, range: { from: 4, to: 7 }, query: 'ab' })
+		})
+
+		it('follows the trigger character moved by appended transactions', () => {
+			const PrependOnChange = Extension.create({
+				name: 'prependOnChange',
+				addProseMirrorPlugins: () => [new Plugin({
+					appendTransaction: (transactions, oldState, newState) => {
+						const isRootChange = transactions.some((tr) => tr.docChanged && !tr.getMeta('appendedTransaction'))
+						return isRootChange ? newState.tr.insertText('X', 1) : null
+					},
+				})],
+			})
+			editor.destroy()
+			editor = createCustomEditor('<p>Hello world</p>', [
+				PrependOnChange,
+				LinkPicker.configure({
+					suggestion: { items: () => [], render: () => ({}) },
+				}),
+			])
+			editor.chain().setTextSelection(4).openLinkPicker().run()
+			expect(editor.state.doc.textContent).toBe('XHel/lo world')
+			expect(pickerState()).toMatchObject({ active: true, range: { from: 5, to: 6 } })
+			editor.commands.insertContent('ab')
+			expect(editor.state.doc.textContent).toBe('XXHel/ablo world')
+			expect(pickerState()).toMatchObject({ active: true, range: { from: 6, to: 9 }, query: 'ab' })
+		})
+
+		it('stays open when changes before the open picker cause appended transactions', () => {
+			editor.chain().setTextSelection(4).openLinkPicker().run()
+			editor.view.dispatch(editor.state.tr.insert(0, editor.schema.nodes.paragraph.create(null, editor.schema.text('New'))))
+			expect(editor.state.doc.firstChild.attrs.dir).toBe('ltr')
+			expect(pickerState()).toMatchObject({ active: true, range: { from: 9, to: 10 } })
 		})
 	})
 
