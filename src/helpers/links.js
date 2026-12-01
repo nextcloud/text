@@ -38,9 +38,18 @@ function domHref(mark) {
 	const match = ref.match(/^([^?]*)\?fileId=(\d+)/)
 	if (match) {
 		const [, , id] = match
-		return new URL(generateUrl(`/f/${id}`), window.origin).href
+		return fileIdUrl(id)
 	}
 	return ref
+}
+
+/**
+ * Absolute `/f/<fileId>` URL of a file, as resolved by the files reference provider
+ *
+ * @param {number|string} fileId id of the file
+ */
+function fileIdUrl(fileId) {
+	return new URL(generateUrl(`/f/${fileId}`), window.origin).href
 }
 
 /**
@@ -55,7 +64,7 @@ function parseHref(dom) {
 	const match = ref.match(/\?dir=([^&]*)&openfile=([^&]*)#relPath=([^&]*)/)
 	if (match) {
 		const [, , id] = match
-		return new URL(generateUrl(`/f/${id}`), window.origin).href
+		return fileIdUrl(id)
 	}
 	return ref
 }
@@ -80,4 +89,4 @@ function openLink(href) {
 	window.open(linkUrl.href, '_blank')
 }
 
-export { domHref, isLinkToSelfWithHash, openLink, parseHref }
+export { domHref, fileIdUrl, isLinkToSelfWithHash, openLink, parseHref }

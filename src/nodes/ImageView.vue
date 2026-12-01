@@ -21,15 +21,15 @@
 				<transition name="fade">
 					<template v-if="!failed">
 						<div
-							v-if="isMediaAttachment"
+							v-if="showCard"
 							contenteditable="false"
 							class="media">
 							<button
 								type="button"
 								class="media-wrapper media-wrapper__attachment"
-								:disabled="!attachment?.fullUrl && !canOpenInViewer"
+								:disabled="isMediaAttachment && !attachment?.fullUrl && !canOpenInViewer"
 								:aria-label="t('text', 'Open attachment {name}', { name: alt || attachment?.name || src })"
-								@click="handleAttachmentClick">
+								@click="onCardClick">
 								<img
 									v-show="loaded"
 									:src="imageUrl"
@@ -41,7 +41,15 @@
 									<span class="size">{{ attachmentSize }}</span>
 								</div>
 							</button>
-							<div v-if="showDeleteIcon" class="buttons">
+							<div v-if="showDisplayOptions" class="buttons">
+								<PreviewOptions
+									:type="display"
+									:options="displayOptions"
+									:deleteLabel="t('text', 'Delete this attachment')"
+									@toggle="setDisplay"
+									@delete="onDelete" />
+							</div>
+							<div v-else-if="showDeleteIcon" class="buttons">
 								<NcButton
 									:aria-label="t('text', 'Delete this attachment')"
 									:title="t('text', 'Delete this attachment')"
@@ -51,6 +59,16 @@
 									</template>
 								</NcButton>
 							</div>
+						</div>
+						<div
+							v-else-if="showFileEmbed"
+							contenteditable="false"
+							class="media media__embed">
+							<NcReferenceList
+								:text="fileReferenceUrl"
+								:limit="1"
+								:interactive="!extension.options.isEmbedded"
+								displayFallback />
 						</div>
 						<div v-else contenteditable="false" class="media media__image">
 							<button
@@ -73,9 +91,17 @@
 							:size="100" />
 					</template>
 				</transition>
+				<div v-if="showDisplayOptions && !showCard" class="image__display-options">
+					<PreviewOptions
+						:type="display"
+						:options="displayOptions"
+						:deleteLabel="t('text', 'Delete this attachment')"
+						@toggle="setDisplay"
+						@delete="onDelete" />
+				</div>
 				<transition name="fade">
 					<div
-						v-if="!isMediaAttachment"
+						v-if="showImage"
 						v-show="loaded"
 						class="image__caption"
 						:title="alt">
@@ -142,6 +168,7 @@
 </template>
 
 <script>
+import { getCurrentUser } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { t } from '@nextcloud/l10n'
@@ -150,9 +177,13 @@ import { onClickOutside } from '@vueuse/core'
 import { ref, useTemplateRef } from 'vue'
 import NcBlurHash from '@nextcloud/vue/components/NcBlurHash'
 import NcButton from '@nextcloud/vue/components/NcButton'
+import { NcReferenceList } from '@nextcloud/vue/components/NcRichText'
+import PreviewOptions from '../components/Editor/PreviewOptions.vue'
 import ShowImageModal from '../components/ImageView/ShowImageModal.vue'
 import { useAttachmentResolver } from '../components/Editor.provider.ts'
 import { TrashCan as DeleteIcon, Image as ImageIcon } from '../components/icons.js'
+import { canPreviewAttachment, getAttachmentDisplay, getAttachmentView } from '../helpers/attachmentDisplay.ts'
+import { fileIdUrl } from '../helpers/links.js'
 import { logger } from '../helpers/logger.ts'
 
 /**
@@ -171,6 +202,15 @@ function canOpenInViewer(attachment) {
 		&& attachment?.davPath)
 }
 
+/**
+ * Whether the viewer can show files of the attachment's mimetype
+ *
+ * @param {object} attachment the attachment to show
+ */
+function isViewable(attachment) {
+	return Boolean(window.OCA?.Viewer?.mimetypes?.includes(attachment?.mimetype))
+}
+
 class LoadImageError extends Error {
 	constructor(reason, imageUrl) {
 		super(reason?.message || t('text', 'Failed to load'))
@@ -186,6 +226,8 @@ export default {
 		DeleteIcon,
 		NcButton,
 		NcBlurHash,
+		NcReferenceList,
+		PreviewOptions,
 		ShowImageModal,
 		NodeViewWrapper,
 	},
@@ -249,7 +291,58 @@ export default {
 		},
 
 		showImageDeleteIcon() {
-			return this.showDeleteIcon && !this.isMediaAttachment
+			return this.showDeleteIcon && this.showImage && !this.showDisplayOptions
+		},
+
+		/**
+		 * Block attachment stored in the attachments folder of the document
+		 */
+		isDocumentAttachment() {
+			return this.node.type.name === 'image' && Boolean(this.attachment?.fileId)
+		},
+
+		display() {
+			if (!this.isDocumentAttachment) {
+				return this.isMediaAttachment ? 'card' : 'preview'
+			}
+			return getAttachmentDisplay(this.node.attrs.title, this.attachment.isImage)
+		},
+
+		attachmentView() {
+			return getAttachmentView({
+				display: this.display,
+				isImage: !this.isMediaAttachment,
+				isViewable: isViewable(this.attachment),
+				hasUser: Boolean(getCurrentUser()),
+			})
+		},
+
+		showFileEmbed() {
+			return this.attachmentView === 'embed'
+		},
+
+		showCard() {
+			return this.attachmentView === 'card'
+		},
+
+		showImage() {
+			return this.attachmentView === 'image'
+		},
+
+		showDisplayOptions() {
+			return this.isEditable && this.isDocumentAttachment
+		},
+
+		displayOptions() {
+			const options = [{ value: 'card', label: t('text', 'Card') }]
+			if (canPreviewAttachment(!this.isMediaAttachment, isViewable(this.attachment))) {
+				options.push({ value: 'preview', label: t('text', 'Preview') })
+			}
+			return options
+		},
+
+		fileReferenceUrl() {
+			return fileIdUrl(this.attachment.fileId)
 		},
 
 		canDisplayImage() {
@@ -500,6 +593,18 @@ export default {
 			}
 		},
 
+		onCardClick() {
+			if (this.isMediaAttachment) {
+				this.handleAttachmentClick()
+			} else {
+				this.handleImageClick()
+			}
+		},
+
+		setDisplay(display) {
+			this.updateAttributes({ title: display })
+		},
+
 		onDelete() {
 			emit('text:image-node:delete', this.imageUrl)
 			this.deleteNode()
@@ -663,6 +768,20 @@ export default {
 	.buttons {
 		margin-left: 8px;
 	}
+
+	&__embed {
+		display: block;
+		text-align: start;
+	}
+}
+
+.image__display-options {
+	position: absolute;
+	top: calc(var(--default-grid-baseline) * 3);
+	inset-inline-end: calc(var(--default-grid-baseline) * 3);
+	z-index: 1;
+	background-color: var(--color-main-background);
+	border-radius: var(--border-radius-element);
 }
 
 .fade-enter-active {

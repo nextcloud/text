@@ -20,6 +20,7 @@ use OCP\Files\IFilenameValidator;
 use OCP\Files\IMimeTypeDetector;
 use OCP\Files\InvalidPathException;
 use OCP\Files\IRootFolder;
+use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
 use OCP\Files\SimpleFS\ISimpleFile;
@@ -71,7 +72,7 @@ readonly class AttachmentService {
 	private function getImageFileContent(string $imageFileName, File $textFile, bool $preferRawImage): File|ISimpleFile|null {
 		$attachmentFolder = $this->getAttachmentDirectoryForFile($textFile, true);
 		$imageFile = $attachmentFolder->get($imageFileName);
-		if ($imageFile instanceof File && in_array($imageFile->getMimetype(), AttachmentController::IMAGE_MIME_TYPES, true)) {
+		if ($imageFile instanceof File && self::isImage($imageFile)) {
 			// previews of gifs are static images, always provide the real gif
 			if ($imageFile->getMimetype() === 'image/gif') {
 				return $imageFile;
@@ -212,7 +213,7 @@ readonly class AttachmentService {
 		$metadataMap = $this->filesMetadataManager->getMetadataForFiles($fileIds);
 
 		foreach ($fileNodes as $node) {
-			$isImage = in_array($node->getMimetype(), AttachmentController::IMAGE_MIME_TYPES, true);
+			$isImage = self::isImage($node);
 			$name = $node->getName();
 			$fileId = $node->getId();
 			$metadata = $metadataMap[$fileId] ?? null;
@@ -284,6 +285,7 @@ readonly class AttachmentService {
 			'name' => $fileName,
 			'dirname' => $saveDir->getName(),
 			'id' => $savedFile->getId(),
+			'isImage' => self::isImage($savedFile),
 		];
 	}
 
@@ -310,7 +312,12 @@ readonly class AttachmentService {
 			'dirname' => $saveDir->getName(),
 			'id' => $targetFile->getId(),
 			'mimetype' => $targetFile->getMimetype(),
+			'isImage' => self::isImage($targetFile),
 		];
+	}
+
+	private static function isImage(Node $node): bool {
+		return in_array($node->getMimetype(), AttachmentController::IMAGE_MIME_TYPES, true);
 	}
 
 	/**
