@@ -13,20 +13,14 @@
 		</template>
 		<NcActionCaption :name="t('text', 'Preview options')" />
 		<NcActionRadio
-			data-text-preview-option="text-only"
+			v-for="option in radioOptions"
+			:key="option.value"
+			:data-text-preview-option="option.value"
 			name="preview-option"
-			value="text-only"
+			:value="option.value"
 			:modelValue="type"
 			@change="(e) => toggle(e.currentTarget.value)">
-			{{ t('text', 'Text only') }}
-		</NcActionRadio>
-		<NcActionRadio
-			data-text-preview-option="link-preview"
-			name="preview-option"
-			value="link-preview"
-			:modelValue="type"
-			@change="(e) => toggle(e.currentTarget.value)">
-			{{ t('text', 'Show link preview') }}
+			{{ option.label }}
 		</NcActionRadio>
 
 		<NcActionSeparator />
@@ -54,7 +48,7 @@
 			<template #icon>
 				<DeleteOutlineIcon :size="20" />
 			</template>
-			{{ t('text', 'Remove link') }}
+			{{ deleteLabel || t('text', 'Remove link') }}
 		</NcActionButton>
 	</NcActions>
 </template>
@@ -104,6 +98,19 @@ export default {
 			type: String,
 			default: '',
 		},
+
+		/**
+		 * Display options as `{ value, label }`, defaults to the link options
+		 */
+		options: {
+			type: Array,
+			default: null,
+		},
+
+		deleteLabel: {
+			type: String,
+			default: '',
+		},
 	},
 
 	emits: ['toggle', 'open', 'delete'],
@@ -122,6 +129,13 @@ export default {
 	computed: {
 		isPreview() {
 			return this.type === 'link-preview'
+		},
+
+		radioOptions() {
+			return this.options ?? [
+				{ value: 'text-only', label: t('text', 'Text only') },
+				{ value: 'link-preview', label: t('text', 'Show link preview') },
+			]
 		},
 	},
 

@@ -130,6 +130,7 @@ export default Extension.create<RichTextOptions>({
 			Image.configure({
 				emitAttachmentEvents: this.options.editing,
 				noLazyImages: this.options.noLazyImages,
+				isEmbedded: this.options.isEmbedded,
 			}),
 			ImageInline.configure({ noLazyImages: this.options.noLazyImages }),
 			Dropcursor.configure({
