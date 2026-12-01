@@ -28,8 +28,11 @@ describe('LinkPicker extension', () => {
 		return state
 	}
 	const firstParagraphDir = () => editor.state.doc.firstChild?.attrs.dir
-	const queryDecorations = () => [...editor.view.dom.querySelectorAll('.suggestion-query')]
+	const decorations = (selector: string) => [...editor.view.dom.querySelectorAll(selector)]
 		.map((el) => el.textContent)
+	const queryDecorations = () => decorations('.suggestion-query')
+	const selectedTextDecorations = () => decorations('.link-picker-selected-text')
+	const selection = () => ({ from: editor.state.selection.from, to: editor.state.selection.to })
 	const pressEscape = () => editor.view.someProp('handleKeyDown', (handle) => handle(
 		editor.view,
 		new KeyboardEvent('keydown', { key: 'Escape' }),
@@ -102,6 +105,20 @@ describe('LinkPicker extension', () => {
 			editor.chain().setTextSelection({ from: 1, to: 6 }).openLinkPicker().run()
 			expect(editor.state.doc.textContent).toBe('Hello/ world')
 			expect(pickerState()).toMatchObject({ active: true, range: { from: 6, to: 7 } })
+		})
+
+		it('keeps showing selected text while open', () => {
+			editor.chain().setTextSelection({ from: 1, to: 6 }).openLinkPicker().run()
+			editor.commands.insertContent('ab')
+			expect(selectedTextDecorations()).toEqual(['Hello'])
+			expect(queryDecorations()).toEqual(['/ab'])
+		})
+
+		it('stops showing selected text when closed', () => {
+			editor.chain().setTextSelection({ from: 1, to: 6 }).openLinkPicker().run()
+			editor.commands.insertContent(' ')
+			expect(pickerState().active).toBe(false)
+			expect(selectedTextDecorations()).toEqual([])
 		})
 
 		it('replaces the trigger character and query with the picked entry', async () => {
@@ -226,6 +243,23 @@ describe('LinkPicker extension', () => {
 			pressEscape()
 			expect(editor.state.doc.textContent).toBe('Hello world')
 			expect(pickerState().active).toBe(false)
+		})
+
+		it('restores the selection the picker was opened with', () => {
+			editor.chain().setTextSelection({ from: 1, to: 6 }).openLinkPicker().run()
+			editor.commands.insertContent('ab')
+			pressEscape()
+			expect(editor.state.doc.textContent).toBe('Hello world')
+			expect(selection()).toEqual({ from: 1, to: 6 })
+			expect(selectedTextDecorations()).toEqual([])
+		})
+
+		it('does not restore the selection if the selected text changed', () => {
+			editor.chain().setTextSelection({ from: 1, to: 6 }).openLinkPicker().run()
+			editor.view.dispatch(editor.state.tr.insertText('X', 3))
+			pressEscape()
+			expect(editor.state.doc.textContent).toBe('HeXllo world')
+			expect(selection()).toEqual({ from: 7, to: 7 })
 		})
 
 		it('opens again at the same position afterwards', () => {

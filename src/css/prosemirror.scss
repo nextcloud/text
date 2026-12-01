@@ -583,6 +583,12 @@ div.ProseMirror {
 	padding-block: 2px;
 }
 
+// Text selected when opening the link picker, kept visible while typing the query
+.link-picker-selected-text {
+	background-color: var(--color-background-dark);
+	padding-block: 2px;
+}
+
 .footnote-highlight {
 	animation: highlight-animation 5s 1;
 	border-radius: var(--border-radius-small);

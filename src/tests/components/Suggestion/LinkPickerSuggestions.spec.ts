@@ -133,6 +133,15 @@ describe('link picker provider entries', () => {
 			expect(linkedTexts()).toEqual([['llo', url], ['wor', url]])
 		})
 
+		it('restores the selection when the picker gets cancelled', async () => {
+			editor.chain().setTextSelection({ from: 1, to: 6 }).openLinkPicker().run()
+			pickProvider()
+			settle.reject(new Error('User cancellation'))
+			await settled()
+			expect(text()).toBe('Hello world')
+			expect([editor.state.selection.from, editor.state.selection.to]).toEqual([1, 6])
+		})
+
 		it('inserts a link preview if the selected text changed in the meantime', async () => {
 			editor.chain().setTextSelection({ from: 1, to: 6 }).openLinkPicker().run()
 			pickProvider()

@@ -6,12 +6,15 @@
 import type { Range } from '@tiptap/core'
 import type { EditorState } from '@tiptap/pm/state'
 import type { SuggestionOptions } from '@tiptap/suggestion'
+import type { SelectedText } from '../helpers/selectedText.ts'
 
 import { Extension } from '@tiptap/core'
 import { isChangeOrigin } from '@tiptap/extension-collaboration'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
+import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { findSuggestionMatch, Suggestion } from '@tiptap/suggestion'
 import suggestions from '../components/Suggestion/LinkPicker/suggestions.js'
+import { selectedTextRange } from '../helpers/selectedText.ts'
 
 declare module '@tiptap/core' {
 	interface Commands<ReturnType> {
@@ -29,16 +32,9 @@ export interface LinkPickerOptions {
 	suggestion: Omit<SuggestionOptions, 'editor'>
 }
 
-/**
- * Text that was selected when the link picker got opened. It ends at the trigger character.
- */
-export interface SelectedText {
-	length: number
-	text: string
-}
-
 interface LinkPickerTrigger {
 	pos: number
+	// Text selected when opening, it ends at the trigger character
 	selectedText: SelectedText | null
 }
 
@@ -78,6 +74,16 @@ function suggestionStart(state: EditorState, allowedPrefixes: string[] | null): 
 		$position: state.selection.$from,
 	})
 	return match?.range.from ?? null
+}
+
+/**
+ * Range of the text that was selected when the link picker got opened by `openLinkPicker`
+ *
+ * @param state Editor state
+ */
+function triggerSelectedRange(state: EditorState) {
+	const trigger = LinkPickerTriggerKey.getState(state)
+	return trigger ? selectedTextRange(state.doc, trigger.pos, trigger.selectedText) : null
 }
 
 /**
@@ -139,13 +145,19 @@ export default Extension.create<LinkPickerOptions>({
 	addKeyboardShortcuts() {
 		return {
 			// Remove the trigger character and query of a link picker opened by `openLinkPicker`
+			// and restore the selection it was opened with
 			Escape: () => {
 				const { state } = this.editor
 				const picker = LinkPickerPluginKey.getState(state)
 				if (!picker?.active || LinkPickerTriggerKey.getState(state)?.pos !== picker.range.from) {
 					return false
 				}
-				return this.editor.commands.deleteRange(picker.range)
+				const selectedRange = triggerSelectedRange(state)
+				const chain = this.editor.chain().deleteRange(picker.range)
+				if (selectedRange) {
+					chain.setTextSelection(selectedRange)
+				}
+				return chain.run()
 			},
 		}
 	},
@@ -169,6 +181,15 @@ export default Extension.create<LinkPickerOptions>({
 						// Remote changes replace the whole document, but keep the cursor in place
 						const isSameTrigger = isChangeOrigin(tr) || start === tr.mapping.map(trigger.pos)
 						return start !== null && isSameTrigger ? { ...trigger, pos: start } : null
+					},
+				},
+				props: {
+					// Keep showing the selected text while the cursor is in the query
+					decorations: (state) => {
+						const range = triggerSelectedRange(state)
+						return range
+							? DecorationSet.create(state.doc, [Decoration.inline(range.from, range.to, { class: 'link-picker-selected-text' })])
+							: null
 					},
 				},
 			}),
