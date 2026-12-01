@@ -5,52 +5,69 @@
 
 import { Extension } from '@tiptap/core'
 import { isChangeOrigin } from '@tiptap/extension-collaboration'
-import { PluginKey, TextSelection } from '@tiptap/pm/state'
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { findSuggestionMatch, Suggestion } from '@tiptap/suggestion'
 import suggestions from '../components/Suggestion/LinkPicker/suggestions.js'
 
+const TRIGGER_CHAR = '/'
+
 export const LinkPickerPluginKey = new PluginKey('linkPicker')
+
+/**
+ * Position of the trigger character inserted by `openLinkPicker`, or `null`.
+ * Only kept while the cursor is in the query following that trigger character.
+ */
+export const LinkPickerTriggerKey = new PluginKey('linkPickerTrigger')
+
+/**
+ * Start of the suggestion text in front of the cursor
+ *
+ * @param {object} state Editor state
+ * @param {Array|null} allowedPrefixes Characters allowed in front of the trigger character, `null` for any
+ * @return {number|null}
+ */
+function suggestionStart(state, allowedPrefixes) {
+	if (!state.selection.empty) {
+		return null
+	}
+	const match = findSuggestionMatch({
+		char: TRIGGER_CHAR,
+		allowSpaces: false,
+		allowToIncludeChar: false,
+		allowedPrefixes,
+		startOfLine: false,
+		$position: state.selection.$from,
+	})
+	return match?.range.from ?? null
+}
+
+/**
+ * @param {object} state Editor state
+ * @param {number} pos Position of the trigger character
+ */
+function isAllowedAt(state, pos) {
+	return state.doc.resolve(pos).parent.type.name !== 'codeBlock'
+}
+
 export default Extension.create({
 	name: 'linkPicker',
 
 	addOptions() {
 		return {
 			suggestion: {
-				char: '/',
-				// Typed trigger characters need to follow whitespace, see `shouldShow`
+				char: TRIGGER_CHAR,
+				// Typed trigger characters need to follow whitespace, see `allow`
 				allowedPrefixes: null,
 				pluginKey: LinkPickerPluginKey,
 				allow: ({ state, range }) => {
-					const $from = state.doc.resolve(range.from)
-					return $from.parent.type.name !== 'codeBlock'
-				},
-				shouldShow: ({ editor, range, text, transaction }) => {
-					const typed = findSuggestionMatch({
-						char: '/',
-						allowSpaces: false,
-						allowToIncludeChar: false,
-						allowedPrefixes: [' '],
-						startOfLine: false,
-						$position: transaction.selection.$from,
-					})
-					if (typed?.range.from === range.from || transaction.getMeta(LinkPickerPluginKey)?.open) {
-						return true
+					if (!isAllowedAt(state, range.from)) {
+						return false
 					}
-					// Keep a link picker opened by `openLinkPicker` open. `editor.state` is the state before `transaction`.
-					// Remote changes replace the whole document, so for them compare the text instead.
-					const prev = LinkPickerPluginKey.getState(editor.state)
-					return prev.active
-						&& (transaction.mapping.map(prev.range.from) === range.from
-							|| (isChangeOrigin(transaction) && text === prev.text))
+					return suggestionStart(state, [' ']) === range.from
+						|| LinkPickerTriggerKey.getState(state) === range.from
 				},
 				...suggestions(),
 			},
-		}
-	},
-
-	addStorage() {
-		return {
-			openedByCommand: false,
 		}
 	},
 
@@ -60,17 +77,15 @@ export default Extension.create({
 			 * Insert the trigger character after the cursor or selection and open the link picker,
 			 * also within words.
 			 */
-			openLinkPicker: () => ({ editor, state, tr, dispatch }) => {
-				const { char, allow } = this.options.suggestion
+			openLinkPicker: () => ({ state, tr, dispatch }) => {
 				const { to } = tr.selection
-				if (!allow({ editor, state, range: { from: to, to } })) {
+				if (!isAllowedAt(state, to)) {
 					return false
 				}
 				if (dispatch) {
-					this.storage.openedByCommand = true
-					tr.insertText(char, to)
-						.setSelection(TextSelection.create(tr.doc, to + char.length))
-						.setMeta(LinkPickerPluginKey, { open: true })
+					tr.insertText(TRIGGER_CHAR, to)
+						.setSelection(TextSelection.create(tr.doc, to + TRIGGER_CHAR.length))
+						.setMeta(LinkPickerTriggerKey, { pos: to })
 				}
 				return true
 			},
@@ -81,8 +96,9 @@ export default Extension.create({
 		return {
 			// Remove the trigger character and query of a link picker opened by `openLinkPicker`
 			Escape: () => {
-				const { active, range } = LinkPickerPluginKey.getState(this.editor.state)
-				if (!active || !this.storage.openedByCommand) {
+				const { state } = this.editor
+				const { active, range } = LinkPickerPluginKey.getState(state)
+				if (!active || LinkPickerTriggerKey.getState(state) !== range.from) {
 					return false
 				}
 				return this.editor.commands.deleteRange(range)
@@ -90,14 +106,30 @@ export default Extension.create({
 		}
 	},
 
-	onTransaction() {
-		if (!LinkPickerPluginKey.getState(this.editor.state)?.active) {
-			this.storage.openedByCommand = false
-		}
-	},
-
 	addProseMirrorPlugins() {
 		return [
+			// Needs to come before the suggestion plugin, which reads its state in `allow`
+			new Plugin({
+				key: LinkPickerTriggerKey,
+				state: {
+					init: () => null,
+					apply: (tr, pos, oldState, newState) => {
+						const meta = tr.getMeta(LinkPickerTriggerKey)
+						if (meta) {
+							return meta.pos
+						}
+						if (pos === null || tr.getMeta(LinkPickerPluginKey)?.exit) {
+							return null
+						}
+						const start = suggestionStart(newState, null)
+						// Remote changes replace the whole document, but keep the cursor in place
+						if (isChangeOrigin(tr)) {
+							return start
+						}
+						return start === tr.mapping.map(pos) ? start : null
+					},
+				},
+			}),
 			Suggestion({
 				editor: this.editor,
 				...this.options.suggestion,
