@@ -37,8 +37,7 @@ import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
 import { generateOcsUrl } from '@nextcloud/router'
 import { getSharingToken, isPublicShare } from '@nextcloud/sharing/public'
-import EditorReloader from '../components/EditorReloader.vue'
-import RichTextReader from '../components/RichTextReader.vue'
+import { defineAsyncComponent } from 'vue'
 
 const IS_PUBLIC = isPublicShare()
 const WORKSPACE_URL = generateOcsUrl(
@@ -59,8 +58,8 @@ const SUPPORTED_STATIC_FILENAMES = [
 export default {
 	name: 'RichWorkspace',
 	components: {
-		RichTextReader,
-		EditorReloader,
+		RichTextReader: defineAsyncComponent(() => import('../components/RichTextReader.vue')),
+		EditorReloader: defineAsyncComponent(() => import('../components/EditorReloader.vue')),
 	},
 
 	props: {
