@@ -10,7 +10,7 @@ namespace OCA\Text\Db;
 use JsonSerializable;
 use OCA\Text\Exception\InvalidSessionException;
 use OCP\AppFramework\Db\Entity;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 
 /**
  * @method void setUserId(?string $userId)
@@ -38,8 +38,8 @@ class Session extends Entity implements JsonSerializable {
 	protected string $documentId = '';
 
 	public function __construct() {
-		$this->addType('documentId', Types::STRING);
-		$this->addType('lastContact', Types::INTEGER);
+		$this->addType('documentId', ColumnType::String);
+		$this->addType('lastContact', ColumnType::Integer);
 	}
 
 	public function isGuest(): bool {

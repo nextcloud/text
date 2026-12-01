@@ -11,6 +11,7 @@ namespace OCA\Text\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ColumnType;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -31,7 +32,7 @@ class Version030701Date20230207131313 extends SimpleMigrationStep {
 
 		$table = $schema->getTable('text_sessions');
 		if (!$table->hasColumn('last_awareness_message')) {
-			$table->addColumn('last_awareness_message', \OCP\DB\Types::TEXT, [
+			$table->addColumn('last_awareness_message', ColumnType::Text, [
 				'notnull' => false,
 				'default' => ''
 			]);

@@ -11,7 +11,7 @@ namespace OCA\Text\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType as SchemaColumnType;
 use OCP\Migration\Attributes\AddColumn;
 use OCP\Migration\Attributes\ColumnType;
 use OCP\Migration\IOutput;
@@ -27,14 +27,14 @@ class Version090000Date20260817110024 extends SimpleMigrationStep {
 		$table = $schema->getTable('text_documents');
 
 		if (!$table->hasColumn('context_type')) {
-			$table->addColumn('context_type', Types::STRING, [
+			$table->addColumn('context_type', SchemaColumnType::String, [
 				'notnull' => false,
 				'length' => 64,
 			]);
 		}
 
 		if (!$table->hasColumn('context_id')) {
-			$table->addColumn('context_id', Types::BIGINT, [
+			$table->addColumn('context_id', SchemaColumnType::Bigint, [
 				'notnull' => false,
 				'unsigned' => true,
 			]);

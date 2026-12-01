@@ -17,7 +17,14 @@ describe('Sync', () => {
 		cy.uploadTestFile('test.md')
 		cy.visit('/apps/files')
 		cy.intercept({ method: 'POST', url: '**/apps/text/session/*/sync' }).as('sync')
-		cy.intercept({ method: 'POST', url: '**/apps/text/session/*/save' }).as('save')
+		// Drop autosaves, so the changes are still unsaved when a test saves them
+		cy.intercept({ method: 'POST', url: '**/apps/text/session/*/save' }, (req) => {
+			if (req.body.manualSave) {
+				req.alias = 'save'
+			} else {
+				req.destroy()
+			}
+		})
 		cy.openTestFile()
 		cy.wait('@sync', { timeout: 10000 })
 		cy.getContent().find('h2').should('contain', 'Hello world')

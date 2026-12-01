@@ -11,7 +11,7 @@ namespace OCA\Text\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType as SchemaColumnType;
 use OCP\Migration\Attributes\AddColumn;
 use OCP\Migration\Attributes\ColumnType;
 use OCP\Migration\IOutput;
@@ -25,7 +25,7 @@ class Version070000Date20250925110024 extends SimpleMigrationStep {
 
 		$table = $schema->getTable('text_documents');
 		if (!$table->hasColumn('checksum')) {
-			$table->addColumn('checksum', Types::STRING, [
+			$table->addColumn('checksum', SchemaColumnType::String, [
 				'notnull' => false,
 				'length' => 8,
 			]);

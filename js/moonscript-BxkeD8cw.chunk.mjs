@@ -1,0 +1,2 @@
+import{a as c}from"./index-BJJomqv5.chunk.mjs";import{r as a}from"./moonscript-DX7xyIl5.chunk.mjs";function l(r,f){for(var o=0;o<f.length;o++){const e=f[o];if(typeof e!="string"&&!Array.isArray(e)){for(const t in e)if(t!=="default"&&!(t in r)){const n=Object.getOwnPropertyDescriptor(e,t);n&&Object.defineProperty(r,t,n.get?n:{enumerable:!0,get:()=>e[t]})}}}return Object.freeze(Object.defineProperty(r,Symbol.toStringTag,{value:"Module"}))}var i=a();const p=c(i),g=l({__proto__:null,default:p},[i]);export{g as m};
+//# sourceMappingURL=moonscript-BxkeD8cw.chunk.mjs.map

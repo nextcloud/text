@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace OCA\Text\Db;
 
 use OCP\AppFramework\Db\SnowflakeAwareEntity;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 
 /**
  * @method getCurrentVersion(): int
@@ -50,15 +50,15 @@ class Document extends SnowflakeAwareEntity implements \JsonSerializable {
 	protected int $contextId = 0;
 
 	public function __construct() {
-		$this->addType('id', Types::STRING);
-		$this->addType('currentVersion', Types::INTEGER);
-		$this->addType('lastSavedVersion', Types::INTEGER);
-		$this->addType('lastSavedVersionTime', Types::INTEGER);
-		$this->addType('lastAttachmentCleanup', Types::BIGINT);
-		$this->addType('initialVersion', Types::INTEGER);
-		$this->addType('checksum', Types::STRING);
-		$this->addType('contextType', Types::STRING);
-		$this->addType('contextId', Types::INTEGER);
+		$this->addType('id', ColumnType::String);
+		$this->addType('currentVersion', ColumnType::Integer);
+		$this->addType('lastSavedVersion', ColumnType::Integer);
+		$this->addType('lastSavedVersionTime', ColumnType::Integer);
+		$this->addType('lastAttachmentCleanup', ColumnType::Bigint);
+		$this->addType('initialVersion', ColumnType::Integer);
+		$this->addType('checksum', ColumnType::String);
+		$this->addType('contextType', ColumnType::String);
+		$this->addType('contextId', ColumnType::Integer);
 	}
 
 	public function getLastAttachmentCleanup(): int {

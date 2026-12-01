@@ -11,7 +11,7 @@ namespace OCA\Text\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -42,32 +42,32 @@ class Version010000Date20190617184535 extends SimpleMigrationStep {
 
 		if (!$schema->hasTable('text_documents')) {
 			$table = $schema->createTable('text_documents');
-			$table->addColumn('id', Types::BIGINT, [
+			$table->addColumn('id', ColumnType::Bigint, [
 				'autoincrement' => true,
 				'notnull' => true,
 				'unsigned' => true,
 			]);
-			$table->addColumn('current_version', Types::BIGINT, [
+			$table->addColumn('current_version', ColumnType::Bigint, [
 				'notnull' => true,
 				'default' => 0,
 				'unsigned' => true,
 			]);
-			$table->addColumn('last_saved_version', Types::BIGINT, [
+			$table->addColumn('last_saved_version', ColumnType::Bigint, [
 				'notnull' => true,
 				'default' => 0,
 				'unsigned' => true,
 			]);
-			$table->addColumn('last_saved_version_time', Types::BIGINT, [
+			$table->addColumn('last_saved_version_time', ColumnType::Bigint, [
 				'notnull' => true,
 				'length' => 20,
 				'unsigned' => true,
 			]);
-			$table->addColumn('last_saved_version_etag', Types::STRING, [
+			$table->addColumn('last_saved_version_etag', ColumnType::String, [
 				'notnull' => false,
 				'length' => 64,
 				'default' => ''
 			]);
-			$table->addColumn('base_version_etag', Types::STRING, [
+			$table->addColumn('base_version_etag', ColumnType::String, [
 				'notnull' => false,
 				'length' => 64,
 				'default' => ''
@@ -77,31 +77,31 @@ class Version010000Date20190617184535 extends SimpleMigrationStep {
 
 		if (!$schema->hasTable('text_sessions')) {
 			$table = $schema->createTable('text_sessions');
-			$table->addColumn('id', Types::BIGINT, [
+			$table->addColumn('id', ColumnType::Bigint, [
 				'autoincrement' => true,
 				'notnull' => true,
 				'unsigned' => true,
 			]);
-			$table->addColumn('user_id', Types::STRING, [
+			$table->addColumn('user_id', ColumnType::String, [
 				'notnull' => false,
 				'length' => 64,
 			]);
-			$table->addColumn('guest_name', Types::STRING, [
+			$table->addColumn('guest_name', ColumnType::String, [
 				'notnull' => false,
 				'length' => 64,
 			]);
-			$table->addColumn('color', Types::STRING, [
+			$table->addColumn('color', ColumnType::String, [
 				'notnull' => false,
 				'length' => 7,
 			]);
-			$table->addColumn('token', Types::STRING, [
+			$table->addColumn('token', ColumnType::String, [
 				'notnull' => true,
 				'length' => 64,
 			]);
-			$table->addColumn('document_id', Types::BIGINT, [
+			$table->addColumn('document_id', ColumnType::Bigint, [
 				'notnull' => true,
 			]);
-			$table->addColumn('last_contact', Types::BIGINT, [
+			$table->addColumn('last_contact', ColumnType::Bigint, [
 				'notnull' => true,
 				'length' => 20,
 				'unsigned' => true,
@@ -113,23 +113,23 @@ class Version010000Date20190617184535 extends SimpleMigrationStep {
 
 		if (!$schema->hasTable('text_steps')) {
 			$table = $schema->createTable('text_steps');
-			$table->addColumn('id', Types::BIGINT, [
+			$table->addColumn('id', ColumnType::Bigint, [
 				'autoincrement' => true,
 				'notnull' => true,
 				'unsigned' => true,
 			]);
-			$table->addColumn('document_id', Types::BIGINT, [
+			$table->addColumn('document_id', ColumnType::Bigint, [
 				'notnull' => true,
 				'unsigned' => true,
 			]);
-			$table->addColumn('session_id', Types::BIGINT, [
+			$table->addColumn('session_id', ColumnType::Bigint, [
 				'notnull' => true,
 				'unsigned' => true,
 			]);
-			$table->addColumn('data', Types::TEXT, [
+			$table->addColumn('data', ColumnType::Text, [
 				'notnull' => true,
 			]);
-			$table->addColumn('version', Types::BIGINT, [
+			$table->addColumn('version', ColumnType::Bigint, [
 				'notnull' => true,
 				'default' => 0,
 				'unsigned' => true,

@@ -9,7 +9,7 @@ namespace OCA\Text\Db;
 
 use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 
 /**
  * @method getData(): string
@@ -40,10 +40,10 @@ class Step extends Entity implements JsonSerializable {
 	protected int $timestamp = 0;
 
 	public function __construct() {
-		$this->addType('version', Types::INTEGER);
-		$this->addType('documentId', Types::STRING);
-		$this->addType('sessionId', Types::INTEGER);
-		$this->addType('timestamp', Types::INTEGER);
+		$this->addType('version', ColumnType::Integer);
+		$this->addType('documentId', ColumnType::String);
+		$this->addType('sessionId', ColumnType::Integer);
+		$this->addType('timestamp', ColumnType::Integer);
 	}
 
 	public function jsonSerialize(): array {

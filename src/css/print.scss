@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+@use './preview.scss' as *;
+
 @media print {
 	@page {
 		size: A4;
@@ -106,7 +108,7 @@
 				}
 				.image,
 				img,
-				table {
+				table:not(:where(#{$in-preview})) {
 					// make sure table content fits page width
 					overflow-wrap: anywhere;
 					// try no page breaks within tables or images
@@ -121,7 +123,7 @@
 				}
 
 				// Add some borders below header and between columns
-				th {
+				th:not(:where(#{$in-preview})) {
 					color: black !important;
 					font-weight: bold !important;
 					border-width: 1px !important;
@@ -129,7 +131,7 @@
 					border-color: gray !important;
 				}
 
-				td {
+				td:not(:where(#{$in-preview})) {
 					border-width: 1px !important;
 					border-color: gray !important;
 				}
