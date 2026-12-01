@@ -77,6 +77,14 @@ function suggestionStart(state: EditorState, allowedPrefixes: string[] | null): 
 }
 
 /**
+ * @param state Editor state
+ * @param from Start of the text, before the cursor
+ */
+function textBeforeCursor(state: EditorState, from: number): string {
+	return state.doc.textBetween(from, state.selection.from)
+}
+
+/**
  * Range of the text that was selected when the link picker got opened by `openLinkPicker`
  *
  * @param state Editor state
@@ -178,9 +186,15 @@ export default Extension.create<LinkPickerOptions>({
 							return null
 						}
 						const start = suggestionStart(newState, null)
-						// Remote changes replace the whole document, but keep the cursor in place
-						const isSameTrigger = isChangeOrigin(tr) || start === tr.mapping.map(trigger.pos)
-						return start !== null && isSameTrigger ? { ...trigger, pos: start } : null
+						if (start === null) {
+							return null
+						}
+						// Changes from Yjs (remote changes, undo and redo) replace the whole document, but keep the cursor
+						// in place. They must not touch the trigger character and query, or another `/` could be picked up.
+						const isSameTrigger = isChangeOrigin(tr)
+							? textBeforeCursor(newState, start) === textBeforeCursor(oldState, trigger.pos)
+							: start === tr.mapping.map(trigger.pos)
+						return isSameTrigger ? { ...trigger, pos: start } : null
 					},
 				},
 				props: {

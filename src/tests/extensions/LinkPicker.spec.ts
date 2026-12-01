@@ -324,6 +324,36 @@ describe('LinkPicker extension', () => {
 		})
 	})
 
+	describe('changes from Yjs removing the trigger character', () => {
+		const removeTriggerViaYjs = (meta: Record<string, boolean>) => {
+			const { tr } = editor.state
+			tr.replaceWith(0, tr.doc.content.size, editor.schema.nodes.paragraph.create(null, editor.schema.text('see Documents/Notes')))
+			tr.setSelection(TextSelection.create(tr.doc, 20))
+			tr.setMeta(ySyncPluginKey, { isChangeOrigin: true, ...meta })
+			editor.view.dispatch(tr)
+		}
+
+		beforeEach(() => {
+			editor.commands.setContent('<p>see Documents/Notes</p>')
+			editor.chain().setTextSelection(20).openLinkPicker().run()
+			expect(editor.state.doc.textContent).toBe('see Documents/Notes/')
+		})
+
+		it('closes instead of picking up another trigger character on undo', () => {
+			removeTriggerViaYjs({ isUndoRedoOperation: true })
+			expect(pickerState().active).toBe(false)
+			pressEscape()
+			expect(editor.state.doc.textContent).toBe('see Documents/Notes')
+		})
+
+		it('closes instead of picking up another trigger character on remote changes', () => {
+			removeTriggerViaYjs({})
+			expect(pickerState().active).toBe(false)
+			pressEscape()
+			expect(editor.state.doc.textContent).toBe('see Documents/Notes')
+		})
+	})
+
 	describe('moving the cursor to another trigger character', () => {
 		it('closes at a bare trigger character', () => {
 			editor.commands.setContent('<p>Hello and/or world</p>')
