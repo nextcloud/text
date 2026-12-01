@@ -73,6 +73,24 @@ class AttachmentServiceTest extends TestCase {
 		}
 	}
 
+	public static function dataGetAttachmentNamesFromContentWithTitle(): array {
+		return [
+			'double quoted title' => ['![a](.attachments.33/file.pdf "preview")', ['file.pdf']],
+			'single quoted title' => ["![a](.attachments.33/file.pdf 'preview')", ['file.pdf']],
+			'parenthesized title' => ['![a](.attachments.33/file.pdf (preview))', ['file.pdf']],
+			'escaped quote in title' => ['![a](.attachments.33/file.pdf "a \\"b\\" c")', ['file.pdf']],
+			'encoded name with title' => ['![a](.attachments.33/my%20file.pdf "card")', ['my file.pdf']],
+			'raw space in name' => ['![a](.attachments.33/my file.pdf)', ['my file.pdf']],
+			'raw space in name with title' => ['![a](.attachments.33/my file.pdf "card")', ['my file.pdf']],
+			'other document' => ['![a](.attachments.34/file.pdf "preview")', []],
+		];
+	}
+
+	/** @dataProvider dataGetAttachmentNamesFromContentWithTitle */
+	public function testGetAttachmentNamesFromContentWithTitle(string $content, array $expected): void {
+		$this->assertEquals($expected, AttachmentService::getAttachmentNamesFromContent($content, 33));
+	}
+
 	public function testGetAttachmentIdsFromContent(): void {
 		$urls = [
 			'www.example.com',
