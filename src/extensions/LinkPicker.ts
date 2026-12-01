@@ -3,30 +3,56 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import type { Range } from '@tiptap/core'
+import type { EditorState } from '@tiptap/pm/state'
+import type { SuggestionOptions } from '@tiptap/suggestion'
+
 import { Extension } from '@tiptap/core'
 import { isChangeOrigin } from '@tiptap/extension-collaboration'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { findSuggestionMatch, Suggestion } from '@tiptap/suggestion'
 import suggestions from '../components/Suggestion/LinkPicker/suggestions.js'
 
+declare module '@tiptap/core' {
+	interface Commands<ReturnType> {
+		linkPicker: {
+			/**
+			 * Insert the trigger character after the cursor or selection and open the link picker,
+			 * also within words.
+			 */
+			openLinkPicker: () => ReturnType
+		}
+	}
+}
+
+export interface LinkPickerOptions {
+	suggestion: Omit<SuggestionOptions, 'editor'>
+}
+
+interface LinkPickerState {
+	active: boolean
+	range: Range
+	query: string | null
+	text: string | null
+}
+
 const TRIGGER_CHAR = '/'
 
-export const LinkPickerPluginKey = new PluginKey('linkPicker')
+export const LinkPickerPluginKey = new PluginKey<LinkPickerState>('linkPicker')
 
 /**
  * Position of the trigger character inserted by `openLinkPicker`, or `null`.
  * Only kept while the cursor is in the query following that trigger character.
  */
-export const LinkPickerTriggerKey = new PluginKey('linkPickerTrigger')
+export const LinkPickerTriggerKey = new PluginKey<number | null>('linkPickerTrigger')
 
 /**
  * Start of the suggestion text in front of the cursor
  *
- * @param {object} state Editor state
- * @param {Array|null} allowedPrefixes Characters allowed in front of the trigger character, `null` for any
- * @return {number|null}
+ * @param state Editor state
+ * @param allowedPrefixes Characters allowed in front of the trigger character, `null` for any
  */
-function suggestionStart(state, allowedPrefixes) {
+function suggestionStart(state: EditorState, allowedPrefixes: string[] | null): number | null {
 	if (!state.selection.empty) {
 		return null
 	}
@@ -42,14 +68,14 @@ function suggestionStart(state, allowedPrefixes) {
 }
 
 /**
- * @param {object} state Editor state
- * @param {number} pos Position of the trigger character
+ * @param state Editor state
+ * @param pos Position of the trigger character
  */
-function isAllowedAt(state, pos) {
+function isAllowedAt(state: EditorState, pos: number): boolean {
 	return state.doc.resolve(pos).parent.type.name !== 'codeBlock'
 }
 
-export default Extension.create({
+export default Extension.create<LinkPickerOptions>({
 	name: 'linkPicker',
 
 	addOptions() {
@@ -73,10 +99,6 @@ export default Extension.create({
 
 	addCommands() {
 		return {
-			/**
-			 * Insert the trigger character after the cursor or selection and open the link picker,
-			 * also within words.
-			 */
 			openLinkPicker: () => ({ state, tr, dispatch }) => {
 				const { to } = tr.selection
 				if (!isAllowedAt(state, to)) {
@@ -97,11 +119,11 @@ export default Extension.create({
 			// Remove the trigger character and query of a link picker opened by `openLinkPicker`
 			Escape: () => {
 				const { state } = this.editor
-				const { active, range } = LinkPickerPluginKey.getState(state)
-				if (!active || LinkPickerTriggerKey.getState(state) !== range.from) {
+				const picker = LinkPickerPluginKey.getState(state)
+				if (!picker?.active || LinkPickerTriggerKey.getState(state) !== picker.range.from) {
 					return false
 				}
-				return this.editor.commands.deleteRange(range)
+				return this.editor.commands.deleteRange(picker.range)
 			},
 		}
 	},
@@ -109,7 +131,7 @@ export default Extension.create({
 	addProseMirrorPlugins() {
 		return [
 			// Needs to come before the suggestion plugin, which reads its state in `allow`
-			new Plugin({
+			new Plugin<number | null>({
 				key: LinkPickerTriggerKey,
 				state: {
 					init: () => null,
