@@ -64,6 +64,25 @@ function formattingItems(query, editor) {
 }
 
 /**
+ * Range of the text selected when opening the picker, if it is still unchanged in front of the cursor
+ *
+ * @param {object} state the editor state
+ * @param {{ length: number, text: string }|null} selectedText the text selected when opening the picker
+ * @return {{ from: number, to: number }|null}
+ */
+function selectedTextRange(state, selectedText) {
+	if (!selectedText || !state.selection.empty) {
+		return null
+	}
+	const to = state.selection.from
+	const from = to - selectedText.length
+	if (from < 0 || state.doc.textBetween(from, to, '\n') !== selectedText.text) {
+		return null
+	}
+	return { from, to }
+}
+
+/**
  * @param {string} query to filter by
  */
 function pickerItems(query) {
@@ -86,7 +105,7 @@ function pickerItems(query) {
 
 export default () => createSuggestions({
 	listComponent: LinkPickerList,
-	command: ({ editor, range, props }) => {
+	command: ({ editor, range, props, selectedText = null }) => {
 		if (props.action) {
 			const commandChain = editor.chain().deleteRange(range)
 			props.action(commandChain)
@@ -107,6 +126,17 @@ export default () => createSuggestions({
 						.chain()
 						.focus()
 						.insertContent(content + ' ')
+						.run()
+					return
+				}
+
+				const linkRange = selectedTextRange(editor.state, selectedText)
+				if (linkRange) {
+					editor
+						.chain()
+						.focus()
+						.setTextSelection(linkRange)
+						.setLink({ href: link })
 						.run()
 					return
 				}
