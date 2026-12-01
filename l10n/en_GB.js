@@ -20,6 +20,7 @@ OC.L10N.register(
     "A guest" : "A guest",
     "{user} has mentioned you in the text document {node}" : "{user} has mentioned you in the text document {node}",
     "This document is read-only." : "This document is read-only.",
+    "This file is currently locked." : "This file is currently locked.",
     "Read-only permission cannot save document changes. Please reload the page." : "Read-only permission cannot save document changes. Please reload the page.",
     "Readme" : "Readme",
     "Text" : "Text",
