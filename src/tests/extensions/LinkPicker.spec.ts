@@ -3,37 +3,47 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import type { ChainedCommands, Editor } from '@tiptap/core'
+import type { SuggestionProps } from '@tiptap/suggestion'
+
 import { Extension } from '@tiptap/core'
 import { CodeBlock } from '@tiptap/extension-code-block'
 import { Plugin, TextSelection } from '@tiptap/pm/state'
 import { exitSuggestion } from '@tiptap/suggestion'
 import { ySyncPluginKey } from '@tiptap/y-tiptap'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import LinkPicker, { LinkPickerPluginKey } from '../../extensions/LinkPicker.js'
+import LinkPicker, { LinkPickerPluginKey } from '../../extensions/LinkPicker.ts'
 import TextDirection from '../../extensions/TextDirection.ts'
 import createCustomEditor from '../testHelpers/createCustomEditor.ts'
 
 describe('LinkPicker extension', () => {
-	let editor
-	let suggestionProps
+	let editor: Editor
+	let suggestionProps: SuggestionProps | undefined
 
-	const pickerState = () => LinkPickerPluginKey.getState(editor.state)
+	const pickerState = () => {
+		const state = LinkPickerPluginKey.getState(editor.state)
+		if (!state) {
+			throw new Error('Link picker plugin is not registered')
+		}
+		return state
+	}
+	const firstParagraphDir = () => editor.state.doc.firstChild?.attrs.dir
 	const queryDecorations = () => [...editor.view.dom.querySelectorAll('.suggestion-query')]
 		.map((el) => el.textContent)
 	const pressEscape = () => editor.view.someProp('handleKeyDown', (handle) => handle(
 		editor.view,
 		new KeyboardEvent('keydown', { key: 'Escape' }),
 	))
-	const pickInsertAction = async (content) => {
+	const pickInsertAction = async (content: string) => {
 		await vi.waitFor(() => expect(suggestionProps).toBeDefined())
-		suggestionProps.command({ action: (chain) => chain.insertContent(content) })
+		suggestionProps?.command({ action: (chain: ChainedCommands) => chain.insertContent(content) })
 	}
 
 	beforeEach(() => {
 		suggestionProps = undefined
 		const render = () => ({
-			onStart: (props) => { suggestionProps = props },
-			onUpdate: (props) => { suggestionProps = props },
+			onStart: (props: SuggestionProps) => { suggestionProps = props },
+			onUpdate: (props: SuggestionProps) => { suggestionProps = props },
 		})
 		editor = createCustomEditor('<p>Hello world</p>', [
 			CodeBlock,
@@ -127,9 +137,9 @@ describe('LinkPicker extension', () => {
 		})
 
 		it('opens within a paragraph without text direction', () => {
-			expect(editor.state.doc.firstChild.attrs.dir).toBe(null)
+			expect(firstParagraphDir()).toBe(null)
 			editor.chain().setTextSelection(4).openLinkPicker().run()
-			expect(editor.state.doc.firstChild.attrs.dir).toBe('ltr')
+			expect(firstParagraphDir()).toBe('ltr')
 			expect(pickerState()).toMatchObject({ active: true, range: { from: 4, to: 5 } })
 		})
 
@@ -167,7 +177,7 @@ describe('LinkPicker extension', () => {
 		it('stays open when changes before the open picker cause appended transactions', () => {
 			editor.chain().setTextSelection(4).openLinkPicker().run()
 			editor.view.dispatch(editor.state.tr.insert(0, editor.schema.nodes.paragraph.create(null, editor.schema.text('New'))))
-			expect(editor.state.doc.firstChild.attrs.dir).toBe('ltr')
+			expect(firstParagraphDir()).toBe('ltr')
 			expect(pickerState()).toMatchObject({ active: true, range: { from: 9, to: 10 } })
 		})
 	})
@@ -250,7 +260,7 @@ describe('LinkPicker extension', () => {
 	})
 
 	describe('whole document replaced', () => {
-		const replaceDocument = (remote) => {
+		const replaceDocument = (remote: boolean) => {
 			const { tr } = editor.state
 			tr.replaceWith(0, tr.doc.content.size, editor.state.doc.content)
 			tr.setSelection(TextSelection.create(tr.doc, 7))

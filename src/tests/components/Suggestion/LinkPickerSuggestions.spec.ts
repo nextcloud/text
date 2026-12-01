@@ -10,7 +10,7 @@ import { Extension } from '@tiptap/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getLinkWithPicker } from '@nextcloud/vue/components/NcRichText'
 import linkPickerSuggestions from '../../../components/Suggestion/LinkPicker/suggestions.js'
-import LinkPicker, { LinkPickerPluginKey } from '../../../extensions/LinkPicker.js'
+import LinkPicker, { LinkPickerPluginKey } from '../../../extensions/LinkPicker.ts'
 import createCustomEditor from '../../testHelpers/createCustomEditor.ts'
 
 vi.mock('@nextcloud/vue/components/NcRichText', async (importOriginal) => ({
@@ -33,7 +33,7 @@ describe('link picker provider entries', () => {
 
 	const text = () => editor.state.doc.textContent
 	const pickProvider = () => {
-		const { range } = LinkPickerPluginKey.getState(editor.state)
+		const range = LinkPickerPluginKey.getState(editor.state)?.range
 		linkPickerSuggestions().command({ editor, range, props: { providerId: 'collectives' } })
 	}
 	const settled = () => new Promise((resolve) => setTimeout(resolve))
@@ -58,7 +58,7 @@ describe('link picker provider entries', () => {
 		pickProvider()
 		expect(getLinkWithPicker).toHaveBeenCalledWith('collectives', true)
 		expect(text()).toBe('Hello world')
-		expect(LinkPickerPluginKey.getState(editor.state).active).toBe(false)
+		expect(LinkPickerPluginKey.getState(editor.state)?.active).toBe(false)
 	})
 
 	it('leaves no query behind and focuses the editor when the picker gets cancelled', async () => {
