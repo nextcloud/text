@@ -10,6 +10,7 @@ import {
 } from '@nextcloud/vue/components/NcRichText'
 import LinkPickerList from './LinkPickerList.vue'
 import { logger } from '../../../helpers/logger.ts'
+import { selectedTextRange } from '../../../helpers/selectedText.ts'
 import markdownit from '../../../markdownit/index.ts'
 import shouldInterpretAsMarkdown from '../../../markdownit/shouldInterpretAsMarkdown.ts'
 import { getIsActive } from '../../Menu/utils.js'
@@ -67,19 +68,12 @@ function formattingItems(query, editor) {
  * Range of the text selected when opening the picker, if it is still unchanged in front of the cursor
  *
  * @param {object} state the editor state
- * @param {{ length: number, text: string }|null} selectedText the text selected when opening the picker
- * @return {{ from: number, to: number }|null}
+ * @param {import('../../../helpers/selectedText.ts').SelectedText|null} selectedText the text selected when opening the picker
  */
-function selectedTextRange(state, selectedText) {
-	if (!selectedText || !state.selection.empty) {
-		return null
-	}
-	const to = state.selection.from
-	const from = to - selectedText.length
-	if (from < 0 || state.doc.textBetween(from, to, '\n') !== selectedText.text) {
-		return null
-	}
-	return { from, to }
+function selectedTextBeforeCursor(state, selectedText) {
+	return state.selection.empty
+		? selectedTextRange(state.doc, state.selection.from, selectedText)
+		: null
 }
 
 /**
@@ -130,7 +124,7 @@ export default () => createSuggestions({
 					return
 				}
 
-				const linkRange = selectedTextRange(editor.state, selectedText)
+				const linkRange = selectedTextBeforeCursor(editor.state, selectedText)
 				if (linkRange) {
 					editor
 						.chain()
@@ -149,7 +143,12 @@ export default () => createSuggestions({
 			})
 			.catch((error) => {
 				logger.error('Smart picker promise rejected', error)
-				editor.commands.focus()
+				const selectedRange = selectedTextBeforeCursor(editor.state, selectedText)
+				if (selectedRange) {
+					editor.chain().focus().setTextSelection(selectedRange).run()
+				} else {
+					editor.commands.focus()
+				}
 			})
 	},
 	items: ({ editor, query }) => {
