@@ -44,7 +44,7 @@ class StepMapper extends QBMapper {
 			->from($this->getTableName())
 			->where($qb->expr()->eq('document_id', $qb->createNamedParameter($documentId)))
 			->setMaxResults(1)
-			->orderBy('id', 'DESC')
+			->orderBy('id', \SortDirection::Descending)
 			->executeQuery();
 
 		$timestamp = $result->fetchOne();
@@ -62,7 +62,7 @@ class StepMapper extends QBMapper {
 			->from($this->getTableName())
 			->where($qb->expr()->eq('document_id', $qb->createNamedParameter($documentId)))
 			->setMaxResults(1)
-			->orderBy('id', 'DESC')
+			->orderBy('id', \SortDirection::Descending)
 			->executeQuery();
 
 		$data = $result->fetchAssociative();
@@ -80,7 +80,7 @@ class StepMapper extends QBMapper {
 			->where($qb->expr()->eq('document_id', $qb->createNamedParameter($documentId)))
 			->andWhere($qb->expr()->lt('id', $qb->createNamedParameter($version)))
 			->setMaxResults($offset)
-			->orderBy('id', 'DESC')
+			->orderBy('id', \SortDirection::Descending)
 			->executeQuery();
 
 		$rows = $result->fetchAllAssociative();
