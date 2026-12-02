@@ -6,6 +6,11 @@
 export type AttachmentDisplay = 'preview' | 'card'
 
 /**
+ * Display modes stored as Markdown link or image title
+ */
+export const DISPLAY_TITLES: string[] = ['preview', 'card']
+
+/**
  * Display mode of an attachment, stored in the Markdown image title.
  * Without a known mode, images are shown as preview and other files as card.
  *
