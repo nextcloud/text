@@ -1,12 +1,1 @@
-[
-  {
-    "rule": "role-img-alt",
-    "description": "Ensure [role=\"img\"] and [role=\"image\"] elements have alternative text",
-    "targets": [
-      [
-        ".material-design-icon[data-v-2ff3d40c=\"\"][aria-label=\"\"]"
-      ]
-    ],
-    "impact": "serious"
-  }
-]
+[]
