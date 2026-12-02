@@ -14,10 +14,8 @@
 			:data-src="src">
 			<div
 				v-if="canDisplayImage"
-				ref="imageView"
 				class="image__view"
-				@mouseenter="showIcons = true"
-				@mouseleave="showIcons = false">
+				:class="{ 'image__view--card': showCard }">
 				<transition name="fade">
 					<template v-if="!failed">
 						<div
@@ -41,24 +39,6 @@
 									<span class="size">{{ attachmentSize }}</span>
 								</div>
 							</button>
-							<div v-if="showDisplayOptions" class="buttons">
-								<PreviewOptions
-									:type="display"
-									:options="displayOptions"
-									:deleteLabel="t('text', 'Delete this attachment')"
-									@toggle="setDisplay"
-									@delete="onDelete" />
-							</div>
-							<div v-else-if="showDeleteIcon" class="buttons">
-								<NcButton
-									:aria-label="t('text', 'Delete this attachment')"
-									:title="t('text', 'Delete this attachment')"
-									@click="onDelete">
-									<template #icon>
-										<DeleteIcon />
-									</template>
-								</NcButton>
-							</div>
 						</div>
 						<div
 							v-else-if="showFileEmbed"
@@ -91,11 +71,11 @@
 							:size="100" />
 					</template>
 				</transition>
-				<div v-if="showDisplayOptions && !showCard" class="image__display-options">
-					<PreviewOptions
+				<div v-if="isEditable" class="image__display-options">
+					<DisplayOptions
 						:type="display"
 						:options="displayOptions"
-						:deleteLabel="t('text', 'Delete this attachment')"
+						:deleteLabel="t('text', 'Delete')"
 						@toggle="setDisplay"
 						@delete="onDelete" />
 				</div>
@@ -117,19 +97,6 @@
 								:value="alt"
 								@blur="updateAlt"
 								@keyup="updateAlt">
-							<div
-								v-if="showImageDeleteIcon"
-								contenteditable="false"
-								class="image__caption__delete">
-								<NcButton
-									:aria-label="t('text', 'Delete this image')"
-									:title="t('text', 'Delete this image')"
-									@click="onDelete">
-									<template #icon>
-										<DeleteIcon />
-									</template>
-								</NcButton>
-							</div>
 						</div>
 					</div>
 				</transition>
@@ -173,15 +140,12 @@ import { showError } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { t } from '@nextcloud/l10n'
 import { nodeViewProps, NodeViewWrapper } from '@tiptap/vue-3'
-import { onClickOutside } from '@vueuse/core'
-import { ref, useTemplateRef } from 'vue'
 import NcBlurHash from '@nextcloud/vue/components/NcBlurHash'
-import NcButton from '@nextcloud/vue/components/NcButton'
 import { NcReferenceList } from '@nextcloud/vue/components/NcRichText'
-import PreviewOptions from '../components/Editor/PreviewOptions.vue'
+import DisplayOptions from '../components/Editor/DisplayOptions.vue'
 import ShowImageModal from '../components/ImageView/ShowImageModal.vue'
 import { useAttachmentResolver } from '../components/Editor.provider.ts'
-import { TrashCan as DeleteIcon, Image as ImageIcon } from '../components/icons.js'
+import { Image as ImageIcon } from '../components/icons.js'
 import { canPreviewAttachment, getAttachmentDisplay, getAttachmentView } from '../helpers/attachmentDisplay.ts'
 import { fileIdUrl } from '../helpers/links.js'
 import { logger } from '../helpers/logger.ts'
@@ -223,11 +187,9 @@ export default {
 	name: 'ImageView',
 	components: {
 		ImageIcon,
-		DeleteIcon,
-		NcButton,
 		NcBlurHash,
 		NcReferenceList,
-		PreviewOptions,
+		DisplayOptions,
 		ShowImageModal,
 		NodeViewWrapper,
 	},
@@ -235,15 +197,6 @@ export default {
 	mixins: [useAttachmentResolver],
 	props: nodeViewProps,
 	emits: ['error'],
-
-	setup() {
-		const imageView = useTemplateRef('imageView')
-		const showIcons = ref(false)
-		onClickOutside(imageView, () => {
-			showIcons.value = false
-		})
-		return { imageView, showIcons }
-	},
 
 	data() {
 		return {
@@ -286,14 +239,6 @@ export default {
 			return canOpenInViewer(this.attachment)
 		},
 
-		showDeleteIcon() {
-			return this.isEditable && this.showIcons
-		},
-
-		showImageDeleteIcon() {
-			return this.showDeleteIcon && this.showImage && !this.showDisplayOptions
-		},
-
 		/**
 		 * Block attachment stored in the attachments folder of the document
 		 */
@@ -329,11 +274,10 @@ export default {
 			return this.attachmentView === 'image'
 		},
 
-		showDisplayOptions() {
-			return this.isEditable && this.isDocumentAttachment
-		},
-
 		displayOptions() {
+			if (!this.isDocumentAttachment) {
+				return []
+			}
 			const options = [{ value: 'card', label: t('text', 'Card') }]
 			if (canPreviewAttachment(!this.isMediaAttachment, isViewable(this.attachment))) {
 				options.push({ value: 'preview', label: t('text', 'Preview') })
@@ -632,23 +576,6 @@ export default {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	&__wrapper {
-		position: relative;
-	}
-	&__delete {
-		display: flex;
-		flex-basis: 20%;
-		align-items: center;
-		width: 20px !important;
-		height: 20px;
-		position: absolute;
-		bottom: -1px;
-		right: -3px;
-		&,
-		svg {
-			cursor: pointer;
-		}
-	}
 	.image__caption__wrapper {
 		flex-basis: 80%;
 	}
@@ -765,10 +692,6 @@ export default {
 		}
 	}
 
-	.buttons {
-		margin-left: 8px;
-	}
-
 	&__embed {
 		display: block;
 		text-align: start;
@@ -782,6 +705,20 @@ export default {
 	z-index: 1;
 	background-color: var(--color-main-background);
 	border-radius: var(--border-radius-element);
+}
+
+.image__view--card {
+	display: flex;
+	align-items: center;
+
+	.media {
+		width: auto;
+	}
+
+	.image__display-options {
+		position: static;
+		margin-inline-start: calc(var(--default-grid-baseline) * 2);
+	}
 }
 
 .fade-enter-active {

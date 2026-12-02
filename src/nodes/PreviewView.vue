@@ -10,7 +10,7 @@
 		contenteditable="false">
 		<NodeViewContent />
 		<div class="link-preview-header">
-			<PreviewOptions
+			<DisplayOptions
 				v-if="isEditable"
 				:href="node.attrs.href"
 				type="link-preview"
@@ -28,7 +28,7 @@
 <script>
 import { NodeViewContent, nodeViewProps, NodeViewWrapper } from '@tiptap/vue-3'
 import { NcReferenceList } from '@nextcloud/vue/components/NcRichText'
-import PreviewOptions from '../components/Editor/PreviewOptions.vue'
+import DisplayOptions from '../components/Editor/DisplayOptions.vue'
 
 export default {
 	name: 'PreviewView',
@@ -37,7 +37,7 @@ export default {
 		NodeViewWrapper,
 		NodeViewContent,
 		NcReferenceList,
-		PreviewOptions,
+		DisplayOptions,
 	},
 
 	props: nodeViewProps,
