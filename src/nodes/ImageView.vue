@@ -22,23 +22,13 @@
 							v-if="showCard"
 							contenteditable="false"
 							class="media">
-							<button
-								type="button"
-								class="media-wrapper media-wrapper__attachment"
+							<ReferenceCard
+								:name="alt"
+								:details="attachmentSize"
+								:thumbnailUrl="imageUrl"
 								:disabled="isMediaAttachment && !attachment?.fullUrl && !canOpenInViewer"
-								:aria-label="t('text', 'Open attachment {name}', { name: alt || attachment?.name || src })"
-								@click="onCardClick">
-								<img
-									v-show="loaded"
-									:src="imageUrl"
-									:alt="alt"
-									class="image__main"
-									@load="onLoaded">
-								<div class="metadata">
-									<span class="name">{{ alt }}</span>
-									<span class="size">{{ attachmentSize }}</span>
-								</div>
-							</button>
+								:ariaLabel="t('text', 'Open attachment {name}', { name: alt || attachment?.name || src })"
+								@click="onCardClick" />
 						</div>
 						<div
 							v-else-if="showFileEmbed"
@@ -144,6 +134,7 @@ import NcBlurHash from '@nextcloud/vue/components/NcBlurHash'
 import { NcReferenceList } from '@nextcloud/vue/components/NcRichText'
 import DisplayOptions from '../components/Editor/DisplayOptions.vue'
 import ShowImageModal from '../components/ImageView/ShowImageModal.vue'
+import ReferenceCard from '../components/ReferenceCard.vue'
 import { useAttachmentResolver } from '../components/Editor.provider.ts'
 import { Image as ImageIcon } from '../components/icons.js'
 import { canPreviewAttachment, getAttachmentDisplay, getAttachmentView } from '../helpers/attachmentDisplay.ts'
@@ -190,6 +181,7 @@ export default {
 		NcBlurHash,
 		NcReferenceList,
 		DisplayOptions,
+		ReferenceCard,
 		ShowImageModal,
 		NodeViewWrapper,
 	},
@@ -663,33 +655,6 @@ export default {
 		}
 		text-decoration: none;
 		color: var(--color-main-text);
-
-		&__attachment {
-			border: 2px solid var(--color-border);
-			border-radius: var(--border-radius-large);
-			padding: 8px;
-
-			img {
-				width: var(--default-clickable-area);
-				height: var(--default-clickable-area);
-			}
-		}
-
-		.metadata {
-			margin-left: 8px;
-			display: flex;
-			flex-direction: column;
-			align-items: start;
-
-			span {
-				line-height: 20px;
-				font-weight: normal;
-
-				&.size {
-					color: var(--color-text-maxcontrast);
-				}
-			}
-		}
 	}
 
 	&__embed {
