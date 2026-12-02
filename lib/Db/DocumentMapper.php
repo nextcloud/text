@@ -104,8 +104,6 @@ class DocumentMapper extends QBMapper {
 	}
 
 	public function clearAll(): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->executeStatement();
+		$this->db->truncateTable($this->getTableName(), false);
 	}
 }
