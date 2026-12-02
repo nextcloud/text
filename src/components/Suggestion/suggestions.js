@@ -13,6 +13,7 @@ export default ({
 }) => ({
 	items,
 	command,
+	decorationClass: 'suggestion-query',
 	render: () => {
 		let component
 		let popup
@@ -39,6 +40,9 @@ export default ({
 					interactive: true,
 					trigger: 'manual',
 					placement: 'bottom-start',
+					// The list inside describes itself, and the reference element is the body
+					role: '',
+					aria: { content: null, expanded: false },
 				})
 			},
 
