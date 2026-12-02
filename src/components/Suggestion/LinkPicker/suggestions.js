@@ -10,6 +10,7 @@ import {
 } from '@nextcloud/vue/components/NcRichText'
 import LinkPickerList from './LinkPickerList.vue'
 import { logger } from '../../../helpers/logger.ts'
+import { selectedTextRange } from '../../../helpers/selectedText.ts'
 import markdownit from '../../../markdownit/index.ts'
 import shouldInterpretAsMarkdown from '../../../markdownit/shouldInterpretAsMarkdown.ts'
 import { getIsActive } from '../../Menu/utils.js'
@@ -64,6 +65,18 @@ function formattingItems(query, editor) {
 }
 
 /**
+ * Range of the text selected when opening the picker, if it is still unchanged in front of the cursor
+ *
+ * @param {object} state the editor state
+ * @param {import('../../../helpers/selectedText.ts').SelectedText|null} selectedText the text selected when opening the picker
+ */
+function selectedTextBeforeCursor(state, selectedText) {
+	return state.selection.empty
+		? selectedTextRange(state.doc, state.selection.from, selectedText)
+		: null
+}
+
+/**
  * @param {string} query to filter by
  */
 function pickerItems(query) {
@@ -86,13 +99,16 @@ function pickerItems(query) {
 
 export default () => createSuggestions({
 	listComponent: LinkPickerList,
-	command: ({ editor, range, props }) => {
+	command: ({ editor, range, props, selectedText = null }) => {
 		if (props.action) {
 			const commandChain = editor.chain().deleteRange(range)
 			props.action(commandChain)
 			commandChain.run()
 			return
 		}
+		// Removing the query closes the suggestion before the picker dialog opens.
+		// The cursor stays where the result gets inserted, also with remote changes in the meantime.
+		editor.commands.deleteRange(range)
 		getLinkWithPicker(props.providerId, true)
 			.then((link) => {
 				const isUrl = isValidUrl(link)
@@ -103,7 +119,18 @@ export default () => createSuggestions({
 					editor
 						.chain()
 						.focus()
-						.insertContentAt(range, content + ' ')
+						.insertContent(content + ' ')
+						.run()
+					return
+				}
+
+				const linkRange = selectedTextBeforeCursor(editor.state, selectedText)
+				if (linkRange) {
+					editor
+						.chain()
+						.focus()
+						.setTextSelection(linkRange)
+						.setLink({ href: link })
 						.run()
 					return
 				}
@@ -111,12 +138,17 @@ export default () => createSuggestions({
 				editor
 					.chain()
 					.focus()
-					.deleteRange(range)
 					.insertPreview(link)
 					.run()
 			})
 			.catch((error) => {
 				logger.error('Smart picker promise rejected', error)
+				const selectedRange = selectedTextBeforeCursor(editor.state, selectedText)
+				if (selectedRange) {
+					editor.chain().focus().setTextSelection(selectedRange).run()
+				} else {
+					editor.commands.focus()
+				}
 			})
 	},
 	items: ({ editor, query }) => {

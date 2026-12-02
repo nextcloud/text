@@ -13,11 +13,7 @@
 		:data-text-action-entry="actionEntry.key"
 		:name="actionEntry.label"
 		:open="menuOpen"
-		@update:open="
-			(open) => {
-				menuOpen = menuOpen || open
-			}
-		">
+		@update:open="onUpdateOpen">
 		<template #icon>
 			<component
 				:is="icon"
@@ -91,7 +87,6 @@ import { getMarkAttributes, isActive } from '@tiptap/core'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActionInput from '@nextcloud/vue/components/NcActionInput'
 import NcActions from '@nextcloud/vue/components/NcActions'
-import { getLinkWithPicker } from '@nextcloud/vue/components/NcRichText'
 import { useFileProps } from '../../composables/useFileProps.ts'
 import { useLinkFile } from '../../composables/useLinkFile.ts'
 import { useNetworkState } from '../../composables/useNetworkState.ts'
@@ -161,6 +156,19 @@ export default {
 
 	methods: {
 		/**
+		 * Show the "Link to website" button instead of the URL input whenever the menu opens
+		 *
+		 * @param {boolean} open New open state reported by the menu
+		 */
+		onUpdateOpen(open) {
+			if (open) {
+				this.isInputMode = false
+				this.href = ''
+			}
+			this.menuOpen = this.menuOpen || open
+		},
+
+		/**
 		 * Open dialog and ask user which file to link to
 		 * Triggered by the "link file" button
 		 */
@@ -229,13 +237,8 @@ export default {
 		},
 
 		linkPicker() {
-			getLinkWithPicker(null, true)
-				.then((link) => {
-					this.insertLink(link)
-				})
-				.catch((error) => {
-					logger.error('Smart picker promise rejected', error)
-				})
+			this.menuOpen = false
+			this.editor?.chain().focus().openLinkPicker().run()
 		},
 
 		linkCustomAction() {

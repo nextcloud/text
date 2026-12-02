@@ -4,7 +4,12 @@
 -->
 
 <template>
-	<SuggestionListWrapper ref="suggestionList" :command="command" :items="items">
+	<SuggestionListWrapper
+		ref="suggestionList"
+		:command="command"
+		:editor="editor"
+		:items="items"
+		:label="t('text', 'Mention someone')">
 		<template #default="{ item, active }">
 			<NcAutoCompleteResult
 				:id="item.id"
@@ -38,6 +43,11 @@ export default {
 
 		command: {
 			type: Function,
+			required: true,
+		},
+
+		editor: {
+			type: Object,
 			required: true,
 		},
 	},
