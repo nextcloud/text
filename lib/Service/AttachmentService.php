@@ -670,8 +670,8 @@ readonly class AttachmentService {
 		$patterns = [];
 		$replacements = [];
 		foreach ($fileIdMapping as $mapping) {
-			$patterns[] = '/(\[(?:\\\]|[^]])+\]\(\s*\S+\/f\/)' . $mapping[0] . '(\s*)(\(preview\)\s*)?\)/';
-			// Replace `[title](URL/f/sourceId (preview))` with `[title](URL/f/targetId (preview))`
+			$patterns[] = '/(\[(?:\\\]|[^]])+\]\(\s*\S+\/f\/)' . $mapping[0] . '(\s*)((?:\([^)]*\)|"(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')\s*)?\)/';
+			// Replace `[title](URL/f/sourceId (card))` with `[title](URL/f/targetId (card))`
 			$replacements[] = '${1}' . $mapping[1] . '${2}${3})';
 		}
 		$content = preg_replace($patterns, $replacements, $target->getContent());
