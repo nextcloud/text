@@ -127,6 +127,9 @@ describe('Markdown though editor', () => {
 		expect(markdownThroughEditor('![[wiki style image.png]]')).toBe('![[wiki style image.png]]')
 		expect(markdownThroughEditor('text ![[wiki style image.png]] more')).toBe('text ![[wiki style image.png]] more')
 		expect(markdownThroughEditor('Hello\n\n![[wiki style image.png]]')).toBe('Hello\n\n![[wiki style image.png]]')
+		// Attachment display modes are stored in the title
+		expect(markdownThroughEditor('![test](.attachments.1/file.pdf "preview")')).toBe('![test](.attachments.1/file.pdf "preview")')
+		expect(markdownThroughEditor('![test](.attachments.1/image.png "card")')).toBe('![test](.attachments.1/image.png "card")')
 	})
 	test('special characters', ({ markdownThroughEditor }) => {
 		expect(markdownThroughEditor('"\';&.-#><')).toBe('"\';&.-#><')

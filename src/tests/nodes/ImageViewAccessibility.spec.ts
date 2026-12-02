@@ -41,7 +41,7 @@ async function mountImage(isImage: boolean) {
 	const wrapper = mount(ImageView, {
 		props: {
 			editor,
-			node: { attrs: { alt: 'Diagram', src: 'diagram.png' } },
+			node: { type: { name: 'image' }, attrs: { alt: 'Diagram', src: 'diagram.png' } },
 			decorations: [],
 			selected: false,
 			extension: { options: { noLazyImages: false } },

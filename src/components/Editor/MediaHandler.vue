@@ -29,7 +29,6 @@
 import { getCurrentUser } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
-import { generateUrl } from '@nextcloud/router'
 import { useIsMobile } from '@nextcloud/vue/composables/useIsMobile'
 import { ref } from 'vue'
 import {
@@ -40,7 +39,9 @@ import {
 import { useConnection } from '../../composables/useConnection.ts'
 import { useEditor } from '../../composables/useEditor.ts'
 import { useFileProps } from '../../composables/useFileProps.ts'
+import { defaultAttachmentTitle } from '../../helpers/attachmentDisplay.ts'
 import { buildFilePicker } from '../../helpers/filePicker.js'
+import { fileIdUrl } from '../../helpers/links.js'
 import { logger } from '../../helpers/logger.ts'
 import {
 	ACTION_ATTACHMENT_PROMPT,
@@ -154,7 +155,7 @@ export default {
 					this.insertAttachment(
 						response.data?.name,
 						response.data?.id,
-						file.type,
+						response.data?.isImage,
 						position,
 						response.data?.dirname,
 					)
@@ -203,7 +204,7 @@ export default {
 					this.insertAttachment(
 						response.data?.name,
 						response.data?.id,
-						response.data?.mimetype,
+						response.data?.isImage,
 						null,
 						response.data?.dirname,
 					)
@@ -234,12 +235,10 @@ export default {
 		},
 
 		insertAttachmentPreview(fileId) {
-			const url = new URL(generateUrl(`/f/${fileId}`), window.origin)
-			const href = url.href.replaceAll(' ', '%20')
-			this.editor.chain().focus().insertPreview(href).run()
+			this.editor.chain().focus().insertPreview(fileIdUrl(fileId)).run()
 		},
 
-		insertAttachment(name, fileId, mimeType, position = null, dirname = '') {
+		insertAttachment(name, fileId, isImage, position = null, dirname = '') {
 			const sanitizedName = name.replace(
 				/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,
 				'',
@@ -260,7 +259,8 @@ export default {
 				? this.editor.chain().focus(position)
 				: this.editor.chain()
 
-			chain.setImage({ src, alt }).run()
+			const title = typeof isImage === 'boolean' ? defaultAttachmentTitle(isImage) : null
+			chain.setImage({ src, alt, title }).run()
 
 			const selection = this.editor.view.state.selection
 			if (!selection.empty) {

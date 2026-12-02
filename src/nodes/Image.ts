@@ -19,6 +19,7 @@ const imageExtractAttachmentsKey = new PluginKey('imageExtractAttachments')
 interface ImageOptions extends TiptapImageOptions {
 	emitAttachmentEvents: boolean
 	noLazyImages: boolean
+	isEmbedded: boolean
 }
 
 const Image = TiptapImage.extend<ImageOptions>({
@@ -59,6 +60,7 @@ const Image = TiptapImage.extend<ImageOptions>({
 			...this.parent?.() as ImageOptions,
 			emitAttachmentEvents: true,
 			noLazyImages: false,
+			isEmbedded: false,
 			// Markdown files can legitimately contain base64 data: URI images.
 			// Parsing them is required, otherwise they are silently dropped on
 			// the next save (issue #9108).

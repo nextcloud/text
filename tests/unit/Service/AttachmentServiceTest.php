@@ -449,4 +449,53 @@ class AttachmentServiceTest extends TestCase {
 		$result = $service->getImageFile($this->createContext($textFile), 'photo.jpg', true, $this->createMock(IUser::class));
 		$this->assertSame($expectRaw ? $imageFile : $preview, $result);
 	}
+
+	public static function dataInsertAttachmentFileIsImage(): array {
+		return [
+			'image' => ['photo.png', 'image/png', true],
+			'pdf' => ['doc.pdf', 'application/pdf', false],
+		];
+	}
+
+	/**
+	 * @dataProvider dataInsertAttachmentFileIsImage
+	 */
+	public function testInsertAttachmentFileIsImage(string $name, string $mimetype, bool $isImage): void {
+		$targetFile = $this->createMock(File::class);
+		$targetFile->method('getId')->willReturn(5);
+		$targetFile->method('getMimetype')->willReturn($mimetype);
+		$originalFile = $this->createMock(File::class);
+		$originalFile->method('getName')->willReturn($name);
+		$originalFile->method('copy')->with('/user/files/.attachments.1/' . $name)->willReturn($targetFile);
+		$attachmentFolder = $this->createMock(Folder::class);
+		$attachmentFolder->method('nodeExists')->with($name)->willReturn(false);
+		$attachmentFolder->method('getPath')->willReturn('/user/files/.attachments.1');
+		$attachmentFolder->method('getName')->willReturn('.attachments.1');
+		$parentFolder = $this->createMock(Folder::class);
+		$parentFolder->method('nodeExists')->with('.attachments.1')->willReturn(true);
+		$parentFolder->method('get')->with('.attachments.1')->willReturn($attachmentFolder);
+		$ownerTextFile = $this->createMock(File::class);
+		$ownerTextFile->method('getParent')->willReturn($parentFolder);
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('nodeExists')->with('/' . $name)->willReturn(true);
+		$userFolder->method('get')->with('/' . $name)->willReturn($originalFile);
+		$userFolder->method('getFirstNodeById')->with(1)->willReturn($ownerTextFile);
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->method('getUserFolder')->with('user')->willReturn($userFolder);
+
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('user');
+		$textFile = $this->createMock(File::class);
+		$textFile->method('getId')->willReturn(1);
+		$textFile->method('isUpdateable')->willReturn(true);
+		$textFile->method('getOwner')->willReturn($user);
+
+		$fileService = $this->createMock(FileService::class);
+		$fileService->method('canSeeContent')->willReturn(true);
+		$fileService->method('isDownloadDisabled')->willReturn(false);
+		$service = $this->createService($rootFolder, $fileService);
+
+		$result = $service->insertAttachmentFile($this->createContext($textFile), '/' . $name, $user);
+		$this->assertSame($isImage, $result['isImage']);
+	}
 }
