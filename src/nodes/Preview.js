@@ -6,6 +6,7 @@
 import { getMarkRange, getNodeType, isNodeActive, Node } from '@tiptap/core'
 import { VueNodeViewRenderer } from '@tiptap/vue-3'
 import PreviewView from './PreviewView.vue'
+import { DISPLAY_TITLES } from './../helpers/attachmentDisplay.ts'
 import { domHref, isLinkToSelfWithHash, parseHref } from './../helpers/links.js'
 
 export default Node.create({
@@ -36,12 +37,10 @@ export default Node.create({
 	},
 
 	parseHTML() {
-		return [
-			{
-				tag: 'a[title="preview"]',
-				priority: 1001,
-			},
-		]
+		return DISPLAY_TITLES.map((title) => ({
+			tag: `a[title="${title}"]`,
+			priority: 1001,
+		}))
 	},
 
 	renderHTML({ node }) {
@@ -73,9 +72,10 @@ export default Node.create({
 			 * Turn a paragraph that contains a single link
 			 * into a preview.
 			 *
+			 * @param {string} title - the display mode, `preview` or `card`
 			 */
 			setPreview:
-				() => ({ state, chain }) => {
+				(title = 'preview') => ({ state, chain }) => {
 					if (!previewPossible(state)) {
 						return false
 					}
@@ -87,7 +87,7 @@ export default Node.create({
 						return chain()
 							.setNode(
 								this.name,
-								previewAttributesFromSelection(state),
+								previewAttributesFromSelection(state, title),
 							)
 							.run()
 					}
@@ -100,7 +100,7 @@ export default Node.create({
 						return false
 					}
 
-					const previewAttrs = previewAttributesFromSelection(state)
+					const previewAttrs = previewAttributesFromSelection(state, title)
 
 					// Link is surrounded by other text
 					const range = getMarkRange($from, state.schema.marks.link)
@@ -131,10 +131,19 @@ export default Node.create({
 			 */
 			unsetPreview:
 				() => ({ state, chain }) => {
-					return (
-						isActive(this.name, this.attributes, state)
-						&& chain().setNode('paragraph').run()
-					)
+					if (!isActive(this.name, this.attributes, state)) {
+						return false
+					}
+					const { $from } = state.selection
+					const { href } = $from.parent.attrs
+					const from = $from.start()
+					const to = $from.end()
+					const link = { type: 'link', attrs: { href } }
+					const c = chain().setNode('paragraph')
+					return (from === to
+						? c.insertContentAt(from, { type: 'text', text: href, marks: [link] })
+						: c.setTextSelection({ from, to }).setMark('link', { href }).setTextSelection(from)
+					).run()
 				},
 
 			/**
@@ -187,12 +196,13 @@ function getLinkAtCursor(state) {
  * Attributes for a preview from link in the current selection
  *
  * @param {object} state the edior state
+ * @param {string} title the display mode
  * @return {object}
  */
-function previewAttributesFromSelection(state) {
+function previewAttributesFromSelection(state, title) {
 	const linkNode = getLinkAtCursor(state)
 	const href = extractHref(linkNode)
-	return { href, title: 'preview' }
+	return { href, title }
 }
 
 /**

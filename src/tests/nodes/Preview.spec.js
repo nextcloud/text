@@ -35,6 +35,18 @@ describe('Preview extension', () => {
 		expect(serializeMarkdown()).toBe(markdown)
 	})
 
+	test('card syntax is preserved through editor', ({ markdownThroughEditor }) => {
+		const markdown = '[link](https://example.org (card))'
+		expect(markdownThroughEditor(markdown)).toBe(markdown)
+	})
+
+	test('detects card links', ({ editor }) => {
+		editor.commands.setContent('<a href="https://example.org" title="card">link</a><p>hello</p>')
+		const node = editor.state.doc.content.firstChild
+		expect(node.type.name).toBe('preview')
+		expect(node.attrs.title).toBe('card')
+	})
+
 	test('detects links', ({ editor }) => {
 		const link = '<a href="https://example.org" title="preview">link</a>'
 		editor.commands.setContent(`${link}<p>hello></p>`)
@@ -84,6 +96,21 @@ describe('setPreview Tiptap command', () => {
 		expect(editor.state.doc.firstChild.attrs.href).toBe('https://example.org')
 	})
 
+	test('uses preview as default display mode', ({ editor }) => {
+		editor.commands.setContent('<p><a href="https://example.org">link</a></p>')
+		editor.commands.setTextSelection(findLinkRange(editor.state.doc).from)
+		editor.commands.setPreview()
+		expect(editor.state.doc.firstChild.attrs.title).toBe('preview')
+	})
+
+	test('converts link into a card', ({ editor }) => {
+		editor.commands.setContent('<p><a href="https://example.org">link</a></p>')
+		editor.commands.setTextSelection(findLinkRange(editor.state.doc).from)
+		editor.commands.setPreview('card')
+		expect(editor.state.doc.firstChild.type.name).toBe('preview')
+		expect(editor.state.doc.firstChild.attrs.title).toBe('card')
+	})
+
 	test('converts standalone link with cursor at end of link text', ({
 		editor,
 	}) => {
@@ -124,5 +151,32 @@ describe('setPreview Tiptap command', () => {
 		expect(editor.state.doc.childCount).toBe(2)
 		expect(editor.state.doc.firstChild.type.name).toBe('preview')
 		expect(editor.state.doc.firstChild.attrs.href).toBe('https://example.org')
+	})
+})
+
+describe('unsetPreview Tiptap command', () => {
+	for (const title of ['preview', 'card']) {
+		test(`keeps the link when turning a ${title} into text`, ({ editor, serializeMarkdown }) => {
+			editor.commands.setContent(`<a href="https://example.org" title="${title}">example</a>`)
+			editor.chain().setTextSelection(1).unsetPreview().run()
+			expect(editor.state.doc.firstChild.type.name).toBe('paragraph')
+			expect(serializeMarkdown()).toBe('[example](https://example.org)')
+		})
+	}
+
+	test('leaves the cursor at the start of the link', ({ editor }) => {
+		editor.commands.setContent('<a href="https://example.org" title="preview">example</a>')
+		editor.chain().setTextSelection(1).unsetPreview().run()
+		expect(editor.state.selection.empty).toBe(true)
+		expect(editor.state.selection.from).toBe(1)
+	})
+
+	test('uses the link as text when the preview has no text', ({ editor, serializeMarkdown }) => {
+		editor.commands.setContent({
+			type: 'doc',
+			content: [{ type: 'preview', attrs: { href: 'https://example.org', title: 'card' } }],
+		})
+		editor.chain().setTextSelection(1).unsetPreview().run()
+		expect(serializeMarkdown()).toBe('<https://example.org>')
 	})
 })

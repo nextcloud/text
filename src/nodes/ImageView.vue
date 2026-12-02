@@ -645,6 +645,7 @@ export default {
 
 	.media-wrapper {
 		display: flex;
+		margin: 0;
 		padding: 0;
 		border: 0;
 		background: transparent;
