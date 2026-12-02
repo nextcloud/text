@@ -14,22 +14,20 @@
 			:data-src="src">
 			<div
 				v-if="canDisplayImage"
-				ref="imageView"
 				class="image__view"
-				@mouseenter="showIcons = true"
-				@mouseleave="showIcons = false">
+				:class="{ 'image__view--card': showCard }">
 				<transition name="fade">
 					<template v-if="!failed">
 						<div
-							v-if="isMediaAttachment"
+							v-if="showCard"
 							contenteditable="false"
 							class="media">
 							<button
 								type="button"
 								class="media-wrapper media-wrapper__attachment"
-								:disabled="!attachment?.fullUrl && !canOpenInViewer"
+								:disabled="isMediaAttachment && !attachment?.fullUrl && !canOpenInViewer"
 								:aria-label="t('text', 'Open attachment {name}', { name: alt || attachment?.name || src })"
-								@click="handleAttachmentClick">
+								@click="onCardClick">
 								<img
 									v-show="loaded"
 									:src="imageUrl"
@@ -41,16 +39,16 @@
 									<span class="size">{{ attachmentSize }}</span>
 								</div>
 							</button>
-							<div v-if="showDeleteIcon" class="buttons">
-								<NcButton
-									:aria-label="t('text', 'Delete this attachment')"
-									:title="t('text', 'Delete this attachment')"
-									@click="onDelete">
-									<template #icon>
-										<DeleteIcon />
-									</template>
-								</NcButton>
-							</div>
+						</div>
+						<div
+							v-else-if="showFileEmbed"
+							contenteditable="false"
+							class="media media__embed">
+							<NcReferenceList
+								:text="fileReferenceUrl"
+								:limit="1"
+								:interactive="!extension.options.isEmbedded"
+								displayFallback />
 						</div>
 						<div v-else contenteditable="false" class="media media__image">
 							<button
@@ -73,9 +71,17 @@
 							:size="100" />
 					</template>
 				</transition>
+				<div v-if="isEditable" class="image__display-options">
+					<DisplayOptions
+						:type="display"
+						:options="displayOptions"
+						:deleteLabel="t('text', 'Delete')"
+						@toggle="setDisplay"
+						@delete="onDelete" />
+				</div>
 				<transition name="fade">
 					<div
-						v-if="!isMediaAttachment"
+						v-if="showImage"
 						v-show="loaded"
 						class="image__caption"
 						:title="alt">
@@ -91,19 +97,6 @@
 								:value="alt"
 								@blur="updateAlt"
 								@keyup="updateAlt">
-							<div
-								v-if="showImageDeleteIcon"
-								contenteditable="false"
-								class="image__caption__delete">
-								<NcButton
-									:aria-label="t('text', 'Delete this image')"
-									:title="t('text', 'Delete this image')"
-									@click="onDelete">
-									<template #icon>
-										<DeleteIcon />
-									</template>
-								</NcButton>
-							</div>
 						</div>
 					</div>
 				</transition>
@@ -142,17 +135,19 @@
 </template>
 
 <script>
+import { getCurrentUser } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { t } from '@nextcloud/l10n'
 import { nodeViewProps, NodeViewWrapper } from '@tiptap/vue-3'
-import { onClickOutside } from '@vueuse/core'
-import { ref, useTemplateRef } from 'vue'
 import NcBlurHash from '@nextcloud/vue/components/NcBlurHash'
-import NcButton from '@nextcloud/vue/components/NcButton'
+import { NcReferenceList } from '@nextcloud/vue/components/NcRichText'
+import DisplayOptions from '../components/Editor/DisplayOptions.vue'
 import ShowImageModal from '../components/ImageView/ShowImageModal.vue'
 import { useAttachmentResolver } from '../components/Editor.provider.ts'
-import { TrashCan as DeleteIcon, Image as ImageIcon } from '../components/icons.js'
+import { Image as ImageIcon } from '../components/icons.js'
+import { canPreviewAttachment, getAttachmentDisplay, getAttachmentView } from '../helpers/attachmentDisplay.ts'
+import { fileIdUrl } from '../helpers/links.js'
 import { logger } from '../helpers/logger.ts'
 
 /**
@@ -171,6 +166,15 @@ function canOpenInViewer(attachment) {
 		&& attachment?.davPath)
 }
 
+/**
+ * Whether the viewer can show files of the attachment's mimetype
+ *
+ * @param {object} attachment the attachment to show
+ */
+function isViewable(attachment) {
+	return Boolean(window.OCA?.Viewer?.mimetypes?.includes(attachment?.mimetype))
+}
+
 class LoadImageError extends Error {
 	constructor(reason, imageUrl) {
 		super(reason?.message || t('text', 'Failed to load'))
@@ -183,9 +187,9 @@ export default {
 	name: 'ImageView',
 	components: {
 		ImageIcon,
-		DeleteIcon,
-		NcButton,
 		NcBlurHash,
+		NcReferenceList,
+		DisplayOptions,
 		ShowImageModal,
 		NodeViewWrapper,
 	},
@@ -193,15 +197,6 @@ export default {
 	mixins: [useAttachmentResolver],
 	props: nodeViewProps,
 	emits: ['error'],
-
-	setup() {
-		const imageView = useTemplateRef('imageView')
-		const showIcons = ref(false)
-		onClickOutside(imageView, () => {
-			showIcons.value = false
-		})
-		return { imageView, showIcons }
-	},
 
 	data() {
 		return {
@@ -244,12 +239,54 @@ export default {
 			return canOpenInViewer(this.attachment)
 		},
 
-		showDeleteIcon() {
-			return this.isEditable && this.showIcons
+		/**
+		 * Block attachment stored in the attachments folder of the document
+		 */
+		isDocumentAttachment() {
+			return this.node.type.name === 'image' && Boolean(this.attachment?.fileId)
 		},
 
-		showImageDeleteIcon() {
-			return this.showDeleteIcon && !this.isMediaAttachment
+		display() {
+			if (!this.isDocumentAttachment) {
+				return this.isMediaAttachment ? 'card' : 'preview'
+			}
+			return getAttachmentDisplay(this.node.attrs.title, this.attachment.isImage)
+		},
+
+		attachmentView() {
+			return getAttachmentView({
+				display: this.display,
+				isImage: !this.isMediaAttachment,
+				isViewable: isViewable(this.attachment),
+				hasUser: Boolean(getCurrentUser()),
+			})
+		},
+
+		showFileEmbed() {
+			return this.attachmentView === 'embed'
+		},
+
+		showCard() {
+			return this.attachmentView === 'card'
+		},
+
+		showImage() {
+			return this.attachmentView === 'image'
+		},
+
+		displayOptions() {
+			if (!this.isDocumentAttachment) {
+				return []
+			}
+			const options = [{ value: 'card', label: t('text', 'Card') }]
+			if (canPreviewAttachment(!this.isMediaAttachment, isViewable(this.attachment))) {
+				options.push({ value: 'preview', label: t('text', 'Preview') })
+			}
+			return options
+		},
+
+		fileReferenceUrl() {
+			return fileIdUrl(this.attachment.fileId)
 		},
 
 		canDisplayImage() {
@@ -500,6 +537,18 @@ export default {
 			}
 		},
 
+		onCardClick() {
+			if (this.isMediaAttachment) {
+				this.handleAttachmentClick()
+			} else {
+				this.handleImageClick()
+			}
+		},
+
+		setDisplay(display) {
+			this.updateAttributes({ title: display })
+		},
+
 		onDelete() {
 			emit('text:image-node:delete', this.imageUrl)
 			this.deleteNode()
@@ -527,23 +576,6 @@ export default {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	&__wrapper {
-		position: relative;
-	}
-	&__delete {
-		display: flex;
-		flex-basis: 20%;
-		align-items: center;
-		width: 20px !important;
-		height: 20px;
-		position: absolute;
-		bottom: -1px;
-		right: -3px;
-		&,
-		svg {
-			cursor: pointer;
-		}
-	}
 	.image__caption__wrapper {
 		flex-basis: 80%;
 	}
@@ -660,8 +692,32 @@ export default {
 		}
 	}
 
-	.buttons {
-		margin-left: 8px;
+	&__embed {
+		display: block;
+		text-align: start;
+	}
+}
+
+.image__display-options {
+	position: absolute;
+	top: calc(var(--default-grid-baseline) * 3);
+	inset-inline-end: calc(var(--default-grid-baseline) * 3);
+	z-index: 1;
+	background-color: var(--color-main-background);
+	border-radius: var(--border-radius-element);
+}
+
+.image__view--card {
+	display: flex;
+	align-items: center;
+
+	.media {
+		width: auto;
+	}
+
+	.image__display-options {
+		position: static;
+		margin-inline-start: calc(var(--default-grid-baseline) * 2);
 	}
 }
 
