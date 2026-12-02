@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-// eslint-disable-next-line import/no-named-as-default
-import AxeBuilder from '@axe-core/playwright'
+import type AxeBuilder from '@axe-core/playwright'
 
 type AxeResults = Awaited<ReturnType<AxeBuilder['analyze']>>
 
@@ -17,17 +16,15 @@ type AxeResults = Awaited<ReturnType<AxeBuilder['analyze']>>
  * @return JSON string with violation fingerprints
  */
 export function violationFingerprints(accessibilityScanResults: AxeResults): string {
-	const violationFingerprints = accessibilityScanResults.violations.map(
-		(violation) => ({
-			rule: violation.id,
-			description: violation.description,
-			// These are CSS selectors which uniquely identify each element with
-			// a violation of the rule in question.
-			targets: violation.nodes.map((node) => node.target),
-			// Include impact level for prioritization
-			impact: violation.impact,
-		}),
-	)
+	const violationFingerprints = accessibilityScanResults.violations.map((violation) => ({
+		rule: violation.id,
+		description: violation.description,
+		// These are CSS selectors which uniquely identify each element with
+		// a violation of the rule in question.
+		targets: violation.nodes.map((node) => node.target),
+		// Include impact level for prioritization
+		impact: violation.impact,
+	}))
 
 	return JSON.stringify(violationFingerprints, null, 2)
 }
@@ -46,7 +43,7 @@ export function formatViolations(accessibilityScanResults: AxeResults): string {
 	const violations = accessibilityScanResults.violations
 		.map((violation) => {
 			const targets = violation.nodes
-				.map((node) => `  - ${node.target.join(' ')}`)
+				.map((node) => `  - ${node.target.join(' ')}\n    ${node.failureSummary?.replaceAll('\n', '\n    ') ?? ''}`)
 				.join('\n')
 			return `
 Rule: ${violation.id} (${violation.impact})

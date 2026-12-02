@@ -4,14 +4,14 @@
  */
 
 import { mergeTests } from '@playwright/test'
-import { test as accessibilityTest, expect } from '../support/fixtures/accessibility'
-import { test as editorTest } from '../support/fixtures/editor'
-import { test as uploadFileTest } from '../support/fixtures/upload-file'
+import { test as accessibilityTest, expect } from '../support/fixtures/accessibility.ts'
+import { test as editorTest } from '../support/fixtures/editor.ts'
+import { test as uploadFileTest } from '../support/fixtures/upload-file.ts'
 import {
 	formatViolations,
 	getAccessibilitySummary,
 	violationFingerprints,
-} from '../support/utils/accessibility'
+} from '../support/utils/accessibility.ts'
 
 const test = mergeTests(accessibilityTest, editorTest, uploadFileTest)
 
