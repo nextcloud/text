@@ -103,8 +103,7 @@ export default {
 	overflow: hidden;
 }
 
-:deep(video),
-:deep(iframe) {
+:deep(video) {
 	max-height: 400px;
 	height: auto;
 	width: 100%;
