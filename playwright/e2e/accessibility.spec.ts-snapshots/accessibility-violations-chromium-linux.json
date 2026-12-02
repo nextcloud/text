@@ -1,12 +1,12 @@
 [
   {
-    "rule": "label",
-    "description": "Ensure every form element has a label",
+    "rule": "role-img-alt",
+    "description": "Ensure [role=\"img\"] and [role=\"image\"] elements have alternative text",
     "targets": [
       [
-        "input[data-cy-upload-picker-input=\"\"]"
+        ".material-design-icon[data-v-2ff3d40c=\"\"][aria-label=\"\"]"
       ]
     ],
-    "impact": "critical"
+    "impact": "serious"
   }
 ]
