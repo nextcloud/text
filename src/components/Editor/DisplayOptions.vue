@@ -4,26 +4,28 @@
 -->
 <template>
 	<NcActions
-		v-model="open"
+		v-model:open="open"
 		data-text-link-options="select"
 		class="link-options"
 		@open="onOpen">
 		<template #icon>
 			<DotsVerticalIcon :size="20" />
 		</template>
-		<NcActionCaption :name="t('text', 'Preview options')" />
-		<NcActionRadio
-			v-for="option in radioOptions"
-			:key="option.value"
-			:data-text-preview-option="option.value"
-			name="preview-option"
-			:value="option.value"
-			:modelValue="type"
-			@change="(e) => toggle(e.currentTarget.value)">
-			{{ option.label }}
-		</NcActionRadio>
+		<template v-if="radioOptions.length">
+			<NcActionCaption :name="t('text', 'Preview options')" />
+			<NcActionRadio
+				v-for="option in radioOptions"
+				:key="option.value"
+				:data-text-preview-option="option.value"
+				name="preview-option"
+				:value="option.value"
+				:modelValue="type"
+				@change="(e) => toggle(e.currentTarget.value)">
+				{{ option.label }}
+			</NcActionRadio>
 
-		<NcActionSeparator />
+			<NcActionSeparator />
+		</template>
 
 		<!-- Open link -->
 		<NcActionButton v-if="href" closeAfterClick @click="openLink">
@@ -70,7 +72,7 @@ import { useOpenLinkHandler } from '../../composables/useOpenLinkHandler.ts'
 import CopyToClipboardMixin from '../../mixins/CopyToClipboardMixin.js'
 
 export default {
-	name: 'PreviewOptions',
+	name: 'DisplayOptions',
 
 	components: {
 		CheckIcon,

@@ -47,7 +47,7 @@
 			</div>
 
 			<!-- preview options / dismiss changes -->
-			<PreviewOptions
+			<DisplayOptions
 				v-if="isEditable && !edit"
 				:href="href"
 				type="text-only"
@@ -103,7 +103,7 @@ import CheckIcon from 'vue-material-design-icons/Check.vue'
 import CloseIcon from 'vue-material-design-icons/Close.vue'
 import OpenInNewIcon from 'vue-material-design-icons/OpenInNew.vue'
 import PencilOutlineIcon from 'vue-material-design-icons/PencilOutline.vue'
-import PreviewOptions from '../Editor/PreviewOptions.vue'
+import DisplayOptions from '../Editor/DisplayOptions.vue'
 import { useOpenLinkHandler } from '../../composables/useOpenLinkHandler.ts'
 import * as Link from '../../marks/Link.ts'
 
@@ -113,7 +113,7 @@ export default {
 	name: 'LinkBubbleView',
 
 	components: {
-		PreviewOptions,
+		DisplayOptions,
 		CheckIcon,
 		CloseIcon,
 		NcButton,
