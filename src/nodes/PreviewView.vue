@@ -18,7 +18,7 @@
 				@delete="deleteNode" />
 		</div>
 		<NcReferenceList
-			:text="node.attrs.href"
+			:text="referenceHref"
 			:limit="1"
 			:interactive="!extension.options.isEmbedded"
 			displayFallback />
@@ -29,6 +29,7 @@
 import { NodeViewContent, nodeViewProps, NodeViewWrapper } from '@tiptap/vue-3'
 import { NcReferenceList } from '@nextcloud/vue/components/NcRichText'
 import DisplayOptions from '../components/Editor/DisplayOptions.vue'
+import { relativeLinkUrl, resolveRelativeLink } from '../helpers/relativeLinks.ts'
 
 export default {
 	name: 'PreviewView',
@@ -46,6 +47,16 @@ export default {
 		return {
 			isEditable: false,
 		}
+	},
+
+	computed: {
+		/**
+		 * Relative links point to files next to the open Markdown file
+		 */
+		referenceHref() {
+			const path = resolveRelativeLink(this.node.attrs.href, this.extension.options.relativePath)
+			return path ? relativeLinkUrl(path) : this.node.attrs.href
+		},
 	},
 
 	beforeMount() {

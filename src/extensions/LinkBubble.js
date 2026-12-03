@@ -9,6 +9,12 @@ import { hideLinkBubble, linkBubble } from '../plugins/links.ts'
 const LinkBubble = Extension.create({
 	name: 'linkViewBubble',
 
+	addOptions() {
+		return {
+			relativePath: /** @type {string | undefined} */ (undefined),
+		}
+	},
+
 	addCommands() {
 		return {
 			hideLinkBubble:
@@ -22,6 +28,7 @@ const LinkBubble = Extension.create({
 		return [
 			linkBubble({
 				editor: this.editor,
+				relativePath: this.options.relativePath,
 			}),
 		]
 	},

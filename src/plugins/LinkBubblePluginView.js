@@ -7,6 +7,7 @@ import { VueRenderer } from '@tiptap/vue-3'
 import tippy from 'tippy.js'
 import LinkBubbleView from '../components/Link/LinkBubbleView.vue'
 import { domHref } from '../helpers/links.js'
+import { resolveRelativeLink } from '../helpers/relativeLinks.ts'
 
 class LinkBubblePluginView {
 	#component = null
@@ -62,6 +63,7 @@ class LinkBubblePluginView {
 			props: {
 				editor: this.options.editor,
 				href: null,
+				editHref: null,
 				nodeStart: null,
 				focusInput: false,
 			},
@@ -113,7 +115,11 @@ class LinkBubblePluginView {
 		}
 
 		this.#component?.updateProps({
-			href: domHref(mark),
+			href: domHref(mark, this.options.relativePath),
+			// Edit relative links as written, not as the URL that opens them
+			editHref: resolveRelativeLink(mark.attrs.href, this.options.relativePath)
+				? mark.attrs.href
+				: domHref(mark, this.options.relativePath),
 			nodeStart,
 			focusInput,
 		})

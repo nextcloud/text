@@ -5,13 +5,15 @@
 
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
+import { isRelativeLink, relativeLinkUrl, resolveRelativeLink } from './relativeLinks.ts'
 
 /**
  * Href to be used in the dom
  *
  * @param {import('@tiptap/pm/model').Mark} mark to compute href for
+ * @param {string} [relativePath] path of the open Markdown file, to resolve relative links against
  */
-function domHref(mark) {
+function domHref(mark, relativePath) {
 	const ref = mark.attrs.href
 	if (!ref) {
 		return ref
@@ -40,6 +42,12 @@ function domHref(mark) {
 		const [, , id] = match
 		return fileIdUrl(id)
 	}
+
+	// Relative links point to files next to the open Markdown file
+	const path = resolveRelativeLink(ref, relativePath)
+	if (path) {
+		return relativeLinkUrl(path)
+	}
 	return ref
 }
 
@@ -57,6 +65,11 @@ function fileIdUrl(fileId) {
  * @param {Element} dom element to parse
  */
 function parseHref(dom) {
+	// Rendered relative links keep their original target, see `domHref`
+	const mdHref = dom.getAttribute('data-md-href')
+	if (isRelativeLink(mdHref)) {
+		return mdHref
+	}
 	const ref = dom.getAttribute('href')
 	if (!ref) {
 		return ref

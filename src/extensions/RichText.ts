@@ -125,6 +125,7 @@ export default Extension.create<RichTextOptions>({
 			Callouts,
 			Preview.configure({
 				isEmbedded: this.options.isEmbedded,
+				relativePath: this.options.relativePath,
 			}),
 			Underline,
 			Image.configure({
@@ -160,7 +161,9 @@ export default Extension.create<RichTextOptions>({
 				relativePath: this.options.relativePath,
 				openLink: this.options.openLink,
 			}),
-			LinkBubble,
+			LinkBubble.configure({
+				relativePath: this.options.relativePath,
+			}),
 			CommentBubble,
 			...(this.options.editing
 				? [ Placeholder.configure({

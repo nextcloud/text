@@ -134,6 +134,14 @@ export default {
 			default: null,
 		},
 
+		/**
+		 * Link target to show when editing, if it differs from `href`
+		 */
+		editHref: {
+			type: String,
+			default: null,
+		},
+
 		nodeStart: {
 			type: Number,
 			default: null,
@@ -177,11 +185,25 @@ export default {
 			}
 		},
 
+		/**
+		 * Whether this is a relative link, opened through a URL that differs from its target
+		 */
+		isRelativeLink() {
+			return !!this.editHref && this.editHref !== this.href
+		},
+
 		title() {
+			// Relative links show their target as written, not the URL that opens them
+			if (this.isRelativeLink) {
+				return this.editHref
+			}
 			return this.referenceTitle ? this.referenceTitle : this.sanitizedHref
 		},
 
 		showPreview() {
+			if (this.isRelativeLink) {
+				return false
+			}
 			try {
 				const url = new URL(this.href, window.location)
 				return this.href && PROTOCOLS_WITH_PREVIEW.includes(url.protocol)
@@ -294,7 +316,7 @@ export default {
 		startEdit() {
 			this.edit = true
 			this.newText = this.linkText()
-			this.newHref = this.href ?? ''
+			this.newHref = this.editHref ?? this.href ?? ''
 			this.$nextTick(() => {
 				this.$refs.hrefField.focus()
 			})
@@ -316,7 +338,7 @@ export default {
 			const text = this.newText === '' || this.newText === this.linkText()
 				? null
 				: this.newText
-			if (text !== null || this.href !== this.newHref) {
+			if (text !== null || (this.editHref ?? this.href) !== this.newHref) {
 				this.setLinkContent(this.newHref, text)
 			}
 			this.stopEdit()
