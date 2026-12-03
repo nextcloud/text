@@ -30,6 +30,7 @@ OC.L10N.register(
     "Translate" : "Traducir",
     "Upload" : "Cargar",
     "Source code" : "Código fuente",
+    "Preview" : "Previsualizar",
     "Details" : "Detalles",
     "Choose" : "Seleccionar",
     "New text file" : "Nuevo archivo de texto",

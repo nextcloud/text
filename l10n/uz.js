@@ -20,10 +20,10 @@ OC.L10N.register(
     "Reply" : "Javob bering",
     "Previous" : "Oldingi",
     "Next" : "Keyingisi",
+    "Copy link" : "Havolani nusxalash",
     "Reload" : "Qayta yuklash",
     "you" : "siz",
     "edit" : "tahrirlash",
-    "Copy link" : "Havolani nusxalash",
     "Offline" : "Offline",
     "Saved" : "Saved",
     "Unsaved changes" : "Saqlanmagan o'zgarishlar",
@@ -39,7 +39,7 @@ OC.L10N.register(
     "Nextcloud Assistant" : "Next bulut yordamchisi",
     "Upload" : "Yuklash",
     "Source code" : "Manba kodi",
-    "Delete this attachment" : "Ushbu biriktirmani oʻchirib tashlang",
+    "Preview" : "Ko‘rib chiqish",
     "Sort ascending" : "O'sish tartibida saralash",
     "Sort descending" : "Kamayish tartibida saralash",
     "Done" : "Bajarildi",
@@ -52,6 +52,7 @@ OC.L10N.register(
     "Choose" : "Tanlang",
     "Choose {file}" : " {file}ta tanlash",
     "Saving …" : "Saqlanmoqda...",
-    "to" : "пф"
+    "to" : "пф",
+    "Delete this attachment" : "Ushbu biriktirmani oʻchirib tashlang"
 },
 "nplurals=1; plural=0;");
