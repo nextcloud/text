@@ -29,6 +29,9 @@
     "Reply" : "Válasz",
     "Previous" : "Előző",
     "Next" : "Következő",
+    "Open in new tab" : "Megnyitás új fülön",
+    "Copy link" : "Hivatkozás másolása",
+    "Remove link" : "Hivatkozás eltávolítása",
     "Reload" : "Újratöltés",
     "Reconnect" : "Újrakapcsolódás",
     "This file is opened read-only as it is currently locked by {user}." : "A fájl írásvédetten lett megnyitva, mert jelenleg {user} zárolja.",
@@ -37,9 +40,6 @@
     "submit" : "elküldés",
     "you" : "Ön",
     "edit" : "szerkesztés",
-    "Open in new tab" : "Megnyitás új fülön",
-    "Copy link" : "Hivatkozás másolása",
-    "Remove link" : "Hivatkozás eltávolítása",
     "Active people" : "Aktív emberek",
     "Offline" : "Nincs kapcsolat",
     "Offline, changes will be saved when online" : "Nincs kapcsolat, a változtatások akkor lesznek mentve, ha online lesz",
@@ -139,8 +139,7 @@
     "Both" : "Mindkettő",
     "Mermaid documentation" : "Sellő dokumentáció",
     "Failed to load" : "A betöltés sikertelen",
-    "Delete this attachment" : "Melléklet törlése",
-    "Delete this image" : "Kép törlése",
+    "Preview" : "Előnézet",
     "Left align column" : "Oszlop balra igazítása",
     "Center align column" : "Oszlop középre igazítása",
     "Right align column" : "Oszlop jobbra igazítása",
@@ -201,6 +200,8 @@
     "Select language" : "Nyelvválasztás",
     "to" : "eddig:",
     "Translate to" : "Fordítás a következőre:",
-    "Replace" : "Csere"
+    "Replace" : "Csere",
+    "Delete this attachment" : "Melléklet törlése",
+    "Delete this image" : "Kép törlése"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

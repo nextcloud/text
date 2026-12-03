@@ -27,13 +27,13 @@
     "Cancel" : "Cancelar",
     "Reply" : "Responder",
     "Previous" : "Previo",
+    "Copy link" : "Copiar liga",
+    "Remove link" : "Eliminar enlace",
     "Reconnect" : "Reconectar",
     "This file is opened read-only as it is currently locked by {user}." : "Este archivo se abre en modo de solo lectura, ya que actualmente está bloqueado por {user}.",
     "Enter your name so other people can see who is editing" : "Ingresa tu nombre para que otras personas puedan ver quién está editando",
     "submit" : "enviar",
     "you" : "tú",
-    "Copy link" : "Copiar liga",
-    "Remove link" : "Eliminar enlace",
     "Active people" : "Personas activas",
     "Offline" : "Sin conexión",
     "Offline, changes will be saved when online" : "Sin conexión, los cambios se guardarán cuando haya conexión",
@@ -109,8 +109,7 @@
     "Upload" : "Cargar",
     "Source code" : "Código fuente",
     "Failed to load" : "Error al cargar",
-    "Delete this attachment" : "Eliminar este adjunto",
-    "Delete this image" : "Eliminar esta imagen",
+    "Preview" : "Previsualizar",
     "Left align column" : "Alinear columna a la izquierda",
     "Center align column" : "Alinear columna al centro",
     "Right align column" : "Alinear columna a la derecha",
@@ -157,6 +156,8 @@
     "Select language" : "Selecciona el idioma",
     "to" : "para",
     "Translate to" : "Traducir a",
-    "Replace" : "Reemplazar"
+    "Replace" : "Reemplazar",
+    "Delete this attachment" : "Eliminar este adjunto",
+    "Delete this image" : "Eliminar esta imagen"
 },"pluralForm" :"nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;"
 }

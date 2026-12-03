@@ -30,6 +30,7 @@ OC.L10N.register(
     "Translate" : "Translate",
     "Nextcloud Assistant" : "Nextcloud-assistent",
     "Upload" : "Last opp",
+    "Preview" : "Førehandsvisning",
     "Sort ascending" : "Sorter stigande",
     "Sort descending" : "Sorter søkkjande",
     "Done" : "Ferdig",

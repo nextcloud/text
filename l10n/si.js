@@ -18,6 +18,7 @@ OC.L10N.register(
     "Changes" : "වෙනස්කම්",
     "Translate" : "පරිවර්තනය",
     "Upload" : "උඩුගත",
+    "Preview" : "පෙරදසුන",
     "Choose" : "තෝරන්න",
     "Select language" : "භාෂාව තෝරන්න"
 },
