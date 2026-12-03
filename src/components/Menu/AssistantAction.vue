@@ -30,12 +30,6 @@
 					<PencilOutlineIcon
 						v-if="type.id == 'core:text2text'"
 						:size="20" />
-					<FormatHeader1
-						v-else-if="type.id == 'core:text2text:headline'"
-						:size="20" />
-					<Shuffle
-						v-else-if="type.id == 'core:text2text:reformulation'"
-						:size="20" />
 					<TextShort
 						v-else-if="type.id == 'core:text2text:summary'"
 						:size="20" />
@@ -168,9 +162,7 @@ import ErrorOutlineIcon from 'vue-material-design-icons/AlertCircleOutline.vue'
 import CheckCircleOutlineIcon from 'vue-material-design-icons/CheckCircleOutline.vue'
 import ClipboardTextOutlineIcon from 'vue-material-design-icons/ClipboardTextOutline.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
-import FormatHeader1 from 'vue-material-design-icons/FormatHeader1.vue'
 import PencilOutlineIcon from 'vue-material-design-icons/PencilOutline.vue'
-import Shuffle from 'vue-material-design-icons/Shuffle.vue'
 import TextBoxPlusOutlineIcon from 'vue-material-design-icons/TextBoxPlusOutline.vue'
 import TextShort from 'vue-material-design-icons/TextShort.vue'
 import TranslateVariant from 'vue-material-design-icons/Translate.vue'
@@ -201,8 +193,6 @@ export default {
 		TextBoxPlusOutlineIcon,
 		PencilOutlineIcon,
 		TextShort,
-		FormatHeader1,
-		Shuffle,
 		TranslateVariant,
 		ClipboardTextOutlineIcon,
 		NcActions,
