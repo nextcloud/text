@@ -26,6 +26,7 @@ OC.L10N.register(
     "Translate" : "Cyfieithu",
     "Upload" : "Llwytho i fyny",
     "Source code" : "Cod ffynhonnell",
+    "Preview" : "Rhagolwg",
     "Details" : "Manylion",
     "Suggestions" : "Awgrymiadau",
     "Choose" : "Dewisa",

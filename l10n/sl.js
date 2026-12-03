@@ -30,6 +30,8 @@ OC.L10N.register(
     "Cancel" : "Prekliči",
     "Previous" : "Predhodni",
     "Next" : "Naslednji",
+    "Copy link" : "Kopiraj povezavo",
+    "Remove link" : "Odstrani povezavo",
     "Reload" : "Ponovno naloži",
     "Reconnect" : "Ponovno poveži",
     "This file is opened read-only as it is currently locked by {user}." : "Datoteka je odprta le za branje, ker je trenutno zaklenjena ({user}).",
@@ -38,8 +40,6 @@ OC.L10N.register(
     "submit" : "pošlji",
     "you" : "vi",
     "edit" : "uredi",
-    "Copy link" : "Kopiraj povezavo",
-    "Remove link" : "Odstrani povezavo",
     "Active people" : "Dejavni posamezniki",
     "Offline" : "Brez povezave",
     "Offline, changes will be saved when online" : "Spremembe pri delu brez povezave se shranijo ob vzpostavitvi povezave.",
@@ -120,8 +120,7 @@ OC.L10N.register(
     "Copy code block" : "Kopiraj navedek s kodo",
     "Source code" : "Izvorna koda",
     "Failed to load" : "Nalaganje je spodletelo",
-    "Delete this attachment" : "Izbriši to prilogo",
-    "Delete this image" : "Izbriši sliko",
+    "Preview" : "Predogled",
     "Left align column" : "Leva poravnava",
     "Center align column" : "Sredinska poravnava",
     "Right align column" : "Desna poravnava",
@@ -171,6 +170,8 @@ OC.L10N.register(
     "Select language" : "Izbor jezika",
     "to" : "do",
     "Translate to" : "Prevedi v",
-    "Replace" : "Zamenjaj"
+    "Replace" : "Zamenjaj",
+    "Delete this attachment" : "Izbriši to prilogo",
+    "Delete this image" : "Izbriši sliko"
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);");

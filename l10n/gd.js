@@ -21,6 +21,7 @@ OC.L10N.register(
     "Translate" : "Eadar-theangaich",
     "Upload" : "Luchdaich suas",
     "Source code" : "Bun-tùs",
+    "Preview" : "Ro-sheall",
     "Details" : "Mion-fhiosrachadh",
     "Choose" : "Tagh",
     "Replace" : "Cuir ’na àite"
