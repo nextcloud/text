@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
-import { isPublicShare } from '@nextcloud/sharing/public'
+import pathNormalize from 'path-normalize'
 
 /**
  * Whether a link target is a plain relative path like `sub/page.md`
@@ -26,26 +25,22 @@ export function isRelativeLink(href: string | null | undefined): href is string 
 }
 
 /**
- * Resolve a relative link in a Markdown file against the folder of that file.
+ * Resolve a relative link target against the folder of a file.
  *
- * Only plain relative paths are resolved (`sub/page.md`, `./page.md`, `../other/page.md`).
- * Links with a scheme, absolute paths, anchors, `?fileId=` links,
- * links on public shares and links in Collectives (which resolves
- * page links itself) are left to the existing handling.
+ * Plain path math, like relative attachments in `AttachmentResolver`:
+ * `..` past the root folder stays in the root folder.
  *
  * @param href the link target as written in the Markdown source
- * @param relativePath path of the open Markdown file in the user's files, e.g. `/Notes/index.md`
- * @return absolute path of the link target in the user's files, or null
+ * @param filePath path of the file that contains the link, e.g. `/Notes/index.md`
+ * @return absolute path of the link target, or null if `href` is not a relative path
  */
-export function resolveRelativeLink(
+export function resolveRelativePath(
 	href: string | null | undefined,
-	relativePath: string | null | undefined,
+	filePath: string | null | undefined,
 ): string | null {
-	if (!isRelativeLink(href) || !relativePath || isPublicShare()
-		|| loadState<string>('core', 'active-app', '') === 'collectives') {
+	if (!isRelativeLink(href) || !filePath) {
 		return null
 	}
-
 	const target = href.split(/[?#]/)[0]
 	if (!target) {
 		return null
@@ -56,23 +51,9 @@ export function resolveRelativeLink(
 	} catch {
 		// keep the undecoded target
 	}
-
-	const base = relativePath.startsWith('/') ? relativePath : `/${relativePath}`
-	const segments = base.split('/').slice(1, -1)
-	for (const segment of decoded.split('/')) {
-		if (segment === '' || segment === '.') {
-			continue
-		}
-		if (segment === '..') {
-			if (segments.length === 0) {
-				return null
-			}
-			segments.pop()
-			continue
-		}
-		segments.push(segment)
-	}
-	return `/${segments.join('/')}`
+	const dir = `/${filePath}`.split('/').slice(0, -1).join('/')
+	const path = pathNormalize(`${dir}/${decoded}`)
+	return path.length > 1 ? path.replace(/\/$/, '') : '/'
 }
 
 /**

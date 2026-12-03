@@ -29,7 +29,7 @@
 import { NodeViewContent, nodeViewProps, NodeViewWrapper } from '@tiptap/vue-3'
 import { NcReferenceList } from '@nextcloud/vue/components/NcRichText'
 import DisplayOptions from '../components/Editor/DisplayOptions.vue'
-import { relativeLinkUrl, resolveRelativeLink } from '../helpers/relativeLinks.ts'
+import { domHref } from '../helpers/links.js'
 
 export default {
 	name: 'PreviewView',
@@ -51,11 +51,10 @@ export default {
 
 	computed: {
 		/**
-		 * Relative links point to files next to the open Markdown file
+		 * Link to preview, as rendered by `Preview.renderHTML`
 		 */
 		referenceHref() {
-			const path = resolveRelativeLink(this.node.attrs.href, this.extension.options.relativePath)
-			return path ? relativeLinkUrl(path) : this.node.attrs.href
+			return domHref(this.node, this.extension.options.relativePath)
 		},
 	},
 

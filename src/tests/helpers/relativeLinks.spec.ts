@@ -3,35 +3,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import {
 	isRelativeLink,
 	relativeLinkUrl,
-	resolveRelativeLink,
+	resolveRelativePath,
 } from '../../helpers/relativeLinks.ts'
-
-const { publicShare, activeApp } = vi.hoisted(() => ({
-	publicShare: { value: false },
-	activeApp: { value: 'files' },
-}))
-
-vi.mock('@nextcloud/initial-state', async (importOriginal) => ({
-	...(await importOriginal()),
-	loadState: (app: string, key: string, fallback: unknown) => (app === 'core' && key === 'active-app' ? activeApp.value : fallback),
-}))
-
-vi.mock('@nextcloud/sharing/public', () => ({
-	isPublicShare: () => publicShare.value,
-}))
 
 const file = '/Notes/links/index.md'
 
-describe('resolveRelativeLink', () => {
-	beforeEach(() => {
-		publicShare.value = false
-		activeApp.value = 'files'
-	})
-
+describe('resolveRelativePath', () => {
 	test.each([
 		['sub/page.md', '/Notes/links/sub/page.md'],
 		['./sub/page.md', '/Notes/links/sub/page.md'],
@@ -39,6 +20,7 @@ describe('resolveRelativeLink', () => {
 		['../other/page.md', '/Notes/other/page.md'],
 		['../../top.md', '/top.md'],
 		['../../', '/'],
+		['../../../outside.md', '/outside.md'],
 		['example.com/page', '/Notes/links/example.com/page'],
 		['sub/', '/Notes/links/sub'],
 		['.', '/Notes/links'],
@@ -47,16 +29,16 @@ describe('resolveRelativeLink', () => {
 		['My Page.md', '/Notes/links/My Page.md'],
 		['100%.md', '/Notes/links/100%.md'],
 	])('resolves %s', (href, expected) => {
-		expect(resolveRelativeLink(href, file)).toBe(expected)
+		expect(resolveRelativePath(href, file)).toBe(expected)
 	})
 
 	test('resolves against a path without leading slash', () => {
-		expect(resolveRelativeLink('page.md', 'Notes/index.md')).toBe('/Notes/page.md')
+		expect(resolveRelativePath('page.md', 'Notes/index.md')).toBe('/Notes/page.md')
 	})
 
 	test('resolves next to a file in the root folder', () => {
-		expect(resolveRelativeLink('page.md', '/index.md')).toBe('/page.md')
-		expect(resolveRelativeLink('./', '/index.md')).toBe('/')
+		expect(resolveRelativePath('page.md', '/index.md')).toBe('/page.md')
+		expect(resolveRelativePath('./', '/index.md')).toBe('/')
 	})
 
 	test.each([
@@ -66,24 +48,13 @@ describe('resolveRelativeLink', () => {
 		['#heading'],
 		['?dir=/Notes'],
 		['page.md?fileId=123'],
-		['../../../outside.md'],
 		[''],
 	])('leaves %s alone', (href) => {
-		expect(resolveRelativeLink(href, file)).toBe(null)
+		expect(resolveRelativePath(href, file)).toBe(null)
 	})
 
 	test('needs the path of the open file', () => {
-		expect(resolveRelativeLink('page.md', undefined)).toBe(null)
-	})
-
-	test('leaves links in Collectives alone', () => {
-		activeApp.value = 'collectives'
-		expect(resolveRelativeLink('page.md', file)).toBe(null)
-	})
-
-	test('leaves links on public shares alone', () => {
-		publicShare.value = true
-		expect(resolveRelativeLink('page.md', file)).toBe(null)
+		expect(resolveRelativePath('page.md', undefined)).toBe(null)
 	})
 })
 

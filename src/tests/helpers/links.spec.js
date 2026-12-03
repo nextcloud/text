@@ -37,7 +37,8 @@ vi.mock('@nextcloud/initial-state', async (importOriginal) => {
 	}
 })
 
-vi.mock('@nextcloud/sharing/public', () => ({ isPublicShare: () => false }))
+const share = vi.hoisted(() => ({ isPublic: false }))
+vi.mock('@nextcloud/sharing/public', () => ({ isPublicShare: () => share.isPublic }))
 
 const linkTo = (href) => domHref({ attrs: { href } })
 
@@ -100,6 +101,12 @@ describe('Preparing href attributes for the DOM', () => {
 		delete global.OCA.Viewer
 		expect(domHref({ attrs: { href: 'sub/page.md' } }, '/Wiki/file.md')).toBe('sub/page.md')
 		global.OCA.Viewer = viewer
+	})
+
+	test('relative link on a public share is unchanged', () => {
+		share.isPublic = true
+		expect(domHref({ attrs: { href: 'sub/page.md' } }, '/Wiki/file.md')).toBe('sub/page.md')
+		share.isPublic = false
 	})
 
 	test('relative link in collectives is unchanged', () => {

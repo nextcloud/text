@@ -5,7 +5,35 @@
 
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
-import { isRelativeLink, relativeLinkUrl, resolveRelativeLink } from './relativeLinks.ts'
+import { isPublicShare } from '@nextcloud/sharing/public'
+import { isRelativeLink, relativeLinkUrl, resolveRelativePath } from './relativeLinks.ts'
+
+/**
+ * Whether links are rewritten for the current context.
+ *
+ * Only inside the viewer, and not in Collectives, which routes links itself.
+ */
+function rewritesLinks() {
+	return !!window.OCA?.Viewer
+		&& loadState('core', 'active-app', '') !== 'collectives'
+}
+
+/**
+ * Path in the user's files that a relative link points to.
+ *
+ * Null for links that are not relative paths, and where relative links are
+ * left alone: outside the viewer, in Collectives and on public shares.
+ *
+ * @param {string} href the link target as written in the Markdown source
+ * @param {string} [relativePath] path of the open Markdown file
+ * @return {string|null}
+ */
+function relativeLinkPath(href, relativePath) {
+	if (!rewritesLinks() || isPublicShare()) {
+		return null
+	}
+	return resolveRelativePath(href, relativePath)
+}
 
 /**
  * Href to be used in the dom
@@ -18,17 +46,13 @@ function domHref(mark, relativePath) {
 	if (!ref) {
 		return ref
 	}
-	if (!window.OCA?.Viewer) {
+	if (!rewritesLinks()) {
 		return ref
 	}
 	if (ref.match(/^[a-zA-Z]*:/)) {
 		return ref
 	}
 	if (ref.startsWith('#')) {
-		return ref
-	}
-	// Don't rewrite links in collectives app context
-	if (loadState('core', 'active-app', '') === 'collectives') {
 		return ref
 	}
 	// Don't rewrite links to the collectives app
@@ -44,7 +68,7 @@ function domHref(mark, relativePath) {
 	}
 
 	// Relative links point to files next to the open Markdown file
-	const path = resolveRelativeLink(ref, relativePath)
+	const path = relativeLinkPath(ref, relativePath)
 	if (path) {
 		return relativeLinkUrl(path)
 	}
@@ -102,4 +126,4 @@ function openLink(href) {
 	window.open(linkUrl.href, '_blank')
 }
 
-export { domHref, fileIdUrl, isLinkToSelfWithHash, openLink, parseHref }
+export { domHref, fileIdUrl, isLinkToSelfWithHash, openLink, parseHref, relativeLinkPath }

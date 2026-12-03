@@ -135,9 +135,9 @@ export default {
 		},
 
 		/**
-		 * Link target to show when editing, if it differs from `href`
+		 * Relative link target as written in the Markdown, if this is a relative link
 		 */
-		editHref: {
+		relativeHref: {
 			type: String,
 			default: null,
 		},
@@ -185,23 +185,16 @@ export default {
 			}
 		},
 
-		/**
-		 * Whether this is a relative link, opened through a URL that differs from its target
-		 */
-		isRelativeLink() {
-			return !!this.editHref && this.editHref !== this.href
-		},
-
 		title() {
 			// Relative links show their target as written, not the URL that opens them
-			if (this.isRelativeLink) {
-				return this.editHref
+			if (this.relativeHref) {
+				return this.relativeHref
 			}
 			return this.referenceTitle ? this.referenceTitle : this.sanitizedHref
 		},
 
 		showPreview() {
-			if (this.isRelativeLink) {
+			if (this.relativeHref) {
 				return false
 			}
 			try {
@@ -316,7 +309,7 @@ export default {
 		startEdit() {
 			this.edit = true
 			this.newText = this.linkText()
-			this.newHref = this.editHref ?? this.href ?? ''
+			this.newHref = this.relativeHref ?? this.href ?? ''
 			this.$nextTick(() => {
 				this.$refs.hrefField.focus()
 			})
@@ -338,7 +331,7 @@ export default {
 			const text = this.newText === '' || this.newText === this.linkText()
 				? null
 				: this.newText
-			if (text !== null || (this.editHref ?? this.href) !== this.newHref) {
+			if (text !== null || (this.relativeHref ?? this.href) !== this.newHref) {
 				this.setLinkContent(this.newHref, text)
 			}
 			this.stopEdit()
