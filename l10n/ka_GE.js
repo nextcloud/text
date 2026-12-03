@@ -29,6 +29,7 @@ OC.L10N.register(
     "Translate" : "გადათარგმნეთ",
     "Upload" : "ატვირთვა",
     "Source code" : "კოდი",
+    "Preview" : "წინასწარი ჩვენება",
     "Done" : "დასრულდა",
     "Details" : "დეტალები",
     "Choose" : "აირჩიეთ",
