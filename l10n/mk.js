@@ -81,7 +81,7 @@ OC.L10N.register(
     "Insert from Files" : "Вметни од датотеките",
     "Formatting help" : "Помош за форматирање",
     "Translate" : "Преведи",
-    "Nextcloud Assistant" : "Nextcloud Assistant",
+    "Nextcloud Assistant" : "Асистент",
     "Delete task" : "Избриши задача",
     "_%n word_::_%n words_" : ["%n збор","%n зборови"],
     "_%n char_::_%n chars_" : ["%n карактер","%n карактери"],

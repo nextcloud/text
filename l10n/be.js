@@ -161,6 +161,7 @@ OC.L10N.register(
     "Both" : "Абодва",
     "Mermaid documentation" : "Дакументацыя Mermaid",
     "Failed to load" : "Не ўдалося загрузіць",
+    "Preview" : "Перадпрагляд",
     "Could not find image in attachments list." : "Не ўдалося знайсці відарыс у спісе далучэнняў.",
     "Left align column" : "Выраўнаваць слупок па левым краі",
     "Center align column" : "Выраўнаваць слупок па цэнтры",
