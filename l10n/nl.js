@@ -258,6 +258,7 @@ OC.L10N.register(
     "Both" : "Beide",
     "Mermaid documentation" : "Mermaid-documentatie",
     "Failed to load" : "Laden mislukt",
+    "Card" : "Kaart",
     "Preview" : "Voorbeeld",
     "Could not find image in attachments list." : "Afbeelding niet gevonden in lijst met bijlagen.",
     "Open attachment {name}" : "Bijlage {name} openen",

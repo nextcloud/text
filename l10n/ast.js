@@ -115,6 +115,7 @@ OC.L10N.register(
     "Diagram" : "Diagrama",
     "Both" : "Dambos",
     "Failed to load" : "Nun se pue cargar",
+    "Preview" : "Previsualizar",
     "Add column before" : "Amestar una columna enantes",
     "Add column after" : "Amestar una columna dempués",
     "Delete this column" : "Desaniciar esta columna",

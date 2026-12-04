@@ -158,6 +158,7 @@ OC.L10N.register(
     "Both" : "كلاهما",
     "Mermaid documentation" : "توثيق عروس البحر Mermaid",
     "Failed to load" : "فشل في التحميل",
+    "Preview" : "معاينة",
     "Could not find image in attachments list." : "تعذّر إيجاد صورة في قائمة المرفقات.",
     "Left align column" : "محاذاة يسار العمود",
     "Center align column" : "محاذاة وسط العمود",
