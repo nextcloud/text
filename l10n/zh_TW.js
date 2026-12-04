@@ -258,6 +258,7 @@ OC.L10N.register(
     "Both" : "皆是",
     "Mermaid documentation" : "Mermaid 文件",
     "Failed to load" : "載入失敗",
+    "Card" : "卡片",
     "Preview" : "預覽",
     "Could not find image in attachments list." : "在附件清單中找不到影像。",
     "Open attachment {name}" : "開啟附件 {name}",
