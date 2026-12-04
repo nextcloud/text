@@ -6,7 +6,7 @@
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
 import { isPublicShare } from '@nextcloud/sharing/public'
-import { isRelativeLink, relativeLinkUrl, resolveRelativePath } from './relativeLinks.ts'
+import { FILE_ID_LINK, isRelativeLink, relativeLinkUrl, resolveRelativePath } from './relativeLinks.ts'
 
 /**
  * Whether links are rewritten for the current context.
@@ -61,7 +61,7 @@ function domHref(mark, relativePath) {
 	}
 
 	// Rewrite links with old format from file picker to `/f/<fileId>`
-	const match = ref.match(/^([^?]*)\?fileId=(\d+)/)
+	const match = ref.match(FILE_ID_LINK)
 	if (match) {
 		const [, , id] = match
 		return fileIdUrl(id)

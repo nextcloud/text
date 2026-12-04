@@ -69,6 +69,12 @@ describe('isRelativeLink', () => {
 	test('a link with ?fileId= is not resolved by its path', () => {
 		expect(isRelativeLink('sub/page.md?fileId=123')).toBe(false)
 	})
+
+	// Only the file picker format is handled by file id, see `domHref`.
+	test('a link with fileId as a later parameter is resolved by its path', () => {
+		expect(isRelativeLink('sub/page.md?x=1&fileId=5')).toBe(true)
+		expect(resolveRelativePath('sub/page.md?x=1&fileId=5', file)).toBe('/Notes/links/sub/page.md')
+	})
 })
 
 describe('relativeLinkUrl', () => {

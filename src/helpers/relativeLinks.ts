@@ -7,6 +7,12 @@ import { generateUrl } from '@nextcloud/router'
 import pathNormalize from 'path-normalize'
 
 /**
+ * Link format written by the old file picker: `<path>?fileId=<id>`.
+ * The file id wins over the path next to it.
+ */
+export const FILE_ID_LINK = /^([^?]*)\?fileId=(\d+)/
+
+/**
  * Whether a link target is a plain relative path like `sub/page.md`
  *
  * @param href the link target as written in the Markdown source
@@ -21,7 +27,7 @@ export function isRelativeLink(href: string | null | undefined): href is string 
 	if (href.startsWith('/') || href.startsWith('#') || href.startsWith('?')) {
 		return false
 	}
-	return !/[?&]fileId=\d+/.test(href)
+	return !FILE_ID_LINK.test(href)
 }
 
 /**

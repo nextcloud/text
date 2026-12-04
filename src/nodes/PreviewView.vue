@@ -12,7 +12,7 @@
 		<div class="link-preview-header">
 			<DisplayOptions
 				v-if="isEditable"
-				:href="node.attrs.href"
+				:href="referenceHref"
 				type="link-preview"
 				@toggle="unsetPreview"
 				@delete="deleteNode" />
@@ -51,7 +51,7 @@ export default {
 
 	computed: {
 		/**
-		 * Link to preview, as rendered by `Preview.renderHTML`
+		 * Link to preview and open, as rendered by `Preview.renderHTML`
 		 */
 		referenceHref() {
 			return domHref(this.node, this.extension.options.relativePath)
