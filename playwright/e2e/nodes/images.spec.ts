@@ -21,21 +21,18 @@ test.afterAll(async () => {
 
 test('loads an image below the fold only after scrolling it into view', async ({ editor, file, open, page, user }) => {
 	test.slow()
-	const spacerName = 'spacer.png'
 	const imageName = 'bottom.png'
 	const attachmentsFolder = `.attachments.${file.id}`
 
 	await user.request.fetch(`/remote.php/webdav/${attachmentsFolder}`, { method: 'MKCOL' })
 	const imageData = await readFile('img/screenshots/screenshot2.png')
-	for (const name of [spacerName, imageName]) {
-		await user.request.put(`/remote.php/webdav/${attachmentsFolder}/${name}`, {
-			data: imageData,
-			headers: { 'Content-Type': 'image/png' },
-			failOnStatusCode: true,
-		})
-	}
+	await user.request.put(`/remote.php/webdav/${attachmentsFolder}/${imageName}`, {
+		data: imageData,
+		headers: { 'Content-Type': 'image/png' },
+		failOnStatusCode: true,
+	})
 
-	const spacers = Array.from({ length: 4 }, () => `![spacer](${attachmentsFolder}/${spacerName})`).join('\n\n')
+	const spacers = Array.from({ length: 80 }, (_, index) => `Spacing paragraph ${index}`).join('\n\n')
 	await user.request.put(`/remote.php/webdav/${file.name}`, {
 		data: `# Lazy image\n\n${spacers}\n\n![bottom](${attachmentsFolder}/${imageName})`,
 		headers: { 'Content-Type': 'text/markdown' },
