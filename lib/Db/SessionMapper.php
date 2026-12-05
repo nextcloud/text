@@ -254,9 +254,7 @@ class SessionMapper extends QBMapper {
 	}
 
 	public function clearAll(): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->executeStatement();
+		$this->db->truncateTable($this->getTableName(), false);
 	}
 
 	public function isUserInDocument(string $documentId, string $userId): bool {

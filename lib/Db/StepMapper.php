@@ -13,8 +13,6 @@ use OCP\IDBConnection;
 
 /** @extends QBMapper<Step> */
 class StepMapper extends QBMapper {
-	private const int CLEAR_BATCH_SIZE = 1000;
-
 	public function __construct(IDBConnection $db) {
 		parent::__construct($db, 'text_steps', Step::class);
 	}
@@ -102,29 +100,11 @@ class StepMapper extends QBMapper {
 	}
 
 	/**
-	 * Delete all steps in batches, as a single statement may exceed the
-	 * transaction size limit of the database (e.g. the Galera writeset size)
+	 * Truncate instead of delete, as a single DELETE on a large table may exceed
+	 * the transaction size limit of the database (e.g. the Galera writeset size)
 	 */
 	public function clearAll(): void {
-		$selectQb = $this->db->getQueryBuilder();
-		$selectQb->select('id')
-			->from($this->getTableName())
-			->setMaxResults(self::CLEAR_BATCH_SIZE);
-
-		$deleteQb = $this->db->getQueryBuilder();
-		$deleteQb->delete($this->getTableName())
-			->where($deleteQb->expr()->in('id', $deleteQb->createParameter('ids')));
-
-		do {
-			$result = $selectQb->executeQuery();
-			$ids = $result->fetchFirstColumn();
-			$result->closeCursor();
-
-			if ($ids !== []) {
-				$deleteQb->setParameter('ids', $ids, IQueryBuilder::PARAM_INT_ARRAY)
-					->executeStatement();
-			}
-		} while ($ids !== []);
+		$this->db->truncateTable($this->getTableName(), false);
 	}
 
 	// not in use right now
