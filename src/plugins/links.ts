@@ -117,8 +117,9 @@ export function linkHoverHandlers() {
  *
  * @param options - options for the link bubble plugin view
  * @param options.editor - the editor
+ * @param options.relativePath - path of the open Markdown file, to resolve relative links against
  */
-export function linkBubble(options: { editor: Editor }) {
+export function linkBubble(options: { editor: Editor, relativePath?: string }) {
 	const linkBubblePlugin: Plugin = new Plugin({
 		key: linkBubbleKey,
 		state: {

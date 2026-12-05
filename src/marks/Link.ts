@@ -141,11 +141,12 @@ const Link = TipTapLink.extend<RelativePathLinkOptions>({
 
 	renderHTML(options) {
 		const { mark } = options
+		const { relativePath } = this.options
 		let href
 		try {
 			const url = new URL(mark.attrs.href, window.location.href)
 			href = PROTOCOLS_TO_LINK_TO.includes(url.protocol)
-				? domHref(mark)
+				? domHref(mark, relativePath)
 				: '#'
 		} catch {
 			href = '#'

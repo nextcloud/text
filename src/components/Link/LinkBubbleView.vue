@@ -134,6 +134,14 @@ export default {
 			default: null,
 		},
 
+		/**
+		 * Relative link target as written in the Markdown, if this is a relative link
+		 */
+		relativeHref: {
+			type: String,
+			default: null,
+		},
+
 		nodeStart: {
 			type: Number,
 			default: null,
@@ -178,10 +186,17 @@ export default {
 		},
 
 		title() {
+			// Relative links show their target as written, not the URL that opens them
+			if (this.relativeHref) {
+				return this.relativeHref
+			}
 			return this.referenceTitle ? this.referenceTitle : this.sanitizedHref
 		},
 
 		showPreview() {
+			if (this.relativeHref) {
+				return false
+			}
 			try {
 				const url = new URL(this.href, window.location)
 				return this.href && PROTOCOLS_WITH_PREVIEW.includes(url.protocol)
@@ -294,7 +309,7 @@ export default {
 		startEdit() {
 			this.edit = true
 			this.newText = this.linkText()
-			this.newHref = this.href ?? ''
+			this.newHref = this.relativeHref ?? this.href ?? ''
 			this.$nextTick(() => {
 				this.$refs.hrefField.focus()
 			})
@@ -316,7 +331,7 @@ export default {
 			const text = this.newText === '' || this.newText === this.linkText()
 				? null
 				: this.newText
-			if (text !== null || this.href !== this.newHref) {
+			if (text !== null || (this.relativeHref ?? this.href) !== this.newHref) {
 				this.setLinkContent(this.newHref, text)
 			}
 			this.stopEdit()

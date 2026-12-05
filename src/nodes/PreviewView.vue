@@ -12,13 +12,13 @@
 		<div class="link-preview-header">
 			<DisplayOptions
 				v-if="isEditable"
-				:href="node.attrs.href"
+				:href="referenceHref"
 				type="link-preview"
 				@toggle="unsetPreview"
 				@delete="deleteNode" />
 		</div>
 		<NcReferenceList
-			:text="node.attrs.href"
+			:text="referenceHref"
 			:limit="1"
 			:interactive="!extension.options.isEmbedded"
 			displayFallback />
@@ -29,6 +29,7 @@
 import { NodeViewContent, nodeViewProps, NodeViewWrapper } from '@tiptap/vue-3'
 import { NcReferenceList } from '@nextcloud/vue/components/NcRichText'
 import DisplayOptions from '../components/Editor/DisplayOptions.vue'
+import { domHref } from '../helpers/links.js'
 
 export default {
 	name: 'PreviewView',
@@ -46,6 +47,15 @@ export default {
 		return {
 			isEditable: false,
 		}
+	},
+
+	computed: {
+		/**
+		 * Link to preview and open, as rendered by `Preview.renderHTML`
+		 */
+		referenceHref() {
+			return domHref(this.node, this.extension.options.relativePath)
+		},
 	},
 
 	beforeMount() {
