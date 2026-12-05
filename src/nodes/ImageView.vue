@@ -219,6 +219,7 @@ export default {
 			isLastInserted: false,
 			embeddedImageList: [],
 			loadIntersectionObserver: null,
+			isUnmounted: false,
 		}
 	},
 
@@ -358,10 +359,13 @@ export default {
 		this.editor.on('transaction', this.onTransaction)
 	},
 
-	mounted() {
+	async mounted() {
 		this.attachmentPromise = this.$attachmentResolver.resolve(this.src)
-		this.loadAttachmentMetadata()
 		this.setupResizeObserver()
+		await this.loadAttachmentMetadata()
+		if (this.isUnmounted) {
+			return
+		}
 
 		// Load image directly if lazy loading is disabled
 		if (this.extension?.options?.noLazyImages === true) {
@@ -370,6 +374,9 @@ export default {
 		}
 
 		this.$nextTick(() => {
+			if (this.isUnmounted) {
+				return
+			}
 			// nextTick is necessary, intersection detection is slightly unreliable without it
 			const options = {
 				root: null,
@@ -390,6 +397,7 @@ export default {
 	},
 
 	beforeUnmount() {
+		this.isUnmounted = true
 		this.editor.off('update', this.onUpdate)
 		this.editor.off('transaction', this.onTransaction)
 		this.loadIntersectionObserver?.disconnect()
