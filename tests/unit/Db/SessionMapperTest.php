@@ -157,6 +157,7 @@ class SessionMapperTest extends \Test\TestCase {
 
 		// Create Orphaned step without document (delete)
 		$this->stepMapper->insert(Step::fromParams([
+			'id' => 2,
 			'sessionId' => 99999,
 			'documentId' => 99999,
 			'data' => 'ORPHANED_NO_DOC',
