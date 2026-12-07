@@ -24,7 +24,7 @@ export default Node.create({
 	addOptions() {
 		return {
 			isEmbedded: false,
-			relativePath: null,
+			relativePath: /** @type {string | null | undefined} */ (null),
 		}
 	},
 

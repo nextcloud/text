@@ -12,6 +12,9 @@ use OCA\Text\Controller;
 
 return [
 	'routes' => [
+		/** @see Controller\LinkController::open() */
+		['name' => 'Link#open', 'url' => '/link', 'verb' => 'GET'],
+
 		/** @see Controller\AttachmentController::getAttachmentList() */
 		['name' => 'Attachment#getAttachmentList', 'url' => '/attachments', 'verb' => 'POST'],
 		/** @see Controller\AttachmentController::insertAttachmentFile() */
