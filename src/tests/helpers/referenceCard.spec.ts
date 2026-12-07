@@ -36,6 +36,20 @@ describe('getReferenceCardInfo', () => {
 		})
 	})
 
+	test('shows the link text for files the user can not access', () => {
+		const href = 'https://nextcloud.example.com/f/43'
+		const fallback = { id: href, name: href, description: null, thumb: null, link: href }
+		const reference = { accessible: false, richObjectType: 'file', richObject: fallback, openGraphObject: fallback }
+		expect(getReferenceCardInfo(reference, href, 'Budget.xlsx')).toEqual({
+			name: 'Budget.xlsx',
+			details: '',
+			context: '',
+			thumbnailUrl: null,
+		})
+		expect(getImagePreviewUrl(reference)).toBeNull()
+		expect(getFilePath(reference)).toBeNull()
+	})
+
 	test('shows no folder for attachments of the document', () => {
 		const reference = fileReference({ path: '/Notes/.attachments.7/photo.jpg' })
 		expect(getReferenceCardInfo(reference, '', '', 7).context).toBe('')
