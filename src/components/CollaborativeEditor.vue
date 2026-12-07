@@ -27,7 +27,7 @@
 					<slot name="readonlyBar">
 						<ReadonlyBar
 							:isHidden="hideMenu"
-							:openReadOnly="openReadOnlyEnabled">
+							:openReadOnly="showOpenReadOnlyEdit">
 							<SessionStatus
 								:document="document"
 								:dirty="dirty"
@@ -447,6 +447,10 @@ export default defineComponent({
 
 		renderMenus() {
 			return this.contentLoaded && !this.syncError
+		},
+
+		showOpenReadOnlyEdit() {
+			return this.openReadOnlyEnabled && !this.readOnly
 		},
 
 		imagePath() {
