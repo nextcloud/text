@@ -302,7 +302,7 @@ OC.L10N.register(
     "Inline math" : "Inline-Mathematik",
     "Block math" : "Block-Mathematik",
     "Info callout" : "Info-Textbox",
-    "Success callout" : "Erfolg-Textbox",
+    "Success callout" : "Erfolgs-Textbox",
     "Warning callout" : "Warnungs-Textbox",
     "Danger callout" : "Gefahr-Textbox",
     "Question callout" : "Frageaufruf",
