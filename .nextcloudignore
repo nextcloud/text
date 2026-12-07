@@ -31,7 +31,6 @@
 /README.md
 /rector.php
 /renovate.json
-/REUSE.toml
 /src
 /tests
 /tsconfig.json
