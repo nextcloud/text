@@ -54,6 +54,7 @@ import { NcReferenceList } from '@nextcloud/vue/components/NcRichText'
 import DisplayOptions from '../components/Editor/DisplayOptions.vue'
 import ReferenceCard from '../components/ReferenceCard.vue'
 import { resolveReference } from '../apis/references.ts'
+import { useFileProps } from '../composables/useFileProps.ts'
 import { useOpenLinkHandler } from '../composables/useOpenLinkHandler.ts'
 import { getFilePath, getImagePreviewUrl, getReferenceCardInfo } from '../helpers/referenceCard.ts'
 
@@ -72,7 +73,8 @@ export default {
 
 	setup() {
 		const { openLinkHandler } = useOpenLinkHandler()
-		return { openLinkHandler }
+		const { fileId } = useFileProps()
+		return { openLinkHandler, documentId: fileId }
 	},
 
 	data() {
@@ -97,7 +99,7 @@ export default {
 		},
 
 		cardInfo() {
-			return getReferenceCardInfo(this.reference, this.href, this.node.textContent)
+			return getReferenceCardInfo(this.reference, this.href, this.node.textContent, this.documentId)
 		},
 
 		imagePreviewUrl() {

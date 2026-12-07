@@ -51,15 +51,17 @@ function fileRichObject(reference: Reference | null) {
  * @param reference - the resolved reference, null if it could not be resolved
  * @param href - the link target
  * @param linkText - the link text in the document
+ * @param documentId - file id of the document, to recognize its attachments
  */
-export function getReferenceCardInfo(reference: Reference | null, href: string, linkText = ''): ReferenceCardInfo {
+export function getReferenceCardInfo(reference: Reference | null, href: string, linkText = '', documentId?: number): ReferenceCardInfo {
 	const file = fileRichObject(reference)
 	if (file) {
-		const folder = file.path.split('/').slice(0, -1).join('/')
+		const folders = file.path.split('/').slice(0, -1)
+		const isAttachment = documentId !== undefined && folders.at(-1) === `.attachments.${documentId}`
 		return {
 			name: file.name,
 			details: formatFileSize(file.size),
-			context: folder || '/',
+			context: isAttachment ? '' : (folders.join('/') || '/'),
 			thumbnailUrl: reference?.openGraphObject?.thumb ?? null,
 		}
 	}

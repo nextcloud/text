@@ -36,6 +36,17 @@ describe('getReferenceCardInfo', () => {
 		})
 	})
 
+	test('shows no folder for attachments of the document', () => {
+		const reference = fileReference({ path: '/Notes/.attachments.7/photo.jpg' })
+		expect(getReferenceCardInfo(reference, '', '', 7).context).toBe('')
+	})
+
+	test('shows the folder for attachments of other documents', () => {
+		const reference = fileReference({ path: '/Notes/.attachments.8/photo.jpg' })
+		expect(getReferenceCardInfo(reference, '', '', 7).context).toBe('/Notes/.attachments.8')
+		expect(getReferenceCardInfo(reference, '').context).toBe('/Notes/.attachments.8')
+	})
+
 	test('shows the root folder for files in the root', () => {
 		expect(getReferenceCardInfo(fileReference({ path: '/photo.jpg' }), '').context).toBe('/')
 	})
