@@ -32,7 +32,8 @@ export interface ReferenceCardInfo {
  * @param reference - the resolved reference
  */
 function fileRichObject(reference: Reference | null) {
-	if (reference?.richObjectType !== 'file' || !reference.richObject) {
+	// Links to files the user can't access only come with the open graph fallback
+	if (reference?.richObjectType !== 'file' || !reference.accessible || typeof reference.richObject?.path !== 'string') {
 		return null
 	}
 	return reference.richObject as {
@@ -66,8 +67,9 @@ export function getReferenceCardInfo(reference: Reference | null, href: string, 
 		}
 	}
 	const openGraph = reference?.openGraphObject
+	const name = openGraph?.name !== href ? openGraph?.name : undefined
 	return {
-		name: openGraph?.name || linkText || href,
+		name: name || linkText || href,
 		details: openGraph?.description || '',
 		context: '',
 		thumbnailUrl: openGraph?.thumb ?? null,
