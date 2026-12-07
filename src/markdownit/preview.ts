@@ -5,6 +5,8 @@
 
 import type { MarkdownIt, StateCore, Token } from 'markdown-it'
 
+import { DISPLAY_TITLES } from '../helpers/attachmentDisplay.ts'
+
 /**
  * Check if the given tokens represent a preview in a paragraph
  *
@@ -19,7 +21,7 @@ function isPreviewLinkInParagraph(tokens: Token[], i: number): boolean {
 		&& cur.children !== null
 		&& cur.children.length === 3
 		&& cur.children[0].type === 'link_open'
-		&& cur.children[0].attrGet('title') === 'preview'
+		&& DISPLAY_TITLES.includes(String(cur.children[0].attrGet('title')))
 		&& cur.children[1].type === 'text'
 		&& cur.children[2].type === 'link_close'
 		&& next.type === 'paragraph_close'

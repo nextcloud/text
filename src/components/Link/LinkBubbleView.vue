@@ -284,10 +284,13 @@ export default {
 					?? null
 		},
 
-		setPreview() {
+		setPreview(display) {
+			if (display === 'text-only') {
+				return
+			}
 			this.chainOnLink()
 				.hideLinkBubble()
-				.setPreview()
+				.setPreview(display)
 				.run()
 		},
 

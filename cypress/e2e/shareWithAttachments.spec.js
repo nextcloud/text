@@ -93,7 +93,7 @@ describe('Public Share with attachments', () => {
 	it('open attached files in folder description', function() {
 		cy.visit(`/s/${this.token}`)
 		cy.get('.editor__content-wrapper').should('exist')
-		cy.get('.editor__content-wrapper .name', { timeout: 10_000 }).click()
+		cy.get('.editor__content-wrapper .reference-card__name', { timeout: 10_000 }).click()
 		cy.get('.viewer__modal').should('exist')
 		cy.get('.language-plaintext').should('contain', 'multiple lines')
 	})
