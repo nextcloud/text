@@ -18,6 +18,7 @@
 /cypress.config.mjs
 /cypress.config.ts
 /eslint.config.js
+/img/screenshots
 /jsconfig.json
 /krankerl.toml
 /l10n/.gitkeep
