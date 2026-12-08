@@ -11,6 +11,7 @@ OC.L10N.register(
     "Cancel" : "අවලංගු",
     "Reply" : "පිළිතුර",
     "Previous" : "පෙර",
+    "Preview" : "පෙරදසුන",
     "Copy link" : "සබැඳිය පිටපත් කරන්න",
     "Link" : "සබැඳිය",
     "Undo" : "පෙරසේ",
@@ -18,7 +19,6 @@ OC.L10N.register(
     "Changes" : "වෙනස්කම්",
     "Translate" : "පරිවර්තනය",
     "Upload" : "උඩුගත",
-    "Preview" : "පෙරදසුන",
     "Choose" : "තෝරන්න",
     "Select language" : "භාෂාව තෝරන්න"
 },
