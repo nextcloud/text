@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { shallowRef } from 'vue'
 import ImageView from '../../nodes/ImageView.vue'
@@ -35,6 +35,55 @@ beforeEach(() => {
 })
 
 afterEach(() => vi.unstubAllGlobals())
+
+function deferred<T>() {
+	let resolve!: (value: T) => void
+	const promise = new Promise<T>((resolvePromise) => {
+		resolve = resolvePromise
+	})
+	return { promise, resolve }
+}
+
+function mountControlledImage(resolve: (src: string) => Promise<typeof attachment>, noLazyImages = false) {
+	const editor = { isEditable: false, off: vi.fn(), on: vi.fn() }
+	return mount(ImageView, {
+		props: {
+			editor,
+			node: { attrs: { alt: 'Diagram', src: 'diagram.png' } },
+			decorations: [],
+			selected: false,
+			extension: { options: { noLazyImages } },
+			getPos: () => 0,
+			updateAttributes: vi.fn(),
+			deleteNode: vi.fn(),
+			view: {},
+			innerDecorations: {},
+			HTMLAttributes: {},
+		} as unknown as ImageViewProps,
+		global: {
+			provide: {
+				[ATTACHMENT_RESOLVER as symbol]: shallowRef({ resolve }),
+			},
+			stubs: {
+				NodeViewWrapper: { template: '<div><slot /></div>' },
+				ShowImageModal: true,
+			},
+		},
+	})
+}
+
+function stubIntersectionObserver() {
+	const intersectionObserver = vi.fn()
+	vi.stubGlobal('IntersectionObserver', class {
+		constructor(...args: unknown[]) {
+			intersectionObserver(...args)
+		}
+
+		observe() {}
+		disconnect() {}
+	})
+	return intersectionObserver
+}
 
 async function mountImage(isImage: boolean) {
 	const editor = { isEditable: false, off: vi.fn(), on: vi.fn() }
@@ -102,5 +151,34 @@ describe('ImageView read-only actions', () => {
 
 		expect(open).toHaveBeenCalledOnce()
 		expect(open).toHaveBeenCalledWith({ path: attachment.davPath })
+	})
+})
+
+describe('ImageView unmounted lazy loading', () => {
+	it('does not start loading when unmounted before metadata resolves', async () => {
+		const deferredAttachment = deferred<typeof attachment>()
+		const imageConstructor = vi.fn()
+		vi.stubGlobal('Image', imageConstructor)
+		const wrapper = mountControlledImage(() => deferredAttachment.promise, true)
+
+		wrapper.unmount()
+		deferredAttachment.resolve({ ...attachment })
+		await flushPromises()
+
+		expect(imageConstructor).not.toHaveBeenCalled()
+	})
+
+	it('does not create the observer when unmounted before the next tick', async () => {
+		const deferredAttachment = deferred<typeof attachment>()
+		const intersectionObserver = stubIntersectionObserver()
+		const wrapper = mountControlledImage(() => deferredAttachment.promise)
+		deferredAttachment.resolve({ ...attachment })
+		// Let mounted reach $nextTick, then unmount before Vue runs the queued callback.
+		await Promise.resolve()
+		await Promise.resolve()
+		wrapper.unmount()
+		await flushPromises()
+
+		expect(intersectionObserver).not.toHaveBeenCalled()
 	})
 })
