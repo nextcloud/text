@@ -3,5 +3,5 @@ SPDX-FileCopyrightText: Knut Sveidqvist
 
 This file is generated from multiple sources. Included packages:
 - mermaid
-	- version: 12.3.0
+	- version: 12.4.1
 	- license: MIT

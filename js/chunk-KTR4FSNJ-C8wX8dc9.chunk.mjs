@@ -1,0 +1,2 @@
+import{_ as c}from"./mermaid.core-BMKNQAOb.chunk.mjs";function p(i){const t=new WeakMap;function e(r){if(r===null||typeof r!="object")return r;const s=t.get(r);if(s!==void 0)return s;if(Array.isArray(r)){const o=new Array(r.length);return t.set(r,o),r.forEach((a,f)=>{o[f]=e(a)}),o}const n={};t.set(r,n);for(const o of Object.keys(r))o==="__proto__"||o==="constructor"||o==="prototype"||(n[o]=e(r[o]));return n}return c(e,"sanitize"),e(i)}c(p,"stripPrototypeKeys");export{p as s};
+//# sourceMappingURL=chunk-KTR4FSNJ-C8wX8dc9.chunk.mjs.map
