@@ -15,6 +15,7 @@ OC.L10N.register(
     "Reply" : "Responde",
     "Previous" : "Previe",
     "Next" : "Proxime",
+    "Preview" : "Previsualisar",
     "Copy link" : "Copiar ligamine",
     "you" : "Tu",
     "edit" : "modificar",
@@ -26,7 +27,6 @@ OC.L10N.register(
     "Changes" : "Modificationes",
     "Translate" : "Translate",
     "Upload" : "Incargar",
-    "Preview" : "Previsualisar",
     "Done" : "Preste",
     "Details" : "Detalios",
     "to" : "a"

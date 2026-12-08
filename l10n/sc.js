@@ -65,6 +65,7 @@ OC.L10N.register(
     "Delete task" : "Cantzella faina",
     "Upload" : "Càrriga",
     "Source code" : "Còdighe fonte",
+    "Open {name}" : "Aberi {name}",
     "Show folder description" : "Mustra sa descritzione de sa cartella",
     "Removed" : "Bogadu",
     "Added" : "Agiuntu",

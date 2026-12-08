@@ -25,6 +25,7 @@ OC.L10N.register(
     "Translate" : "Թարգմանել",
     "Upload" : "Բեռնել",
     "Source code" : "ծրագրի կոդը",
+    "Open {name}" : "Բացել {նիշքիանուն}",
     "Details" : "Մանրամասներ",
     "Choose" : "Ընտրել"
 },

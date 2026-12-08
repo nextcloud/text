@@ -90,6 +90,7 @@ OC.L10N.register(
     "Upload" : "Прикачи",
     "Source code" : "Изворен код",
     "Failed to load" : "Неуспешно вчитување",
+    "Open {name}" : "Отвори {name}",
     "Sort ascending" : "Сортирај растечки",
     "Sort descending" : "Сортирај опаѓачки",
     "Add column before" : "Додади колона пред",

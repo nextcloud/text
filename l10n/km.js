@@ -16,6 +16,7 @@ OC.L10N.register(
     "URL" : "URL",
     "Translate" : "Translate",
     "Upload" : "ផ្ទុក​ឡើង",
+    "Open {name}" : "បើក {name}",
     "Details" : "ព័ត៌មាន​លម្អិត",
     "Table" : "តារាង",
     "Choose" : "ជ្រើស",
