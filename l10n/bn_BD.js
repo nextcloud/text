@@ -21,6 +21,7 @@ OC.L10N.register(
     "URL" : "URL",
     "Translate" : "Translate",
     "Upload" : "আপলোড",
+    "Open {name}" : "Open {name}",
     "Done" : "শেষ হলো",
     "Details" : "বিসতারিত",
     "Choose" : "বেছে নিন",

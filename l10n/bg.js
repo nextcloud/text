@@ -121,6 +121,7 @@ OC.L10N.register(
     "Insert Table" : "Вмъкване на таблица",
     "Source code" : "Изходен код",
     "Failed to load" : "Неуспешно зареждане",
+    "Open {name}" : "Отваряне на {name}",
     "Left align column" : "Подравняване на колоната наляво",
     "Center align column" : "Подравняване на колоната в средата",
     "Right align column" : "Подравняване на колоната на дясно",

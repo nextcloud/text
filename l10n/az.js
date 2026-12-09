@@ -27,6 +27,7 @@ OC.L10N.register(
     "Changes" : "Dəyişikliklər",
     "Translate" : "Translate",
     "Upload" : "Serverə yüklə",
+    "Open {name}" : "{name} faylını açın",
     "Done" : "Edildi",
     "Details" : "Detallar",
     "Choose" : "Seç",
