@@ -38,6 +38,7 @@ OC.L10N.register(
     "Blockquote" : "Blokaanhaling",
     "Changes" : "Veranderinge",
     "Upload" : "Oplaai",
+    "Open {name}" : "Open {name}",
     "Headings" : "Koppe",
     "Heading 2" : "Kop 2",
     "Heading 3" : "Kop 3",

@@ -150,6 +150,7 @@
     "Mermaid documentation" : "Documentació de Mermaid",
     "Failed to load" : "No s'ha pogut carregar",
     "Could not find image in attachments list." : "No s'ha pogut trobar la imatge en la llista d'ajunts.",
+    "Open {name}" : "Obre {name}",
     "Left align column" : "Columna alineada a l'esquerra",
     "Center align column" : "Columna alineada al centre",
     "Right align column" : "Columna alineada a la dreta",
