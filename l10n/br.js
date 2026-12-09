@@ -27,6 +27,7 @@ OC.L10N.register(
     "URL" : "URL",
     "Translate" : "Treiñ",
     "Upload" : "Enporzhiañ",
+    "Open {name}" : "Digeriñ {name}",
     "Done" : "Graet",
     "Details" : "Munudoù",
     "Command" : "Urzh",
