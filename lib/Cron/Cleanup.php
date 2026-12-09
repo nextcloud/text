@@ -13,6 +13,7 @@ use OCA\Text\Service\AttachmentService;
 use OCA\Text\Service\DocumentService;
 use OCA\Text\Service\LockCleanupService;
 use OCA\Text\Service\SessionService;
+use OCA\Text\Service\VersionSummaryService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Files\ISetupManager;
@@ -28,6 +29,7 @@ class Cleanup extends TimedJob {
 		private readonly LoggerInterface $logger,
 		private readonly ISetupManager $setupManager,
 		private readonly LockCleanupService $lockCleanupService,
+		private readonly VersionSummaryService $versionSummaryService,
 	) {
 		parent::__construct($time);
 		$this->setInterval(SessionService::SESSION_VALID_TIME);
@@ -71,6 +73,13 @@ class Cleanup extends TimedJob {
 
 		$this->logger->debug('Run cleanup job for obsolete documents folders');
 		$this->documentService->cleanupOldDocumentsFolders();
+
+		$this->logger->debug('Run cleanup job for summaries of changes');
+		try {
+			$this->versionSummaryService->cleanup();
+		} catch (\Throwable $e) {
+			$this->logger->error('Could not clean up summaries of changes', ['exception' => $e]);
+		}
 	}
 
 	/**

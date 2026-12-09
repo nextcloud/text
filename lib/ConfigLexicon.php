@@ -63,6 +63,13 @@ class ConfigLexicon implements ILexicon {
 				definition: 'Delay before editor switches to read-onl when offline (in seconds)',
 				lazy: false,
 			),
+			new Entry(
+				key: 'version_summaries_enabled',
+				type: ValueType::BOOL,
+				defaultRaw: false,
+				definition: 'Whether people can summarize the changes between two versions of a Markdown file with the configured AI provider',
+				lazy: false,
+			),
 		];
 	}
 
