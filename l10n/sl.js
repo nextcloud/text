@@ -93,6 +93,7 @@ OC.L10N.register(
     "Undo" : "Razveljavi",
     "Redo" : "Ponovi",
     "Save changes" : "Shrani spremembe",
+    "Link text" : "Besedilo povezave",
     "URL" : "Naslov URL",
     "Changes" : "Spremembe",
     "Before" : "Pred",

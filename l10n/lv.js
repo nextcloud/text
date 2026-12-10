@@ -43,6 +43,7 @@ OC.L10N.register(
     "Redo" : "Atcelt atsaukšanu",
     "Open link" : "Atvērt saiti",
     "Save changes" : "Saglabāt izmaiņas",
+    "Link text" : "Saites teksts",
     "URL" : "URL",
     "Changes" : "Izmaiņas",
     "Before" : "Pirms",

@@ -120,6 +120,7 @@ OC.L10N.register(
     "Open link" : "ເປີດລິງ",
     "Edit link" : "ແກ້ໄຂລິງ",
     "Save changes" : "ບັນທຶກການປ່ຽນແປງ",
+    "Link text" : "ຂໍ້ຄວາມລິງ",
     "URL" : "URL",
     "Before" : "ກ່ອນ",
     "After" : "ຫຼັງຈາກ",

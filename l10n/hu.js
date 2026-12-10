@@ -101,6 +101,7 @@ OC.L10N.register(
     "Open link" : "Hivatkozás megnyitása",
     "Edit link" : "Hivatkozás szerkesztése",
     "Save changes" : "Változások mentése",
+    "Link text" : "Hivatkozás szövege",
     "URL" : "URL",
     "Changes" : "Változások",
     "Before" : "Előtte",

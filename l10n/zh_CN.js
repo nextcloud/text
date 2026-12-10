@@ -138,6 +138,7 @@ OC.L10N.register(
     "Cannot open links with unsafe protocols" : "无法打开具有不安全协议的链接",
     "Edit link" : "编辑链接",
     "Save changes" : "保存更改",
+    "Link text" : "链接文本",
     "URL" : "URL",
     "Changes" : "变更",
     "Before" : "之前",

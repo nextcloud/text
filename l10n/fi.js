@@ -104,6 +104,7 @@ OC.L10N.register(
     "Open link" : "Avaa linkki",
     "Edit link" : "Muokkaa linkkiä",
     "Save changes" : "Tallenna muutokset",
+    "Link text" : "Linkin teksti",
     "URL" : "URL-osoite",
     "Changes" : "Muutokset",
     "Before" : "Ennen",
