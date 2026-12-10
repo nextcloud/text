@@ -57,6 +57,7 @@ function setDisplayToc(visible) {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
+	z-index: var(--zIndex-popup);
 }
 
 .editor__toc-content {
