@@ -130,6 +130,7 @@ OC.L10N.register(
     "Cannot open links with unsafe protocols" : "Non se poden abrir ligazóns con protocolos inseguros",
     "Edit link" : "Editar a ligazón",
     "Save changes" : "Gardar os cambios",
+    "Link text" : "Texto da ligazón",
     "URL" : "URL",
     "Changes" : "Cambios",
     "Before" : "Antes",

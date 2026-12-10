@@ -119,6 +119,7 @@ OC.L10N.register(
     "Open link" : "Отвори линк",
     "Edit link" : "Уреди линк",
     "Save changes" : "Сачувај измене",
+    "Link text" : "Текст линка",
     "URL" : "URL",
     "Changes" : "Измене",
     "Before" : "Испред",

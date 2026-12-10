@@ -123,6 +123,7 @@ OC.L10N.register(
     "Open link" : "ئۇلانمىنى ئېچىڭ",
     "Edit link" : "ئۇلىنىشنى تەھرىرلەڭ",
     "Save changes" : "ئۆزگەرتىشلەرنى ساقلاڭ",
+    "Link text" : "ئۇلىنىش تېكىستى",
     "URL" : "URL",
     "Changes" : "ئۆزگەرتىش",
     "Before" : "ئىلگىرى",

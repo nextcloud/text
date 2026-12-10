@@ -134,6 +134,7 @@ OC.L10N.register(
     "Cannot open links with unsafe protocols" : "نمی‌توان پیوندهای دارای پروتکل ناامن را باز کرد",
     "Edit link" : "ویرایش پیوند",
     "Save changes" : "ذخیره تغییرات",
+    "Link text" : "متن لینک",
     "URL" : "URL",
     "Changes" : "تغییرات",
     "Before" : "قبل",

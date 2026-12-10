@@ -109,6 +109,7 @@ OC.L10N.register(
     "Open link" : "Åpne kobling",
     "Edit link" : "Rediger kobling",
     "Save changes" : "Lagre endringer",
+    "Link text" : "Lenketekst",
     "URL" : "URL",
     "Changes" : "Endringer",
     "Before" : "Før",
