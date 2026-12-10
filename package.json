@@ -127,7 +127,7 @@
     "cypress": "^15.20.1",
     "cypress-split": "^1.25.4",
     "cypress-vite": "^1.10.2",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-cypress": "^3.6.0",
     "identity-obj-proxy": "^3.0.0",
     "jsdom": "^29.1.1",
