@@ -17,7 +17,7 @@ function isPreviewLinkInParagraph(tokens, i) {
 		&& cur.children
 		&& cur.children.length === 3
 		&& cur.children[0].type === 'link_open'
-		&& cur.children[0].attrGet('title') === 'preview'
+		&& DISPLAY_TITLES.includes(String(cur.children[0].attrGet('title')))
 		&& cur.children[1].type === 'text'
 		&& cur.children[2].type === 'link_close'
 		&& next.type === 'paragraph_close'

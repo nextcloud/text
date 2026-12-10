@@ -33,7 +33,7 @@ describe('Preview Options', function() {
 		cy.get('.action-radio__text').each((el) => {
 			cy.wrap(el)
 				.invoke('text')
-				.should('match', /Text only|Show link preview/)
+				.should('match', /Text only|Card|Preview/)
 		})
 	})
 
@@ -43,7 +43,7 @@ describe('Preview Options', function() {
 			cy.wrap(el)
 				.invoke('text')
 				.then((text) => {
-					if (text === 'Show link preview') {
+					if (text === 'Preview') {
 						cy.wrap(el).click()
 					}
 				})
