@@ -138,6 +138,7 @@ OC.L10N.register(
     "Cannot open links with unsafe protocols" : "Неможливо відкривати посилання із небезпечним протоколом",
     "Edit link" : "Редагувати ярлик",
     "Save changes" : "Зберегти зміни",
+    "Link text" : "Текст посилання",
     "URL" : "URL",
     "Changes" : "Зміни",
     "Before" : "Перед тим, як",

@@ -93,6 +93,7 @@ OC.L10N.register(
     "Redo" : "Повторение",
     "Edit link" : "Редактиране на връзка",
     "Save changes" : "Запиши промените",
+    "Link text" : "Текст на връзката",
     "URL" : "URL адрес",
     "Changes" : "Промени",
     "Before" : "Преди",

@@ -57,6 +57,7 @@ OC.L10N.register(
     "Open link" : "Fungua kiungio",
     "Edit link" : "Hariri kiungo",
     "Save changes" : "Save changes",
+    "Link text" : "Maandishi ya kiungio",
     "URL" : "Url",
     "Changes" : "Mabadiliko",
     "Before" : "Kabla",

@@ -121,6 +121,7 @@ OC.L10N.register(
     "Open link" : "Ireki esteka",
     "Edit link" : "Editatu esteka",
     "Save changes" : "Gorde aldaketak",
+    "Link text" : "Estekaren testua",
     "URL" : "URLa",
     "Changes" : "Aldaketak",
     "Before" : "Lehenago",
