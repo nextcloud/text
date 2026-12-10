@@ -303,7 +303,7 @@ OC.L10N.register(
     "Block math" : "Block-Mathematik",
     "Info callout" : "Info-Textbox",
     "Success callout" : "Erfolgs-Textbox",
-    "Warning callout" : "Warnungs-Textbox",
+    "Warning callout" : "Achtung-Textbox",
     "Danger callout" : "Gefahr-Textbox",
     "Question callout" : "Frageaufruf",
     "Table" : "Tabelle",

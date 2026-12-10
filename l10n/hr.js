@@ -123,6 +123,7 @@ OC.L10N.register(
     "Open link" : "Otvori poveznicu",
     "Edit link" : "Uredi poveznicu",
     "Save changes" : "Spremi promjene",
+    "Link text" : "Tekst poveznice",
     "URL" : "URL",
     "Changes" : "Promjene",
     "Edit block formula" : "Uredi formulu u bloku",

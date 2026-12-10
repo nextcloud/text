@@ -113,6 +113,7 @@ OC.L10N.register(
     "Open link" : "إفتَح الرابط",
     "Edit link" : "أكتب الرابط ",
     "Save changes" : "حفظ التعديلات",
+    "Link text" : "نص الرابط",
     "URL" : "رابط URL",
     "Changes" : "التغييرات",
     "Before" : "قبل",
