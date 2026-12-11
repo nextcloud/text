@@ -751,6 +751,7 @@ export default defineComponent({
 				this.readOnly = true
 				this.editMode = false
 				this.setEditable(this.editMode)
+				this.saveService.clear()
 				this.$emit('push:forbidden')
 				return
 			}
@@ -776,6 +777,7 @@ export default defineComponent({
 			this.readOnly = true
 			this.editMode = false
 			this.setEditable(this.editMode)
+			this.saveService.clear()
 
 			this.$nextTick(() => {
 				this.$emit('syncService:idle')
@@ -802,6 +804,9 @@ export default defineComponent({
 			this.readOnly = readOnly
 			this.editMode = !readOnly && !this.openReadOnlyEnabled
 			this.setEditable(this.editMode)
+			if (readOnly) {
+				this.saveService.clear()
+			}
 			if (!readOnly) {
 				// Changes rejected while the file was locked are still waiting to be pushed
 				this.syncService.sendRemainingSteps()
