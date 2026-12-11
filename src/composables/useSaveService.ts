@@ -56,7 +56,7 @@ export function provideSaveService(
 	})
 
 	const autosaveOnUpdate = ({ transaction }: { transaction: Transaction }) => {
-		if (transaction.getMeta('addToHistory') !== false) {
+		if (editor.isEditable && transaction.getMeta('addToHistory') !== false) {
 			saveService.autosave()
 		}
 	}
