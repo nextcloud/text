@@ -15,6 +15,7 @@
 				@click="onClickSave">
 				<template #icon>
 					<NcSavingIndicatorIcon
+						aria-hidden="true"
 						:saving="saveStatusClass === 'saving'"
 						:error="saveStatusClass === 'error'" />
 				</template>
