@@ -665,7 +665,7 @@ export default defineComponent({
 			})
 			// Save and push unsaved changes from offline editing session.
 			Promise.all([this.whenSynced, this.editorReady]).then(() => {
-				if (this.dirty) {
+				if (this.dirty && this.editMode) {
 					this.syncProvider.sendUpdateFromDoc('offline', this.ydoc)
 					this.saveService.autosave()
 				}
@@ -847,7 +847,7 @@ export default defineComponent({
 		},
 
 		async saveWhenDirty() {
-			if (this.dirty && !this.hasOutdatedDocument && !this.hasSyncCollision) {
+			if (this.dirty && this.editMode && !this.hasOutdatedDocument && !this.hasSyncCollision) {
 				await this.save()
 			}
 		},
@@ -959,7 +959,7 @@ export default defineComponent({
 		 * @param {PageTransitionEvent} event of the page going away
 		 */
 		onPageHide(event) {
-			const sent = this.dirty && this.saveService.saveViaSendBeacon({ close: !event.persisted })
+			const sent = this.dirty && this.editMode && this.saveService.saveViaSendBeacon({ close: !event.persisted })
 			if (!sent && !event.persisted) {
 				this.syncService.closeViaSendBeacon()
 			}
