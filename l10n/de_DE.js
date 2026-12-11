@@ -124,7 +124,7 @@ OC.L10N.register(
     "Enter your name so other people can see who is editing" : "Geben Sie Ihren Namen ein, so dass andere Benutzer sehen können, wer bearbeitet",
     "Enter your name" : "Geben Sie Ihren Namen ein",
     "submit" : "Übermitteln",
-    "you" : "Ihnen",
+    "you" : "Sie",
     "edit" : "bearbeiten",
     "Uploading multiple attachments failed." : "Das Hochladen mehrerer Anhänge ist fehlgeschlagen.",
     "Uploading attachment failed: {error}" : "Hochladen des Anhangs fehlgeschlagen: {error}",
