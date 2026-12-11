@@ -99,7 +99,7 @@ export function provideSaveService(
 	 * Retried pushes and pushes during a save are not followed by an editor update that triggers it.
 	 */
 	function autosaveUnsavedChanges() {
-		if ((document.value?.lastSavedVersion ?? 0) < versionWithChanges.value && !saveService.autosave.isPending) {
+		if (editor.isEditable && (document.value?.lastSavedVersion ?? 0) < versionWithChanges.value && !saveService.autosave.isPending) {
 			saveService.autosave()
 		}
 	}
