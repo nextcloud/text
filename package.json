@@ -111,7 +111,7 @@
     "@nextcloud/babel-config": "^2.0.0",
     "@nextcloud/browserslist-config": "^3.1.2",
     "@nextcloud/e2e-test-server": "^0.6.1",
-    "@nextcloud/eslint-config": "^9.0.1",
+    "@nextcloud/eslint-config": "^9.1.0",
     "@nextcloud/vite-config": "^2.5.4",
     "@playwright/test": "^1.65.1",
     "@types/jsdom": "^30.0.0",
