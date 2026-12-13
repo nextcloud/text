@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import type { Editor } from '@tiptap/core'
-import type { Transaction } from '@tiptap/pm/state'
+import type { Editor, EditorEvents } from '@tiptap/core'
 import type { InjectionKey, Raw, ShallowRef } from 'vue'
 import type { Doc } from 'yjs'
 import type { SaveData } from '../apis/save.ts'
@@ -55,8 +54,9 @@ export function provideSaveService(
 		pushChanges: () => syncService.sendRemainingSteps(),
 	})
 
-	const autosaveOnUpdate = ({ transaction }: { transaction: Transaction }) => {
-		if (transaction.getMeta('addToHistory') !== false) {
+	const autosaveOnUpdate = ({ transaction, appendedTransactions }: EditorEvents['update']) => {
+		if (transaction.getMeta('addToHistory') !== false
+			&& (transaction.docChanged || appendedTransactions.some((tr) => tr.docChanged))) {
 			saveService.autosave()
 		}
 	}
