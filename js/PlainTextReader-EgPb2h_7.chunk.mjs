@@ -1,0 +1,2 @@
+import{P as n}from"./Wrapper-GS_Y0mco.chunk.mjs";import{B as r}from"./BaseReader-D9SD8nPY.chunk.mjs";import{n as o}from"./NcCheckboxRadioSwitch-Dzv4OOnI-Du_vNHEi.chunk.mjs";const s={name:"PlainTextReader",components:{BaseReader:r},provide:{extensions:()=>[n]},props:{content:{type:String,required:!0}}};var a=function(){var t=this,e=t._self._c;return e("BaseReader",{attrs:{content:t.content}})},i=[],p=o(s,a,i,!1,null,null);const d=p.exports;export{d as P};
+//# sourceMappingURL=PlainTextReader-EgPb2h_7.chunk.mjs.map
