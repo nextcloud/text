@@ -1,0 +1,4 @@
+{
+	"branches": ["^main$", "^stable35$", "^stable34$", "^stable33$"],
+	"paths": ["js/", "css/"]
+}
