@@ -161,6 +161,7 @@ OC.L10N.register(
     "Delete this table" : "Poista tämä taulu",
     "Add row below" : "Lisää rivi alapuolelle",
     "Show folder description" : "Näytä kansion kuvaus",
+    "Text editor" : "Tekstimuokkain",
     "Removed" : "Poistettu",
     "Added" : "Lisätty",
     "No changes" : "Ei muutoksia",

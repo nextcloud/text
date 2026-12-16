@@ -194,6 +194,7 @@ OC.L10N.register(
     "Delete this table" : "Elimina tabella",
     "Add row below" : "Aggiungi riga sotto",
     "Show folder description" : "Mostra descrizione cartella",
+    "Text editor" : "Editor di testo",
     "Removed" : "Rimossi",
     "Added" : "Aggiunto",
     "No changes" : "Nessun cambiamento",

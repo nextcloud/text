@@ -123,6 +123,7 @@ OC.L10N.register(
     "Add row after" : "Añadir fila después",
     "Delete this row" : "Eliminar esta fila",
     "Delete this table" : "Eliminar esta tabla",
+    "Text editor" : "Editor de texto",
     "Removed" : "Eliminado",
     "Added" : "Agregado",
     "Hide outline" : "Ocultar esquema",

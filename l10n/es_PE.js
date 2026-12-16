@@ -32,6 +32,7 @@ OC.L10N.register(
     "Nextcloud Assistant" : "Asistente de Nextcloud",
     "Upload" : "Cargar",
     "Source code" : "Código fuente",
+    "Text editor" : "Editor de texto",
     "Details" : "Detalles",
     "Choose" : "Seleccionar",
     "New text file" : "Nuevo archivo de texto",

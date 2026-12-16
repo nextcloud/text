@@ -37,6 +37,7 @@ OC.L10N.register(
     "Upload" : "Cargar",
     "Source code" : "Código fuente",
     "Open {name}" : "Abrir {name}",
+    "Text editor" : "Editor de texto",
     "Choose" : "Seleccionar",
     "New text file" : "Nuevo archivo de texto",
     "Select language" : "Selecciona el idioma",

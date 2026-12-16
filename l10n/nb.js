@@ -167,6 +167,7 @@ OC.L10N.register(
     "Delete this row" : "Slett denne raden",
     "Delete this table" : "Slett denne tabellen",
     "Show folder description" : "Vis mappebeskrivelse",
+    "Text editor" : "Tekstbehandler",
     "Removed" : "Fjernet",
     "Added" : "Lagt til",
     "No changes" : "Ingen endringer",

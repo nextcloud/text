@@ -135,6 +135,7 @@ OC.L10N.register(
     "Add row after" : "Добавяне на ред след",
     "Delete this row" : "Изтриване на този ред",
     "Delete this table" : "Изтриване на тази таблица",
+    "Text editor" : "Текстов редактор",
     "Removed" : "Премахнато",
     "Added" : "Добавено",
     "Hide outline" : "Скриване на структурата",

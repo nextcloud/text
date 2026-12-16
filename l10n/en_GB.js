@@ -277,6 +277,7 @@ OC.L10N.register(
     "Delete this table" : "Delete this table",
     "Add row below" : "Add row below",
     "Show folder description" : "Show folder description",
+    "Text editor" : "Text editor",
     "Removed" : "Removed",
     "Added" : "Added",
     "No changes" : "No changes",

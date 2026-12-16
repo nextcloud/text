@@ -207,6 +207,7 @@ OC.L10N.register(
     "Delete this table" : "Ištrinti šią lentelę",
     "Add row below" : "Pridėti eilutę žemiau",
     "Show folder description" : "Rodyti aplanko aprašą",
+    "Text editor" : "Tekstų redaktorius",
     "Added" : "Pridėta",
     "No changes" : "Jokių pakeitimų",
     "Hide outline" : "Slėpti kontūrą",
