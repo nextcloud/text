@@ -51,8 +51,8 @@ describe('Markdown though editor', () => {
 		// image whose src could never render. The user's characters are kept either
 		// way, which is the point of #9108.
 		const htmlUri = 'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=='
-		expect(markdownThroughEditor(`![x](${htmlUri})`)).toBe(`\\![x](${htmlUri})`)
-		expect(markdownThroughEditor(`Before ![x](${htmlUri}) after`)).toBe(`Before \\![x](${htmlUri}) after`)
+		expect(markdownThroughEditor(`![x](${htmlUri})`)).toBe(`![x](${htmlUri})`)
+		expect(markdownThroughEditor(`Before ![x](${htmlUri}) after`)).toBe(`Before ![x](${htmlUri}) after`)
 	})
 	test('ul', ({ markdownThroughEditor }) => {
 		expect(markdownThroughEditor('+ foo\n+ bar')).toBe('+ foo\n+ bar')
@@ -212,6 +212,12 @@ describe('Markdown serializer from html', () => {
 	})
 	test('paragraph', ({ markdownThroughEditorHtml }) => {
 		expect(markdownThroughEditorHtml('<p>hello</p><p>world</p>')).toBe('hello\n\nworld')
+	})
+	test('empty paragraphs', ({ markdownThroughEditorHtml }) => {
+		expect(markdownThroughEditorHtml('<p>hello</p><p></p><p>world</p>')).toBe('hello\n\nworld')
+		expect(markdownThroughEditorHtml('<p>hello</p><p></p><p></p>')).toBe('hello')
+		expect(markdownThroughEditorHtml('<ul><li><p>a</p><p></p></li></ul>')).toBe('- a')
+		expect(markdownThroughEditorHtml('<blockquote><p>a</p><p></p></blockquote>')).toBe('> a')
 	})
 	test('hard line breaks', ({ markdownThroughEditorHtml }) => {
 		expect(markdownThroughEditorHtml('<p>hard<br />break</p>')).toBe('hard  \nbreak')

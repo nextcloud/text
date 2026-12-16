@@ -10,6 +10,17 @@ const Paragraph = TiptapParagraph.extend({
 		return this.parent?.()?.map((rule) => Object.assign(rule, { preserveWhitespace: 'full' }))
 	},
 
+	// Todo: remove our custom toMarkdown() once #139 got resolved upstream:
+	// https://code.haverbeke.berlin/prosemirror/prosemirror-markdown/issues/139
+	toMarkdown(state, node) {
+		// Markdown has no empty paragraphs. prosemirror-markdown >= 1.14.1 emits
+		// a blank line for them, so skip their (empty) inline content.
+		if (node.childCount) {
+			state.renderInline(node)
+		}
+		state.closeBlock(node)
+	},
+
 	addKeyboardShortcuts() {
 		return {
 			/**
