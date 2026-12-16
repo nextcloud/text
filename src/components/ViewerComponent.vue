@@ -36,7 +36,7 @@ defineOptions({
 	inheritAttrs: false,
 })
 
-const props = defineProps <{
+const props = defineProps<{
 	filename?: string | undefined
 	fileid?: number | undefined
 	active?: boolean

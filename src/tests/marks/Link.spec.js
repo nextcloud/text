@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2024 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 import Underline from '../../marks/Underline.js'
 import createCustomEditor from '../testHelpers/createCustomEditor.ts'
 import Link from './../../marks/Link.ts'

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2019 Kevin Jahns <kevin.jahns@protonmail.com>
  * SPDX-License-Identifier: MIT
  */

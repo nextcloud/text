@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2024 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 import { EditorState, Plugin } from '@tiptap/pm/state'
 import { schema } from 'prosemirror-schema-basic'
 import {
