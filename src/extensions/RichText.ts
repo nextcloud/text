@@ -9,7 +9,6 @@ import type { Connection } from '../types/Connection.ts'
 import { t } from '@nextcloud/l10n'
 import { Extension } from '@tiptap/core'
 import Blockquote from '@tiptap/extension-blockquote'
-import Document from '@tiptap/extension-document'
 import { ListItem } from '@tiptap/extension-list'
 import Placeholder from '@tiptap/extension-placeholder'
 import Text from '@tiptap/extension-text'
@@ -31,6 +30,7 @@ import Callouts from '../nodes/Callout.js'
 import CodeBlock from '../nodes/CodeBlock.js'
 import Comments from '../nodes/Comments.ts'
 import Details from '../nodes/Details.js'
+import Document from '../nodes/Document.ts'
 import EditableTable from '../nodes/EditableTable.ts'
 import Footnotes from '../nodes/Footnotes.ts'
 import FrontMatter from '../nodes/FrontMatter.js'
@@ -90,13 +90,7 @@ export default Extension.create<RichTextOptions>({
 	addExtensions() {
 		const defaultExtensions = [
 			Markdown,
-			Document.extend({
-				content: 'block+ comments? footnotes?',
-				// The trailing `comments`/`footnotes` make `footnotes` the default
-				// type after the first block, so without this override the gap
-				// cursor's textblock check rejects every position but the start.
-				allowGapCursor: true,
-			}),
+			Document,
 			Text,
 			Paragraph,
 			HardBreak,
