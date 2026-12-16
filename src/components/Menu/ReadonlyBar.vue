@@ -85,12 +85,15 @@ export default defineComponent({
 
 	data() {
 		return {
-			entries: this.openReadOnly
-				? [...this.readOnlyEditEntries, ...this.outlineEntries]
-				: [...this.outlineEntries],
-
+			entries: this.getEntries(),
 			isReady: false,
 		}
+	},
+
+	watch: {
+		openReadOnly() {
+			this.entries = this.getEntries()
+		},
 	},
 
 	mounted() {
@@ -102,6 +105,12 @@ export default defineComponent({
 
 	methods: {
 		t,
+
+		getEntries() {
+			return this.openReadOnly
+				? [...this.readOnlyEditEntries, ...this.outlineEntries]
+				: [...this.outlineEntries]
+		},
 	},
 })
 </script>
