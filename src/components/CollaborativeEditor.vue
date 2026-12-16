@@ -222,7 +222,7 @@ export default defineComponent({
 		},
 
 		// used in useEditorFlags
-		// eslint-disable-next-line vue/no-unused-properties
+
 		isDirectEditing: {
 			type: Boolean,
 			default: false,

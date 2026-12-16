@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2025 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 import type { AnyCommands, Editor } from '@tiptap/core'
 import type { Ref } from 'vue'
 
@@ -67,8 +68,8 @@ type LabelContext = {
 	displayToc: boolean
 }
 
-type MenuEntry
-	= | {
+type MenuEntry =
+	| {
 		key: string
 		label?: string | ((context: LabelContext) => string)
 		icon?: object

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2023 Amir Hossein Hashemi
  * SPDX-License-Identifier: MIT
  */

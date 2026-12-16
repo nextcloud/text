@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2019 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 import type { Emitter } from 'mitt'
 import type { OpenData } from '../apis/connect.ts'
 import type { Connection } from '../types/Connection.ts'

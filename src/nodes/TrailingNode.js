@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2021 überdosis GbR
  * SPDX-FileCopyrightText: 2021 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: MIT
