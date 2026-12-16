@@ -52,6 +52,18 @@ const config = createAppConfig(
 		config: {
 			base: process.env.BASE,
 			resolve: {
+				alias: {
+					// vue-demi picks its Vue 2 build in a postinstall script, which
+					// npmbuildbot skips (npm ci --ignore-scripts)
+					'vue-demi': path.join(
+						__dirname,
+						'node_modules',
+						'vue-demi',
+						'lib',
+						'v2.7',
+						'index.mjs',
+					),
+				},
 				dedupe: ['vue'],
 			},
 			css: {
