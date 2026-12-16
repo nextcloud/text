@@ -185,6 +185,7 @@ OC.L10N.register(
     "Delete this table" : "Διαγραφή του πίνακα",
     "Add row below" : "Προσθήκη γραμμής από κάτω",
     "Show folder description" : "Εμφάνιση περιγραφής φακέλου",
+    "Text editor" : "Επεξεργαστής κειμένου",
     "Removed" : "Αφαιρέθηκε",
     "Added" : "Προστέθηκε",
     "No changes" : "Καμία αλλαγή",

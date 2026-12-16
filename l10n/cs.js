@@ -197,6 +197,7 @@ OC.L10N.register(
     "Delete this table" : "Smazat tuto tabulku",
     "Add row below" : "Přidat níže řádek",
     "Show folder description" : "Zobrazit popis složky",
+    "Text editor" : "Textový editor",
     "Removed" : "Odebráno",
     "Added" : "Přidáno",
     "No changes" : "Žádné změny",

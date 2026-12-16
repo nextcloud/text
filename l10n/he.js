@@ -70,6 +70,7 @@ OC.L10N.register(
     "Source code" : "קוד מקור",
     "Both" : "שניהם",
     "Open {name}" : "פתיחה (שם קובץ)",
+    "Text editor" : "עורך טקסט",
     "Removed" : "הוסר",
     "Done" : "הסתיים",
     "Headings" : "כותרות",

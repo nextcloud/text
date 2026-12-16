@@ -33,6 +33,7 @@ OC.L10N.register(
     "Translate" : "Traducir",
     "Upload" : "Cargar",
     "Source code" : "Código fuente",
+    "Text editor" : "Editor de texto",
     "Details" : "Detalles",
     "Choose" : "Seleccionar",
     "New text file" : "Nuevo archivo de texto",

@@ -277,6 +277,7 @@ OC.L10N.register(
     "Delete this table" : "Удалить таблицу",
     "Add row below" : "Добавить строку ниже",
     "Show folder description" : "Показывать описание папки",
+    "Text editor" : "Редактор текста",
     "Removed" : "Удалено",
     "Added" : "Добавлено",
     "No changes" : "Нет изменений",

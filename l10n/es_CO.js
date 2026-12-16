@@ -38,6 +38,7 @@ OC.L10N.register(
     "Upload" : "Cargar",
     "Source code" : "Código fuente",
     "Open {name}" : "Abrir {Nombre_de_archivo}",
+    "Text editor" : "Editor de texto",
     "Details" : "Detalles",
     "Choose" : "Seleccionar",
     "Add folder description" : "Agregar una descripción a la carpeta",

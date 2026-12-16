@@ -277,6 +277,7 @@ OC.L10N.register(
     "Delete this table" : "Deze tabel verwijderen",
     "Add row below" : "Rij eronder toevoegen",
     "Show folder description" : "Mapbeschrijving weergeven",
+    "Text editor" : "Tekstverwerker",
     "Removed" : "Verwijderd",
     "Added" : "Toegevoegd",
     "No changes" : "Geen wijzigingen",

@@ -198,6 +198,7 @@ OC.L10N.register(
     "Delete this table" : "Eliminar esta táboa",
     "Add row below" : "Engadir fila embaixo",
     "Show folder description" : "Amosar a descrición do cartafol",
+    "Text editor" : "Editor de texto",
     "Removed" : "Retirado",
     "Added" : "Engadida",
     "No changes" : "Sen cambios",

@@ -202,6 +202,7 @@ OC.L10N.register(
     "Delete this table" : "حذف این جدول",
     "Add row below" : "افزودن ردیف پایین",
     "Show folder description" : "نمایش توضیحات پوشه",
+    "Text editor" : "ویرایشگر متن",
     "Removed" : "حذف شده",
     "Added" : "اضافه شد",
     "No changes" : "بدون تغییر",
