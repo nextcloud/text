@@ -112,19 +112,21 @@ export class Node {
  * @param options options for the file upload
  * @param options.name Name of the file
  * @param options.content File content
+ * @param options.contentType Mimetype of the content
  * @param options.owner User who uploads the file
  * @param options.mtime Last modified time of the file
  * @return the file
  */
-export async function uploadFile({ name, content = '', owner, mtime }: {
-	content?: string
+export async function uploadFile({ name, content = '', contentType = 'text/markdown', owner, mtime }: {
+	content?: string | Buffer
+	contentType?: string
 	name: string
 	owner: User
 	mtime?: number
 }) {
 // Upload file via WebDAV using page.request with requesttoken header
 	const headers = {
-		'Content-Type': 'text/markdown',
+		'Content-Type': contentType,
 		...(mtime ? { 'x-oc-mtime': mtime.toString() } : {}),
 	}
 	const response = await owner.request.put(

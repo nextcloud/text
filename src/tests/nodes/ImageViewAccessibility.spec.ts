@@ -72,7 +72,7 @@ describe('ImageView read-only actions', () => {
 		[false, 'Open attachment Diagram'],
 	] as const)('AUD-18 renders a named native button when isImage is %s', async (isImage, label) => {
 		const wrapper = await mountImage(isImage)
-		const action = wrapper.find<HTMLButtonElement>('.media-wrapper')
+		const action = wrapper.find<HTMLButtonElement>(isImage ? '.media-wrapper' : '.reference-card')
 
 		expect(action.element.tagName).toBe('BUTTON')
 		expect(action.attributes('type')).toBe('button')
@@ -98,7 +98,7 @@ describe('ImageView read-only actions', () => {
 		vi.stubGlobal('OCA', { Viewer: { file: null, mimetypes: ['image/png'], open } })
 		const wrapper = await mountImage(false)
 
-		await wrapper.find<HTMLButtonElement>('.media-wrapper').trigger('click')
+		await wrapper.find<HTMLButtonElement>('.reference-card').trigger('click')
 
 		expect(open).toHaveBeenCalledOnce()
 		expect(open).toHaveBeenCalledWith({ path: attachment.davPath })

@@ -251,6 +251,10 @@ class AttachmentServiceTest extends TestCase {
 			// Spaces in title
 			['[title with space](https://localhost:8000/f/1)', '[title with space](https://localhost:8000/f/2)'],
 			['[title with space](https://localhost:8000/f/1 (preview))', '[title with space](https://localhost:8000/f/2 (preview))'],
+			// Other titles
+			['[file.pdf](https://localhost:8000/f/1 (card))', '[file.pdf](https://localhost:8000/f/2 (card))'],
+			['[file.pdf](https://localhost:8000/f/1 "preview")', '[file.pdf](https://localhost:8000/f/2 "preview")'],
+			["[file.pdf](https://localhost:8000/f/1 'card')", "[file.pdf](https://localhost:8000/f/2 'card')"],
 			// Several links in a row
 			['Some text\n\n[image.png](https://localhost:8000/f/1 (preview))\n\nMore text. [file.tar.gz](https://localhost:8000/f/3) ...', 'Some text\n\n[image.png](https://localhost:8000/f/2 (preview))\n\nMore text. [file.tar.gz](https://localhost:8000/f/4) ...'],
 		];

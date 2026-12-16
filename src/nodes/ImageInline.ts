@@ -3,8 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import type { ImageOptions as TiptapImageOptions } from '@tiptap/extension-image'
+import type { Transaction } from '@tiptap/pm/state'
 
+import { combineTransactionSteps, findChildrenInRange, getChangedRanges } from '@tiptap/core'
 import TiptapImage from '@tiptap/extension-image'
+import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { VueNodeViewRenderer } from '@tiptap/vue-3'
 import { defaultMarkdownSerializer } from 'prosemirror-markdown'
 import ImageView from './ImageView.vue'
@@ -70,6 +73,40 @@ const ImageInline = TiptapImage.extend<ImageOptions>({
 
 	addNodeView() {
 		return VueNodeViewRenderer(ImageView)
+	},
+
+	addProseMirrorPlugins() {
+		return [
+			new Plugin({
+				key: new PluginKey('imageInlineToBlock'),
+				// A pasted or dropped image alone in a paragraph becomes a block image,
+				// like it does when the Markdown is loaded again
+				appendTransaction: (transactions, oldState, newState) => {
+					const pasted = transactions.some((tr) => tr.docChanged && ['paste', 'drop'].includes(tr.getMeta('uiEvent')))
+					const imageType = newState.schema.nodes.image
+					if (!pasted || !imageType) {
+						return null
+					}
+					const { tr } = newState
+					const transform = combineTransactionSteps(oldState.doc, transactions as Transaction[])
+					const positions = new Set<number>()
+					for (const { newRange } of getChangedRanges(transform)) {
+						findChildrenInRange(newState.doc, newRange, (node) => node.type.name === 'paragraph'
+							&& node.childCount === 1
+							&& node.firstChild?.type === this.type)
+							.forEach(({ pos }) => positions.add(pos))
+					}
+					for (const pos of [...positions].sort((a, b) => b - a)) {
+						const paragraph = tr.doc.nodeAt(pos)!
+						const $pos = tr.doc.resolve(pos)
+						if ($pos.parent.canReplaceWith($pos.index(), $pos.index() + 1, imageType)) {
+							tr.replaceWith(pos, pos + paragraph.nodeSize, imageType.create(paragraph.firstChild!.attrs))
+						}
+					}
+					return tr.docChanged ? tr : null
+				},
+			}),
+		]
 	},
 
 	toMarkdown(state, node, parent, index) {

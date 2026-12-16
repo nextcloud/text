@@ -129,14 +129,11 @@ export default {
 	},
 
 	computed: {
-		isPreview() {
-			return this.type === 'link-preview'
-		},
-
 		radioOptions() {
 			return this.options ?? [
 				{ value: 'text-only', label: t('text', 'Text only') },
-				{ value: 'link-preview', label: t('text', 'Show link preview') },
+				{ value: 'card', label: t('text', 'Card') },
+				{ value: 'preview', label: t('text', 'Preview') },
 			]
 		},
 	},

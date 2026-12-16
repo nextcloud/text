@@ -122,7 +122,7 @@ function checkAttachment(documentId, dirname, fileName, fileId, index, isImage =
 						.should('have.value', fileName)
 				: cy
 						.wrap($el)
-						.find('.metadata .name')
+						.find('.reference-card__name')
 						.should('be.visible')
 						.should('have.text', fileName)
 		})
