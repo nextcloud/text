@@ -27,7 +27,7 @@
 					<slot name="readonlyBar">
 						<ReadonlyBar
 							:isHidden="hideMenu"
-							:openReadOnly="openReadOnlyEnabled">
+							:openReadOnly="openReadOnlyEnabled && !readOnly">
 							<SessionStatus
 								:document="document"
 								:dirty="dirty"
