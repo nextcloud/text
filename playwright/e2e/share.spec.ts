@@ -74,6 +74,32 @@ test.describe('Public link share', () => {
 		await page.goto(`s/${share.token}`)
 		expect((await createRequest).postDataJSON().fileId).toBe(file.id)
 	})
+
+	test.describe('with files opened read-only', () => {
+		test.beforeEach(async ({ request }) => {
+			await setAppConfig(request, 'text', 'open_read_only_enabled', '1')
+		})
+
+		test.afterEach(async ({ request }) => {
+			await setAppConfig(request, 'text', 'open_read_only_enabled', null)
+		})
+
+		test('offers editing an editable file share', async ({ editor, page, share }) => {
+			await page.goto(`s/${share.token}`)
+			await expect(editor.getHeading({ name: 'Hello world' })).toBeVisible()
+			await editor.el.getByRole('button', { name: 'Edit', exact: true }).click()
+			await expect(editor.getMenu('Bold')).toBeVisible()
+		})
+
+		test('does not offer editing a read only file share', async ({ editor, file, page }) => {
+			const { token } = await file.shareLink()
+			await page.goto(`s/${token}`)
+			await expect(editor.getHeading({ name: 'Hello world' })).toBeVisible()
+			await expect(editor.el.getByRole('button', { name: 'Show outline' })).toBeVisible()
+			await expect(editor.el.getByRole('button', { name: 'Edit', exact: true })).not.toBeVisible()
+			await expect(editor.content).toHaveAttribute('contenteditable', 'false')
+		})
+	})
 })
 
 test.describe('User share with download disabled', () => {
