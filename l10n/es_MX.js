@@ -154,6 +154,7 @@ OC.L10N.register(
     "Delete this row" : "Eliminar esta fila",
     "Delete this table" : "Eliminar esta tabla",
     "Show folder description" : "Mostrar la descripción de la carpeta",
+    "Text editor" : "Editor de texto",
     "Hide outline" : "Ocultar esquema",
     "Show outline" : "Mostrar esquema",
     "Done" : "Terminado",

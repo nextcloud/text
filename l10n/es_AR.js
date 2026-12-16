@@ -44,6 +44,7 @@ OC.L10N.register(
     "Open {name}" : "Abrir {name}",
     "Sort ascending" : "Orden ascendente",
     "Sort descending" : "Orden descendente",
+    "Text editor" : "Editor de texto",
     "Done" : "Terminado",
     "Details" : "Detalles",
     "Table" : "Tabla",

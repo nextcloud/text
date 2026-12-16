@@ -277,6 +277,7 @@ OC.L10N.register(
     "Delete this table" : "Kustuta see tabel",
     "Add row below" : "Lisa rida allapoole",
     "Show folder description" : "Näita kausta kirjeldust",
+    "Text editor" : "Teksti redigeerija",
     "Removed" : "Eemaldatud",
     "Added" : "Lisatud",
     "No changes" : "Muudatusi pole",

@@ -275,6 +275,7 @@ OC.L10N.register(
     "Delete this table" : "この表を削除する",
     "Add row below" : "行を下に追加する",
     "Show folder description" : "フォルダーの概要を表示する",
+    "Text editor" : "テキストエディター",
     "Removed" : "削除済み",
     "Added" : "追加しました",
     "No changes" : "変更はありません",

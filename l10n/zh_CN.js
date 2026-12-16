@@ -206,6 +206,7 @@ OC.L10N.register(
     "Delete this table" : "删除该表格",
     "Add row below" : "在下方添加行",
     "Show folder description" : "显示文件夹描述",
+    "Text editor" : "文本编辑",
     "Removed" : "已移除",
     "Added" : "已添加",
     "Hide outline" : "隐藏大纲",

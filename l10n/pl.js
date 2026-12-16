@@ -194,6 +194,7 @@ OC.L10N.register(
     "Delete this table" : "Usuń tę tabelę",
     "Add row below" : "Dodaj wiersz poniżej",
     "Show folder description" : "Pokaż opis katalogu",
+    "Text editor" : "Edytor tekstu",
     "Removed" : "Usunięty",
     "Added" : "Dodano",
     "Hide outline" : "Ukryj konspekt",

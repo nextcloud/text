@@ -135,6 +135,7 @@ OC.L10N.register(
     "Add row after" : "Dodaj vrstico za",
     "Delete this row" : "Izbriši vrstico",
     "Delete this table" : "Izbriši razpredelnico",
+    "Text editor" : "Besedilni urejevalnik",
     "Removed" : "Odstranjeno",
     "Added" : "Dodano",
     "No changes" : "Ni sprememb",

@@ -157,6 +157,7 @@ OC.L10N.register(
     "Delete this row" : "Sor törlése",
     "Delete this table" : "Táblázat törlése",
     "Show folder description" : "Mappa leírása",
+    "Text editor" : "Szövegszerkesztő",
     "Removed" : "Eltávolítva",
     "Added" : "Hozzáadva",
     "Hide outline" : "Vázlat elrejtése",
