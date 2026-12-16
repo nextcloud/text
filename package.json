@@ -64,7 +64,6 @@
     "@tiptap/extension-italic": "^3.31.4",
     "@tiptap/extension-link": "^3.31.4",
     "@tiptap/extension-list": "^3.31.4",
-    "@tiptap/extension-mathematics": "^3.31.4",
     "@tiptap/extension-mention": "^3.31.4",
     "@tiptap/extension-paragraph": "^3.31.4",
     "@tiptap/extension-placeholder": "^3.31.4",
