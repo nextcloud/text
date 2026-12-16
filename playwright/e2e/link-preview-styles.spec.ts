@@ -12,23 +12,24 @@ import { test as randomUserTest } from '../support/fixtures/random-user.ts'
 const test = mergeTests(editorTest, randomUserTest)
 
 /**
- * Get the HTML of a link and a table
+ * Get the HTML of a link, a table and a list
  *
- * @param id The prefix of the ids of the link, the table and its cell
+ * @param id The prefix of the ids of the link, the table, the list and their parts
  */
 function getContent(id: string) {
 	return `<a id="${id}-link" href="#">Link</a>
-		<table id="${id}-table"><tbody><tr><td id="${id}-cell">Cell</td></tr></tbody></table>`
+		<table id="${id}-table"><tbody><tr><td id="${id}-cell">Cell</td></tr></tbody></table>
+		<ul id="${id}-list"><li id="${id}-item">Item</li></ul>`
 }
 
-// Replaces the widget of file links by one with a link and a table, and an editor with a link and a table
+// Replaces the widget of file links by one with a link, a table and a list, and an editor with the same
 const widget = `<div>${getContent('widget')}</div><div class="ProseMirror">${getContent('nested')}</div>`
 
 /**
  * Check which parts have the content styles of a document
  *
  * @param page The page
- * @param id The prefix of the ids of the link, the table and its cell
+ * @param id The prefix of the ids of the link, the table, the list and their parts
  */
 function getContentStyles(page: Page, id: string) {
 	return page.evaluate((id) => {
@@ -38,6 +39,8 @@ function getContentStyles(page: Page, id: string) {
 			link: style('link').textDecorationLine === 'underline',
 			table: style('table').marginBottom !== '0px',
 			cell: style('cell').borderBottomStyle === 'solid',
+			list: style('list').marginInlineStart !== '0px',
+			item: style('item').paddingInlineStart !== '0px',
 		}
 	}, id)
 }
@@ -61,7 +64,7 @@ test.beforeEach(async ({ baseURL, editor, page, user }) => {
 	const link = new URL(`f/${target.id}`, baseURL).href
 	const file = await user.uploadFile({
 		name: 'document.md',
-		content: `[Link](https://cloud.test)\n\n| Head |\n|--|\n| Cell |\n\n[${link}](${link} (preview))\n`,
+		content: `[Link](https://cloud.test)\n\n| Head |\n|--|\n| Cell |\n\n* Item\n\n[${link}](${link} (preview))\n`,
 	})
 	await file.open()
 	await expect(editor.content.locator('#widget-link')).toBeVisible()
@@ -78,11 +81,16 @@ test('Content styles apply to the document, but not to its link previews', async
 	await expect(
 		editor.content.getByRole('cell', { name: 'Cell' }).first(),
 	).toHaveCSS('border-bottom-style', 'solid')
+	await expect(
+		editor.content.getByRole('listitem').filter({ hasText: 'Item' }).first(),
+	).toHaveCSS('padding-inline-start', '3px')
 
 	expect(await getContentStyles(page, 'widget')).toEqual({
 		link: false,
 		table: false,
 		cell: false,
+		list: false,
+		item: false,
 	})
 })
 
@@ -93,6 +101,8 @@ test('Content styles apply to an editor inside of a link preview', async ({
 		link: true,
 		table: true,
 		cell: true,
+		list: true,
+		item: true,
 	})
 })
 
