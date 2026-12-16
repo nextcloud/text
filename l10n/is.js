@@ -165,6 +165,7 @@ OC.L10N.register(
     "Delete this table" : "Eyða þessari töflu",
     "Add row below" : "Bæta við röð fyrir neðan",
     "Show folder description" : "Birta lýsingu möppunnar",
+    "Text editor" : "Textaritill",
     "Removed" : "Fjarlægt",
     "Hide outline" : "Fela útlínu",
     "Show outline" : "Birta útlínu",

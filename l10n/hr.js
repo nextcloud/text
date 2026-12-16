@@ -189,6 +189,7 @@ OC.L10N.register(
     "Delete this table" : "Izbriši ovu tablicu",
     "Add row below" : "Dodaj redak ispod",
     "Show folder description" : "Prikaži opis mape",
+    "Text editor" : "Uređivač teksta",
     "Removed" : "Uklonjeno",
     "Added" : "Dodano",
     "Hide outline" : "Sakrij strukturu",

@@ -184,6 +184,7 @@ OC.L10N.register(
     "Delete this table" : "Обриши ову табелу",
     "Add row below" : "Додај ред испод",
     "Show folder description" : "Прикажи опис фолдера",
+    "Text editor" : "Уређивач текста",
     "Removed" : "Уклоњено",
     "Added" : "Додато",
     "No changes" : "Нема измена",

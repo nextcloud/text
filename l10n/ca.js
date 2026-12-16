@@ -169,6 +169,7 @@ OC.L10N.register(
     "Delete this table" : "Suprimeix aquesta taula",
     "Add row below" : "Afegeix una fila a continuació",
     "Show folder description" : "Mostra la descripció de la carpeta",
+    "Text editor" : "Editor de text",
     "Removed" : "S'ha suprimit",
     "Added" : "Afegit",
     "No changes" : "Sense canvis",

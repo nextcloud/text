@@ -46,6 +46,7 @@ OC.L10N.register(
     "Open {name}" : "Hap {name}",
     "Sort ascending" : "Rendit në rritje",
     "Sort descending" : "Rendit në zbritje",
+    "Text editor" : "Editor teksti",
     "Done" : "U bë",
     "Details" : "Detajet",
     "Table" : "Tabelë",

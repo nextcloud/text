@@ -54,6 +54,7 @@ OC.L10N.register(
     "Translate" : "Traduku",
     "Upload" : "Alŝuti",
     "Open {name}" : "Malfermi {name}",
+    "Text editor" : "Teksta redaktilo",
     "Done" : "Farita",
     "Headings" : "Titolaro",
     "Heading 2" : "Titolo 2",

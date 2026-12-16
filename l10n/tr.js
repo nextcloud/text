@@ -277,6 +277,7 @@ OC.L10N.register(
     "Delete this table" : "Bu tabloyu sil",
     "Add row below" : "Aşağıya satır ekle",
     "Show folder description" : "Klasör açıklamasını görüntüle",
+    "Text editor" : "Metin düzenleyici",
     "Removed" : "Kaldırıldı",
     "Added" : "Eklendi",
     "No changes" : "Herhangi bir değişiklik yok",

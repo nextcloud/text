@@ -165,6 +165,7 @@ OC.L10N.register(
     "Delete this table" : "이 표 삭제",
     "Add row below" : "아래에 행 추가",
     "Show folder description" : "폴더 설명 보이기",
+    "Text editor" : "텍스트 편집기",
     "Removed" : "제거됨",
     "Added" : "추가된",
     "No changes" : "변경 없음",
