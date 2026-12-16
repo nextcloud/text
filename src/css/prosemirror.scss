@@ -318,46 +318,47 @@ div.ProseMirror {
 		padding: 0.1em 0.3em;
 	}
 
-	li {
+	li:not(:where(#{$in-preview})) {
 		position: relative;
 		padding-inline-start: 3px;
 
-		p {
+		p:not(:where(#{$in-preview})) {
 			position: relative;
 			margin-bottom: 0.5em;
 		}
 	}
 
-	li [dir='rtl'] {
+	li [dir='rtl']:not(:where(#{$in-preview})) {
 		text-align: right;
 	}
 
-	li [dir='ltr'] {
+	li [dir='ltr']:not(:where(#{$in-preview})) {
 		text-align: left;
 	}
 
-	ul,
-	ol {
+	ul:not(:where(#{$in-preview})),
+	ol:not(:where(#{$in-preview})) {
 		padding-inline-start: 10px;
 		margin-inline-start: 10px;
 		margin-bottom: 1em;
 
-		ul, ol {
+		ul:not(:where(#{$in-preview})),
+		ol:not(:where(#{$in-preview})) {
 			margin-bottom: 0;
 		}
 	}
 
-	ul > li {
+	ul > li:not(:where(#{$in-preview})) {
 		list-style-type: disc;
 	}
 
 	// Second-level list entries
-	li ul > li {
+	li ul > li:not(:where(#{$in-preview})) {
 		list-style-type: circle;
 	}
 
 	// Third-level and further down list entries
-	li li ul > li {
+	li li ul > li:not(:where(#{$in-preview})) {
 		list-style-type: square;
 	}
 
