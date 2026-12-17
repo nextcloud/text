@@ -277,7 +277,7 @@ OC.L10N.register(
     "Delete this table" : "Slet denne tabel",
     "Add row below" : "Tilføj række nedenfor",
     "Show folder description" : "Vis mappebeskrivelse",
-    "Text editor" : "Tekst editor",
+    "Text editor" : "Teksteditor",
     "Removed" : "Fjernet",
     "Added" : "Tilføjet",
     "No changes" : "Ingen ændringer",

@@ -277,6 +277,7 @@ OC.L10N.register(
     "Delete this table" : "删除此表",
     "Add row below" : "在下方新增一列",
     "Show folder description" : "顯示資料夾描述",
+    "Text editor" : "文字編輯器",
     "Removed" : "移除了",
     "Added" : "添加了",
     "No changes" : "無變更",
