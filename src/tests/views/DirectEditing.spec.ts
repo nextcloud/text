@@ -49,6 +49,16 @@ describe('Direct editing', () => {
 		vi.restoreAllMocks()
 	})
 
+	it('opts into the safe area while keeping the existing viewport directives', () => {
+		const content = document.querySelector('meta[name="viewport"]')?.getAttribute('content')
+
+		expect(content).toContain('viewport-fit=cover')
+		expect(content).toContain('width=device-width')
+		expect(content).toContain('initial-scale=1.0')
+		expect(content).toContain('maximum-scale=1.0')
+		expect(content).toContain('user-scalable=0')
+	})
+
 	it('saves, closes the editor and then tells the app to close', async () => {
 		await win.OCA.Text?.DirectEditing?.close()
 
