@@ -35,11 +35,33 @@ function multimdTableCompat(md: InstanceType<typeof MarkdownIt>, options: Parame
 	multimdTable(md, options)
 }
 
+/**
+ * Front matter only at the start of the document, not inside its first list item or quote
+ *
+ * @param md Markdown object
+ */
+function topLevelFrontMatter(md: InstanceType<typeof MarkdownIt>): void {
+	const ruler = md.block.ruler
+	const before = ruler.before
+	ruler.before = (beforeName, ruleName, fn, options) => before.call(
+		ruler,
+		beforeName,
+		ruleName,
+		(state, startLine, endLine, silent) => state.parentType === 'root' && fn(state, startLine, endLine, silent),
+		options,
+	)
+	try {
+		frontMatter(md, () => {})
+	} finally {
+		ruler.before = before
+	}
+}
+
 const markdownit = MarkdownIt('commonmark', { html: false, breaks: false })
 	.enable('strikethrough')
 	.enable('table')
 	.use(taskLists)
-	.use(frontMatter, () => {})
+	.use(topLevelFrontMatter)
 	.use(splitMixedLists) // needs task Lists to be used first
 	.use(underline)
 	.use(hardbreak)
