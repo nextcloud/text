@@ -89,6 +89,7 @@ const inline = fc.array(fc.oneof(
 	.map((nodes) => nodes.flatMap((node, i) => (i ? [{ type: 'text', text: ' ' }, node] : [node])))
 const paragraph = inline.map((content) => ({ type: 'paragraph', content }))
 const listItems = (type: string) => fc.array(paragraph.map((p) => ({ type, content: [p] })), { minLength: 1, maxLength: 2 })
+const emptyParagraph = fc.constant({ type: 'paragraph' })
 const block = fc.oneof(
 	{ weight: 4, arbitrary: paragraph },
 	{ weight: 1, arbitrary: fc.record({ type: fc.constant('heading'), attrs: fc.record({ level: fc.integer({ min: 1, max: 6 }) }), content: inline }) },
@@ -96,6 +97,7 @@ const block = fc.oneof(
 	{ weight: 1, arbitrary: listItems('listItem').map((content) => ({ type: 'bulletList', content })) },
 	{ weight: 1, arbitrary: listItems('listItem').map((content) => ({ type: 'orderedList', content })) },
 	{ weight: 1, arbitrary: listItems('taskItem').map((content) => ({ type: 'taskList', content })) },
+	{ weight: 1, arbitrary: emptyParagraph.map((p) => ({ type: 'taskList', content: [{ type: 'taskItem', content: [p] }] })) },
 	{ weight: 1, arbitrary: fc.tuple(word, fc.constantFrom('', '\n', '\n\n')).map(([text, end]) => ({ type: 'codeBlock', content: [{ type: 'text', text: text + end }] })) },
 	{ weight: 1, arbitrary: fc.tuple(inline, paragraph).map(([header, cell]) => ({
 		type: 'table',

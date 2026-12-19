@@ -223,6 +223,14 @@ describe('Markdown though editor', () => {
 		expect(markdownThroughEditor('```\n```')).toBe('```\n```')
 	})
 
+	test('empty task item', ({ markdownThroughEditor }) => {
+		expect(markdownThroughEditor('- [ ] ')).toBe('- [ ] ')
+		expect(markdownThroughEditor('- [x]\n- [ ] b')).toBe('- [x] \n- [ ] b')
+		expect(markdownThroughEditor('- [ ]\n  - b')).toBe('- [ ] \n  - b')
+		expect(markdownThroughEditor('- [x] \n  - [ ] n')).toBe('- [x] \n  - [ ] n')
+		expect(markdownThroughEditor('- [ ] \n\n  > q')).toBe('- [ ] \n\n  > q')
+	})
+
 	test('callouts', ({ markdownThroughEditor }) => {
 		typesAvailable.forEach((type) => {
 			const entry = `::: ${type}\n!${type}!\n\njust do it\n\n:::`
