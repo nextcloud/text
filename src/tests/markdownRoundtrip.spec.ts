@@ -96,7 +96,7 @@ const block = fc.oneof(
 	{ weight: 1, arbitrary: listItems('listItem').map((content) => ({ type: 'bulletList', content })) },
 	{ weight: 1, arbitrary: listItems('listItem').map((content) => ({ type: 'orderedList', content })) },
 	{ weight: 1, arbitrary: listItems('taskItem').map((content) => ({ type: 'taskList', content })) },
-	{ weight: 1, arbitrary: word.map((text) => ({ type: 'codeBlock', content: [{ type: 'text', text }] })) },
+	{ weight: 1, arbitrary: fc.tuple(word, fc.constantFrom('', '\n', '\n\n')).map(([text, end]) => ({ type: 'codeBlock', content: [{ type: 'text', text: text + end }] })) },
 	{ weight: 1, arbitrary: fc.tuple(inline, paragraph).map(([header, cell]) => ({
 		type: 'table',
 		content: [
