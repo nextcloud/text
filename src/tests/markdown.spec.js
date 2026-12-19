@@ -216,6 +216,13 @@ describe('Markdown though editor', () => {
 		expect(markdownThroughEditor(markdown)).toBe(markdown)
 	})
 
+	test('code block keeps trailing blank lines', ({ markdownThroughEditor }) => {
+		expect(markdownThroughEditor('```\nx\n\n```')).toBe('```\nx\n\n```')
+		expect(markdownThroughEditor('```\nx\n\n\n```')).toBe('```\nx\n\n\n```')
+		expect(markdownThroughEditor('- a\n\n  ```\n  x\n  \n  ```')).toBe('- a\n\n  ```\n  x\n  \n  ```')
+		expect(markdownThroughEditor('```\n```')).toBe('```\n```')
+	})
+
 	test('callouts', ({ markdownThroughEditor }) => {
 		typesAvailable.forEach((type) => {
 			const entry = `::: ${type}\n!${type}!\n\njust do it\n\n:::`

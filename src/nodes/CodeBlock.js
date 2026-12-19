@@ -38,9 +38,10 @@ const CodeBlock = TiptapCodeBlockLowlight.extend({
 
 		const language = node.attrs.params !== 'plaintext' ? node.attrs.params : ''
 		state.write(fence + (language || '') + '\n')
-		state.text(node.textContent, false)
-		// Add a newline to the current content before adding closing marker
-		state.ensureNewLine()
+		// The parser drops one trailing newline, so always end the content with one
+		if (node.textContent) {
+			state.text(node.textContent + '\n', false)
+		}
 		state.write(fence)
 		state.closeBlock(node)
 	},
