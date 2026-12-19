@@ -251,6 +251,8 @@ describe('Markdown though editor', () => {
 	test('front matter', ({ markdownThroughEditor }) => {
 		expect(markdownThroughEditor('---\nhello: world\n---')).toBe('---\nhello: world\n---')
 		expect(markdownThroughEditor('---\n---')).toBe('---\n---')
+		expect(markdownThroughEditor('---\nhello: world\n\n---')).toBe('---\nhello: world\n\n---')
+		expect(markdownThroughEditor('---\nhello: world\n\n\n---\n\ntext')).toBe('---\nhello: world\n\n\n---\n\ntext')
 	})
 
 	test('mentions', ({ markdownThroughEditor }) => {

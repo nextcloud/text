@@ -45,8 +45,9 @@ const FrontMatter = TiptapCodeBlock.extend({
 		state.write('')
 		state.out = ''
 		state.write(`${separator}\n`)
-		state.text(text, false)
-		state.ensureNewLine()
+		if (text) {
+			state.text(text + '\n', false)
+		}
 		state.write(separator)
 		state.closeBlock(node)
 	},
