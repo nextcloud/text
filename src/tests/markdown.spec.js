@@ -202,6 +202,12 @@ describe('Markdown though editor', () => {
 		}
 	})
 
+	test('list item starting with dashes is not front matter', ({ markdownThroughEditor }) => {
+		expect(markdownThroughEditor('- -- a')).toBe('- \\-- a')
+		expect(markdownThroughEditor('- \\-- a')).toBe('- \\-- a')
+		expect(markdownThroughEditor('---\na: b\n---\n\ntext')).toBe('---\na: b\n---\n\ntext')
+	})
+
 	test('callouts', ({ markdownThroughEditor }) => {
 		typesAvailable.forEach((type) => {
 			const entry = `::: ${type}\n!${type}!\n\njust do it\n\n:::`
