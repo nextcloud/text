@@ -193,14 +193,15 @@ const alphanumeric = /[^\W_]/
 
 /**
  * Serializer state with escaping for Text:
- * block syntax after soft and hard line breaks and `_` next to punctuation.
+ * block syntax after soft and hard line breaks, `_` next to punctuation
+ * and the footnote syntax of markdown-it-footnote.
  */
 class TextMarkdownSerializerState extends MarkdownSerializerState {
 	esc(str: string, startOfLine = false): string {
 		// The inline text grows with the paragraph, only read it where it matters
 		const inline = (this as unknown as { inlineContext?: { text: string } }).inlineContext
 		const afterBreak = /^[ \t]*[-+>=#\d]/.test(str) && !!inline?.text.endsWith('\n')
-		const escaped = str
+		let escaped = str
 			// `_` between letters or digits cannot open or close emphasis
 			.replace(/[`*\\~[\]]|_+/g, (match, i: number) => match[0] !== '_'
 				? '\\' + match
@@ -213,6 +214,19 @@ class TextMarkdownSerializerState extends MarkdownSerializerState {
 				return rules.reduce((result, [pattern, replacement]) => result.replace(pattern, replacement), line)
 			})
 			.join('\n')
+			// `^[` starts an inline footnote, the `[` may follow in the next text node
+			.replace(/\^(?=\\\[|$)/g, '\\^')
+		if (/^[(:^]/.test(escaped)) {
+			const before = inline?.text ?? ''
+			// Looks back 200 characters for the footnote label
+			if (/\[\^[^\]\n]+\]$/.test(before.slice(-200))) {
+				// `[^1](...)` is a link and `[^1]:` at line start a footnote definition
+				escaped = escaped.replace(/^[(:]/, '\\$&')
+			} else if (before === '[' || before.endsWith('\n[')) {
+				// `[^` at line start may start a footnote definition
+				escaped = escaped.replace(/^\^/, '\\^')
+			}
+		}
 		return this.options.escapeExtraCharacters
 			? escaped.replace(this.options.escapeExtraCharacters, '\\$&')
 			: escaped
