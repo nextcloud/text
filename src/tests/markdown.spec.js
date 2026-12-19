@@ -168,6 +168,28 @@ describe('Markdown though editor', () => {
 		expect(markdownThroughEditor('This is a [test for escaping')).toBe('This is a [test for escaping')
 	})
 
+	test('escaping block syntax at line start', ({ markdownThroughEditor }) => {
+		for (const markdown of ['\\+', '\\-', '1\\.', '1\\)', '\\+ a', '1\\) a']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+	})
+
+	test('escaping block syntax after line breaks', ({ markdownThroughEditor }) => {
+		for (const markdown of ['a\n\\-', 'a\n\\--', 'a\n\\=', 'a\n\\==', 'a\n\\# b', 'a\n\\> b', 'a\n\\+ b', 'a\n1\\. b', 'a  \n\\- b', 'a\\\n\\> b']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+		// no escaping where the syntax has no meaning
+		for (const markdown of ['a\n-b', 'a\n=b', 'a\n#b', 'a\n+b', 'a\n+', 'a\n1)', 'a\n2. b']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+	})
+
+	test('escaping underscores', ({ markdownThroughEditor }) => {
+		for (const markdown of ['snake_case', 'a__b', '__a\\_\\_(__ b', '\\_a\\_', 'a\\_']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+	})
+
 	test('callouts', ({ markdownThroughEditor }) => {
 		typesAvailable.forEach((type) => {
 			const entry = `::: ${type}\n!${type}!\n\njust do it\n\n:::`
