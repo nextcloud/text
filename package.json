@@ -84,7 +84,7 @@
     "katex": "^0.19.1",
     "lib0": "^0.2.121",
     "lowlight": "^3.3.0",
-    "markdown-it": "^15.0.3",
+    "markdown-it": "^15.1.0",
     "markdown-it-container": "^4.0.0",
     "markdown-it-footnote": "^4.0.0",
     "markdown-it-front-matter": "^0.2.4",
