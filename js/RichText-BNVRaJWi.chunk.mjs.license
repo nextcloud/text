@@ -257,7 +257,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 4.1.0
 	- license: MIT
 - lib0
-	- version: 0.2.120
+	- version: 0.2.121
 	- license: MIT
 - linkify-it
 	- version: 6.1.0
