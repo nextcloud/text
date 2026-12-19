@@ -56,6 +56,14 @@ The app can be configured to open files read-only by default. This setting is gl
 occ config:app:set text open_read_only_enabled --value=1
 ```
 
+Summaries of the changes between two versions of a Markdown file are off by default. They need an AI provider for text chat, which receives both versions. The admin can turn them on with the following command:
+
+```bash
+occ config:app:set text version_summaries_enabled --value=true --type=boolean
+```
+
+Turned off again with `--value=false`, they are hidden within a few seconds. The next background job run while they stay off removes the stored summaries and the ones still queued; until then, a queued summary can still be sent to the AI provider. Disabling the Text app turns them off too.
+
 ## 🏗 Development setup
 
 This app requires the main branch of the [Viewer app](https://github.com/nextcloud/viewer) to be installed and enabled.
