@@ -184,6 +184,18 @@ describe('Markdown though editor', () => {
 		}
 	})
 
+	test('escaping footnote syntax', ({ markdownThroughEditor }) => {
+		for (const markdown of ['\\^[n]', 'a \\^[b](https://example.org)', 'a^b', '[\\^a](https://example.org)', '[^1]\\: a\n\n[^1]: n', '[^1]\\(a)\n\n[^1]: n']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+		// footnote references must not turn into a definition or a link
+		for (const [markdown, expected] of [['^[n]: a', '[^0]\\: a\n\n[^0]: n'], ['^[n](a)', '[^0]\\(a)\n\n[^0]: n']]) {
+			const once = markdownThroughEditor(markdown)
+			expect(once).toBe(expected)
+			expect(markdownThroughEditor(once)).toBe(once)
+		}
+	})
+
 	test('escaping underscores', ({ markdownThroughEditor }) => {
 		for (const markdown of ['snake_case', 'a__b', '__a\\_\\_(__ b', '\\_a\\_', 'a\\_']) {
 			expect(markdownThroughEditor(markdown)).toBe(markdown)
