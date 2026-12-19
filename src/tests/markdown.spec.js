@@ -208,6 +208,11 @@ describe('Markdown though editor', () => {
 		expect(markdownThroughEditor('---\na: b\n---\n\ntext')).toBe('---\na: b\n---\n\ntext')
 	})
 
+	test('table with escaped pipe in code', ({ markdownThroughEditor }) => {
+		const markdown = '| a      |\n|--------|\n| `x\\|y` |\n'
+		expect(markdownThroughEditor(markdown)).toBe(markdown)
+	})
+
 	test('callouts', ({ markdownThroughEditor }) => {
 		typesAvailable.forEach((type) => {
 			const entry = `::: ${type}\n!${type}!\n\njust do it\n\n:::`

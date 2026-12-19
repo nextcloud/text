@@ -83,6 +83,24 @@ const markdownit = MarkdownIt('commonmark', { html: false, breaks: false })
 		multibody: false,
 	})
 
+// Like GFM, unescape `\|` in table cells also inside code spans
+markdownit.core.ruler.after('inline', 'table_code_pipes', (state) => {
+	let inCell = false
+	for (const token of state.tokens) {
+		if (token.type === 'td_open' || token.type === 'th_open') {
+			inCell = true
+		} else if (token.type === 'td_close' || token.type === 'th_close') {
+			inCell = false
+		} else if (inCell && token.type === 'inline') {
+			token.children
+				?.filter((child) => child.type === 'code_inline')
+				.forEach((child) => {
+					child.content = child.content.replaceAll('\\|', '|')
+				})
+		}
+	}
+})
+
 // Render front matter tokens
 markdownit.renderer.rules.front_matter = (tokens, idx) => `<pre id="frontmatter"><code>${markdownit.utils.escapeHtml(String(tokens[idx].meta))}</code></pre>`
 
