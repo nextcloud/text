@@ -35,11 +35,33 @@ function multimdTableCompat(md: InstanceType<typeof MarkdownIt>, options: Parame
 	multimdTable(md, options)
 }
 
+/**
+ * Front matter only at the start of the document, not inside its first list item or quote
+ *
+ * @param md Markdown object
+ */
+function topLevelFrontMatter(md: InstanceType<typeof MarkdownIt>): void {
+	const ruler = md.block.ruler
+	const before = ruler.before
+	ruler.before = (beforeName, ruleName, fn, options) => before.call(
+		ruler,
+		beforeName,
+		ruleName,
+		(state, startLine, endLine, silent) => state.parentType === 'root' && fn(state, startLine, endLine, silent),
+		options,
+	)
+	try {
+		frontMatter(md, () => {})
+	} finally {
+		ruler.before = before
+	}
+}
+
 const markdownit = MarkdownIt('commonmark', { html: false, breaks: false })
 	.enable('strikethrough')
 	.enable('table')
 	.use(taskLists)
-	.use(frontMatter, () => {})
+	.use(topLevelFrontMatter)
 	.use(splitMixedLists) // needs task Lists to be used first
 	.use(underline)
 	.use(hardbreak)
@@ -60,6 +82,24 @@ const markdownit = MarkdownIt('commonmark', { html: false, breaks: false })
 		rowspan: false,
 		multibody: false,
 	})
+
+// Like GFM, unescape `\|` in table cells also inside code spans
+markdownit.core.ruler.after('inline', 'table_code_pipes', (state) => {
+	let inCell = false
+	for (const token of state.tokens) {
+		if (token.type === 'td_open' || token.type === 'th_open') {
+			inCell = true
+		} else if (token.type === 'td_close' || token.type === 'th_close') {
+			inCell = false
+		} else if (inCell && token.type === 'inline') {
+			token.children
+				?.filter((child) => child.type === 'code_inline')
+				.forEach((child) => {
+					child.content = child.content.replaceAll('\\|', '|')
+				})
+		}
+	}
+})
 
 // Render front matter tokens
 markdownit.renderer.rules.front_matter = (tokens, idx) => `<pre id="frontmatter"><code>${markdownit.utils.escapeHtml(String(tokens[idx].meta))}</code></pre>`

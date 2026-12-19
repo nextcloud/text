@@ -22,6 +22,9 @@ describe('Markdown though editor', () => {
 		expect(markdownThroughEditor('### Test')).toBe('### Test')
 		expect(markdownThroughEditor('#### Test')).toBe('#### Test')
 		expect(markdownThroughEditor('##### Test')).toBe('##### Test')
+		expect(markdownThroughEditor('# Item \\#')).toBe('# Item \\#')
+		expect(markdownThroughEditor('# \\#')).toBe('# \\#')
+		expect(markdownThroughEditor('# C#')).toBe('# C#')
 	})
 	test('hard breaks', ({ markdownThroughEditor }) => {
 		expect(markdownThroughEditor('hard  \nbreak')).toBe('hard  \nbreak')
@@ -166,6 +169,51 @@ describe('Markdown though editor', () => {
 		expect(markdownThroughEditor(test)).toBe(test)
 		expect(markdownThroughEditor('This is a [test] for escaping')).toBe('This is a [test] for escaping')
 		expect(markdownThroughEditor('This is a [test for escaping')).toBe('This is a [test for escaping')
+	})
+
+	test('escaping block syntax at line start', ({ markdownThroughEditor }) => {
+		for (const markdown of ['\\+', '\\-', '1\\.', '1\\)', '\\+ a', '1\\) a']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+	})
+
+	test('escaping block syntax after line breaks', ({ markdownThroughEditor }) => {
+		for (const markdown of ['a\n\\-', 'a\n\\--', 'a\n\\=', 'a\n\\==', 'a\n\\# b', 'a\n\\> b', 'a\n\\+ b', 'a\n1\\. b', 'a  \n\\- b', 'a\\\n\\> b']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+		// no escaping where the syntax has no meaning
+		for (const markdown of ['a\n-b', 'a\n=b', 'a\n#b', 'a\n+b', 'a\n+', 'a\n1)', 'a\n2. b']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+	})
+
+	test('escaping footnote syntax', ({ markdownThroughEditor }) => {
+		for (const markdown of ['\\^[n]', 'a \\^[b](https://example.org)', 'a^b', '[\\^a](https://example.org)', '[^1]\\: a\n\n[^1]: n', '[^1]\\(a)\n\n[^1]: n']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+		// footnote references must not turn into a definition or a link
+		for (const [markdown, expected] of [['^[n]: a', '[^0]\\: a\n\n[^0]: n'], ['^[n](a)', '[^0]\\(a)\n\n[^0]: n']]) {
+			const once = markdownThroughEditor(markdown)
+			expect(once).toBe(expected)
+			expect(markdownThroughEditor(once)).toBe(once)
+		}
+	})
+
+	test('escaping underscores', ({ markdownThroughEditor }) => {
+		for (const markdown of ['snake_case', 'a__b', '__a\\_\\_(__ b', '\\_a\\_', 'a\\_']) {
+			expect(markdownThroughEditor(markdown)).toBe(markdown)
+		}
+	})
+
+	test('list item starting with dashes is not front matter', ({ markdownThroughEditor }) => {
+		expect(markdownThroughEditor('- -- a')).toBe('- \\-- a')
+		expect(markdownThroughEditor('- \\-- a')).toBe('- \\-- a')
+		expect(markdownThroughEditor('---\na: b\n---\n\ntext')).toBe('---\na: b\n---\n\ntext')
+	})
+
+	test('table with escaped pipe in code', ({ markdownThroughEditor }) => {
+		const markdown = '| a      |\n|--------|\n| `x\\|y` |\n'
+		expect(markdownThroughEditor(markdown)).toBe(markdown)
 	})
 
 	test('callouts', ({ markdownThroughEditor }) => {

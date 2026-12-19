@@ -25,12 +25,11 @@
 
 import type { ParentConfig } from '@tiptap/core'
 import type { Mark, MarkType, NodeType, Node as PMNode, Schema, Slice } from '@tiptap/pm/model'
-import type { MarkdownSerializerState } from 'prosemirror-markdown'
 
 import { Extension, getExtensionField } from '@tiptap/core'
 import { DOMParser } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { defaultMarkdownSerializer, MarkdownSerializer } from 'prosemirror-markdown'
+import { defaultMarkdownSerializer, MarkdownSerializer, MarkdownSerializerState } from 'prosemirror-markdown'
 import markdownit from '../markdownit/index.ts'
 import Link from '../marks/Link.ts'
 import transformPastedHTML from './transformPastedHTML.ts'
@@ -175,6 +174,84 @@ const Markdown = Extension.create({
 	},
 })
 
+const blockStartEscapes: [RegExp, string][] = [
+	[/^(\+(?=\s|$)|[-*>])/, '\\$1'],
+	[/^(\s*)(#{1,6})(?=\s|$)/, '$1\\$2'],
+	[/^(\s*\d+)([.)])(?=\s|$)/, '$1\\$2'],
+]
+
+// After a line break only syntax that interrupts a paragraph needs escaping:
+// non-empty list items, quotes, headings and setext heading underlines
+const continuationEscapes: [RegExp, string][] = [
+	[/^(\s*)([-+](?=[ \t]+\S)|>|(=+|-+)\s*$)/, '$1\\$2'],
+	[/^(\s*)(#{1,6})(?=\s|$)/, '$1\\$2'],
+	// only lists starting at 1 interrupt a paragraph
+	[/^(\s*0*1)([.)])(?=[ \t]+\S)/, '$1\\$2'],
+]
+
+const alphanumeric = /[^\W_]/
+
+/**
+ * Serializer state with escaping for Text:
+ * block syntax after soft and hard line breaks, `_` next to punctuation
+ * and the footnote syntax of markdown-it-footnote.
+ */
+class TextMarkdownSerializerState extends MarkdownSerializerState {
+	esc(str: string, startOfLine = false): string {
+		// The inline text grows with the paragraph, only read it where it matters
+		const inline = (this as unknown as { inlineContext?: { text: string } }).inlineContext
+		const afterBreak = /^[ \t]*[-+>=#\d]/.test(str) && !!inline?.text.endsWith('\n')
+		let escaped = str
+			// `_` between letters or digits cannot open or close emphasis
+			.replace(/[`*\\~[\]]|_+/g, (match, i: number) => match[0] !== '_'
+				? '\\' + match
+				: alphanumeric.test(str[i - 1] ?? '') && alphanumeric.test(str[i + match.length] ?? '')
+					? match
+					: match.replace(/_/g, '\\_'))
+			.split('\n')
+			.map((line, i) => {
+				const rules = (i > 0 || afterBreak) ? continuationEscapes : startOfLine ? blockStartEscapes : []
+				return rules.reduce((result, [pattern, replacement]) => result.replace(pattern, replacement), line)
+			})
+			.join('\n')
+			// `^[` starts an inline footnote, the `[` may follow in the next text node
+			.replace(/\^(?=\\\[|$)/g, '\\^')
+		if (/^[(:^]/.test(escaped)) {
+			const before = inline?.text ?? ''
+			// Looks back 200 characters for the footnote label
+			if (/\[\^[^\]\n]+\]$/.test(before.slice(-200))) {
+				// `[^1](...)` is a link and `[^1]:` at line start a footnote definition
+				escaped = escaped.replace(/^[(:]/, '\\$&')
+			} else if (before === '[' || before.endsWith('\n[')) {
+				// `[^` at line start may start a footnote definition
+				escaped = escaped.replace(/^\^/, '\\^')
+			}
+		}
+		return this.options.escapeExtraCharacters
+			? escaped.replace(this.options.escapeExtraCharacters, '\\$&')
+			: escaped
+	}
+}
+
+// The constructor and `out` are internal in the prosemirror-markdown typings
+type SerializerStateConstructor = new (
+	nodes: MarkdownSerializer['nodes'],
+	marks: MarkdownSerializer['marks'],
+	options: MarkdownSerializerState['options'],
+) => MarkdownSerializerState & { out: string }
+
+/**
+ * Markdown serializer using {@link TextMarkdownSerializerState}
+ */
+class TextMarkdownSerializer extends MarkdownSerializer {
+	serialize(content: PMNode, options: MarkdownSerializerState['options'] = {}): string {
+		const State = TextMarkdownSerializerState as unknown as SerializerStateConstructor
+		const state = new State(this.nodes, this.marks, { ...this.options, ...options })
+		state.renderContent(content)
+		return state.out
+	}
+}
+
 /**
  * Create a markdown serializer based on the schema
  *
@@ -187,7 +264,7 @@ function createMarkdownSerializer(schema: {
 	marks: Record<string, MarkType>
 }) {
 	return {
-		serializer: new MarkdownSerializer(
+		serializer: new TextMarkdownSerializer(
 			extractNodesToMarkdown(schema.nodes),
 			extractMarksToMarkdown(schema.marks),
 		),
