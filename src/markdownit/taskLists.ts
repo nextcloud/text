@@ -19,7 +19,8 @@ interface TaskListsOptions {
 	lineNumber: boolean
 }
 
-const checkboxRegex = /^ *\[([\sx])] /i
+// An empty item has no space after the checkbox
+const checkboxRegex = /^ *\[([\sx])](?: |$)/i
 
 /**
  *
@@ -67,6 +68,11 @@ function processToken(state: StateCore, options: TaskListsOptions): boolean {
 		}
 
 		todoify(allTokens[i], options)
+		// Keep the paragraph of an empty item, so nested blocks stay inside the item
+		if (!allTokens[i].content.replace(checkboxRegex, '')) {
+			allTokens[i - 1].hidden = false
+			allTokens[i + 1].hidden = false
+		}
 		allTokens[i - 2].attrJoin(
 			'class',
 			`task-list-item ${options.enabled ? ' enabled' : ''}`,
