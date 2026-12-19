@@ -1,0 +1,2 @@
+var i,e;function a(){if(e)return i;e=1;function l(n){return{name:"PHP template",subLanguage:"xml",contains:[{begin:/<\?(php|=)?/,end:/\?>/,subLanguage:"php",contains:[{begin:"/\\*",end:"\\*/",skip:!0},{begin:/\/\/|#(?!\[)/,end:/$|(?=\?>)/,skip:!0},{begin:'b"',end:'"',skip:!0},{begin:"b'",end:"'",skip:!0},n.inherit(n.APOS_STRING_MODE,{illegal:null,className:null,contains:null,skip:!0}),n.inherit(n.QUOTE_STRING_MODE,{illegal:null,className:null,contains:null,skip:!0})]}]}}return i=l,i}export{a as r};
+//# sourceMappingURL=php-template-z7lk5kLG.chunk.mjs.map
