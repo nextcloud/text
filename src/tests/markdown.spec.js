@@ -22,6 +22,9 @@ describe('Markdown though editor', () => {
 		expect(markdownThroughEditor('### Test')).toBe('### Test')
 		expect(markdownThroughEditor('#### Test')).toBe('#### Test')
 		expect(markdownThroughEditor('##### Test')).toBe('##### Test')
+		expect(markdownThroughEditor('# Item \\#')).toBe('# Item \\#')
+		expect(markdownThroughEditor('# \\#')).toBe('# \\#')
+		expect(markdownThroughEditor('# C#')).toBe('# C#')
 	})
 	test('hard breaks', ({ markdownThroughEditor }) => {
 		expect(markdownThroughEditor('hard  \nbreak')).toBe('hard  \nbreak')
