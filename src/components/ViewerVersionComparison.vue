@@ -35,9 +35,13 @@
 		</NcEmptyContent>
 		<NcLoadingIcon v-else-if="!session" class="text-version-comparison__loading" :size="44" />
 		<template v-else>
-			<!-- One header across the panes: the filter on the left, the navigation on the right.
+			<!-- One header across the panes: the summary and the filter on the left, the navigation on the right.
 			     The list of changes names the versions compared here; the documents in their titles. -->
-			<header v-if="!session.failed || (pair && part === 'changes')" class="text-comparison__header">
+			<header
+				v-if="!session.failed || summaryTexts || (pair && part === 'changes')"
+				ref="header"
+				class="text-comparison__header"
+				:style="headerPadding">
 				<template v-if="pair && part === 'changes'">
 					<ComparisonVersionPicker
 						end="from"
@@ -48,6 +52,15 @@
 						:pair
 						:part />
 				</template>
+				<VersionSummary
+					v-if="summaryTexts && part !== 'after'"
+					:key="`${pair!.fileId}:${pair!.from}:${pair!.to}:${summaryTexts.fromHash}:${summaryTexts.toHash}`"
+					:class="{ 'text-comparison__end': part === 'changes' }"
+					:pair="pair!"
+					:texts="summaryTexts"
+					:session
+					:fileName
+					:reload="reloadComparison" />
 				<template v-if="!session.failed">
 					<ComparisonNavigation v-if="part === 'after'" :session="session" />
 					<ComparisonFilter v-else :session="session" />
@@ -107,8 +120,9 @@
 import type { IFile } from '@nextcloud/files'
 import type { ComparisonSide } from '../comparison/decorations.ts'
 
+import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -120,7 +134,7 @@ import ComparisonVersionPicker from './ComparisonVersionPicker.vue'
 import MarkdownSourceFallback from './MarkdownSourceFallback.vue'
 import { takeAnnouncement } from '../comparison/focus.ts'
 import { useSharedComparison } from '../comparison/sharedComparison.ts'
-import { comparedPair } from '../comparison/versionEnds.ts'
+import { comparedPair, isCurrent } from '../comparison/versionEnds.ts'
 import { invalidateFileVersions } from '../comparison/versions.ts'
 import { useComparisonAttachments } from '../composables/useComparisonAttachments.ts'
 
@@ -138,12 +152,31 @@ const emit = defineEmits<{
 	select: [id: string]
 }>()
 
-const { session, texts, path, error, unsaved, reload } = useSharedComparison(props.base, props.file)
+const { session, texts, path, error, unsaved, headers, reload } = useSharedComparison(props.base, props.file)
 
 useComparisonAttachments({ fileId: props.file.fileid, filePath: path })
 
 // Two versions of one file, whose ends can be changed: nothing where versions cannot be listed
 const pair = computed(() => comparedPair(props.base, props.file, texts.value))
+
+const fileName = computed(() => path.value?.split('/').pop() ?? props.file.basename)
+
+// Loaded only where summaries are on, which is known without a request
+const summariesOn = loadState('text', 'version_summaries', false)
+const VersionSummary = defineAsyncComponent(() => import('./VersionSummary.vue'))
+
+// Two texts with a difference to summarize. Nothing is newer than the current
+// file, which Collectives may pass as the older end after a restore.
+const summaryTexts = computed(() => {
+	if (!summariesOn || !pair.value || isCurrent(pair.value.from) || !texts.value || !session.value) {
+		return undefined
+	}
+	const { before, after } = texts.value
+	if ((!session.value.failed && session.value.changeCount === 0) || before.sha256 === after.sha256) {
+		return undefined
+	}
+	return { fromHash: before.sha256, toHash: after.sha256, utf8: before.utf8 && after.utf8, size: Math.max(before.size, after.size) }
+})
 
 /** Load both files again, and their versions, after the file changed */
 function reloadComparison() {
@@ -151,6 +184,41 @@ function reloadComparison() {
 		invalidateFileVersions(pair.value.fileId)
 	}
 	reload()
+}
+
+// Side by side, both headers are as high as the higher one, so the documents start level.
+// Each pads its contents, which it measures without the padding.
+const header = useTemplateRef<HTMLElement>('header')
+const side = props.part === 'changes' ? undefined : props.part
+const headerPadding = computed(() => {
+	const own = side && headers.value[side]
+	return own === undefined ? undefined : { paddingBlock: `${(Math.max(...Object.values(headers.value)) - own) / 2}px` }
+})
+if (side && typeof ResizeObserver !== 'undefined') {
+	// A frame later: the padding changes the size observed, which the observer would report as a loop
+	const observer = new ResizeObserver(([entry]) => requestAnimationFrame(() => {
+		if (header.value) {
+			headers.value = { ...headers.value, [side]: entry!.contentRect.height }
+		}
+	}))
+	watch(header, (element, previous) => {
+		if (previous) {
+			observer.unobserve(previous)
+		}
+		if (element) {
+			observer.observe(element)
+		} else {
+			forgetHeader()
+		}
+	})
+	onBeforeUnmount(() => {
+		observer.disconnect()
+		forgetHeader()
+	})
+}
+
+function forgetHeader() {
+	headers.value = Object.fromEntries(Object.entries(headers.value).filter(([part]) => part !== side))
 }
 
 // Said once the new pair is on screen, after a picker changed it. Set a
@@ -197,7 +265,7 @@ function selectChange(id: string) {
 .text-version-comparison {
 	background-color: var(--color-main-background);
 
-	// Both panes' headers line up, whatever each holds
+	// As high as a button with space around it, whatever each pane's header holds
 	.text-comparison__header {
 		flex-shrink: 0;
 		min-block-size: calc(var(--default-clickable-area) + 2 * var(--default-grid-baseline));
@@ -227,6 +295,10 @@ function selectChange(id: string) {
 		justify-content: center;
 		align-items: center;
 		gap: calc(2 * var(--default-grid-baseline));
+	}
+
+	.text-comparison__end {
+		margin-inline-start: auto;
 	}
 }
 </style>
