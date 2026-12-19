@@ -127,6 +127,7 @@
     "cypress-vite": "^1.10.2",
     "eslint": "^10.16.0",
     "eslint-plugin-cypress": "^7.2.0",
+    "fast-check": "^5.0.1",
     "identity-obj-proxy": "^3.0.0",
     "jsdom": "^31.0.1",
     "prosemirror-schema-basic": "^1.2.5",
