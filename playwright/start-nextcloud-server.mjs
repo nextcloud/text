@@ -67,9 +67,10 @@ if (await isServerRunning()) {
 	const ip = await start()
 	await waitOnNextcloud(ip)
 	// The viewer ships with the server
-	await configureNextcloud(['text', 'files_lock'])
-	// Only enabled by the specs that test file locking
+	await configureNextcloud(['text', 'files_lock', 'photos'])
+	// Only enabled by the specs that test file locking or photo metadata
 	await runOcc(['app:disable', 'files_lock'])
+	await runOcc(['app:disable', 'photos'])
 }
 
 // Idle to wait for shutdown

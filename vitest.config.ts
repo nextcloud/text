@@ -14,6 +14,9 @@ export default defineConfig({
 		globals: true,
 		include: ['src/tests/*.spec.[jt]s', 'src/tests/**/*.spec.[jt]s'],
 		exclude: ['**/node_modules/**', '**/.git/**', 'src/components/**'],
+		coverage: {
+			reporter: ['text', 'html', 'clover', 'json', 'lcov'],
+		},
 		server: {
 			deps: {
 				inline: [/@nextcloud.*/],
