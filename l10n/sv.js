@@ -317,7 +317,7 @@ OC.L10N.register(
     "Command" : "Kommando",
     "Ctrl" : "Ctrl",
     "Option" : "Alternativ",
-    "Suggestions" : "Rekommendationer",
+    "Suggestions" : "Förslag",
     "Formatting" : "Formatering",
     "Link a file" : "Länka en fil",
     "Start writing or type '/' to add…" : "Börja skriva eller skriv ’/’ för att lägga till…",
