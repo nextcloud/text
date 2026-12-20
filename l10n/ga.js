@@ -277,6 +277,7 @@ OC.L10N.register(
     "Delete this table" : "Scrios an tábla seo",
     "Add row below" : "Cuir ró thíos leis",
     "Show folder description" : "Taispeáin cur síos ar fhillteán",
+    "Text editor" : "Eagarthóir téacs",
     "Removed" : "Bhaint",
     "Added" : "Curtha leis",
     "No changes" : "Gan athruithe",
