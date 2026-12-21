@@ -10,6 +10,7 @@ dist/
 .php-cs-fixer.cache
 /test-results/
 /tests/.phpunit.result.cache
+/tests/.phpunit.cache
 /vendor/
 /vendor-bin/*/vendor
 webpack-stats.json

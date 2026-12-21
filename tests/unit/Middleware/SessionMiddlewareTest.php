@@ -18,6 +18,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Test\TestCase;
 
 class SessionMiddlewareTest extends TestCase {
@@ -190,9 +191,7 @@ class SessionMiddlewareTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider incompleteSessionParamsProvider
-	 */
+	#[DataProvider('incompleteSessionParamsProvider')]
 	public function testDocumentSessionWithIncompleteParamsSkipsLookup(?string $documentId, ?int $sessionId, ?string $sessionToken): void {
 		$this->expectException(InvalidSessionException::class);
 

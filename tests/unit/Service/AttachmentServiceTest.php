@@ -19,6 +19,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Share\IManager as ShareManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class AttachmentServiceTest extends TestCase {
@@ -84,7 +85,7 @@ class AttachmentServiceTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataGetAttachmentNamesFromContentWithTitle */
+	#[DataProvider('dataGetAttachmentNamesFromContentWithTitle')]
 	public function testGetAttachmentNamesFromContentWithTitle(string $content, array $expected): void {
 		$this->assertEquals($expected, AttachmentService::getAttachmentNamesFromContent($content, 33));
 	}
@@ -195,9 +196,7 @@ class AttachmentServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider contentReplacedProvider
-	 */
+	#[DataProvider('contentReplacedProvider')]
 	public function testReplaceAttachmentFolderId(string $sourceContent, string $targetContent): void {
 		$source = $this->createMock(File::class);
 		$source->method('getId')->willReturn(1);
@@ -213,9 +212,7 @@ class AttachmentServiceTest extends TestCase {
 		$this->assertEquals($targetContent, $replacedContent);
 	}
 
-	/**
-	 * @dataProvider contentNotReplacedProvider
-	 */
+	#[DataProvider('contentNotReplacedProvider')]
 	public function testReplaceAttachmentFolderIdNoReplace(string $sourceContent): void {
 		$source = $this->createMock(File::class);
 		$source->method('getId')->willReturn(1);
@@ -259,9 +256,7 @@ class AttachmentServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider contentReplaceAttachmentFileIdProvider
-	 */
+	#[DataProvider('contentReplaceAttachmentFileIdProvider')]
 	public function testReplaceAttachmentFileId(string $sourceContent, string $targetContent): void {
 		$target = $this->createMock(File::class);
 		$target->method('getId')->willReturn(2);
@@ -299,9 +294,7 @@ class AttachmentServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider contentReplaceAttachmentFileIdNoReplaceProvider
-	 */
+	#[DataProvider('contentReplaceAttachmentFileIdNoReplaceProvider')]
 	public function testReplaceAttachmentFileIdNoReplace(string $sourceContent): void {
 		$target = $this->createMock(File::class);
 		$target->method('getId')->willReturn(2);
@@ -415,9 +408,7 @@ class AttachmentServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider dataGetImageFilePreferRawImage
-	 */
+	#[DataProvider('dataGetImageFilePreferRawImage')]
 	public function testGetImageFilePreferRawImage(bool $downloadDisabled, bool $expectRaw): void {
 		$imageFile = $this->createMock(File::class);
 		$imageFile->method('getMimeType')->willReturn('image/jpeg');
@@ -460,9 +451,7 @@ class AttachmentServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider dataInsertAttachmentFileIsImage
-	 */
+	#[DataProvider('dataInsertAttachmentFileIsImage')]
 	public function testInsertAttachmentFileIsImage(string $name, string $mimetype, bool $isImage): void {
 		$targetFile = $this->createMock(File::class);
 		$targetFile->method('getId')->willReturn(5);

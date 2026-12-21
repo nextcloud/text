@@ -8,10 +8,9 @@
 namespace OCA\Text\Db;
 
 use OCP\Server;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class DocumentMapperTest extends \Test\TestCase {
 	private DocumentMapper $documentMapper;
 	private SessionMapper $sessionMapper;

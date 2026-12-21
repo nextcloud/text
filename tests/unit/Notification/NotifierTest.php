@@ -22,6 +22,7 @@ use OCP\Notification\AlreadyProcessedException;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use OCP\Server;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
@@ -89,9 +90,7 @@ class NotifierTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider dataPrepareGuestSource
-	 */
+	#[DataProvider('dataPrepareGuestSource')]
 	public function testPrepareGuestSource(string $guestName, string $expectedName): void {
 		$this->userManager->expects($this->never())->method('getDisplayName');
 

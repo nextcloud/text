@@ -13,12 +13,12 @@ use OC\DB\Connection;
 use OC\DB\MigrationService;
 use OCP\IDBConnection;
 use OCP\Server;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Fresh installs only run changeSchema, so the upgrade path is driven explicitly.
- *
- * @group DB
  */
+#[Group('DB')]
 class TextStepsIndexOracleTest extends \Test\TestCase {
 	private Connection $connection;
 

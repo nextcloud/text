@@ -2,9 +2,9 @@
 
 namespace OCA\Text\Db;
 
-/**
- * @group DB
- */
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('DB')]
 class SessionMapperTest extends \Test\TestCase {
 
 	private SessionMapper $sessionMapper;

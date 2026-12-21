@@ -2,6 +2,7 @@
 
 namespace OCA\Text;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Test\TestCase;
 
 class YjsMessageTest extends TestCase {
@@ -10,7 +11,7 @@ class YjsMessageTest extends TestCase {
 	}
 
 	// https://github.com/yjs/y-dat/blob/745d25f9690fceae5901d1225575fe8b6bcafdd7/src/y-dat.js#LL207C59-L210C1
-	public function dataMessageTypes() {
+	public static function dataMessageTypes() {
 		return [
 			//
 			['AAABAA==', 0, 0],
@@ -32,7 +33,7 @@ class YjsMessageTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider dataMessageTypes */
+	#[DataProvider('dataMessageTypes')]
 	public function testMessageTypes($data, $type, $subtype) {
 		$buffer = YjsMessage::fromBase64($data);
 		$unpack1 = $buffer->getYjsMessageType();

@@ -1,24 +1,20 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<phpunit bootstrap="bootstrap.php"
-		 verbose="true"
-		 convertDeprecationsToExceptions="true"
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 bootstrap="bootstrap.php"
+		 cacheDirectory=".phpunit.cache"
+		 failOnDeprecation="true"
+		 displayDetailsOnTestsThatTriggerDeprecations="true"
 		 timeoutForSmallTests="900"
 		 timeoutForMediumTests="900"
 		 timeoutForLargeTests="900"
-		>
-	<testsuite name='Text App Tests'>
-		<directory suffix='Test.php'>.</directory>
+		 xsi:noNamespaceSchemaLocation="../vendor/phpunit/phpunit/phpunit.xsd">
+	<testsuite name="Text App Tests">
+		<directory suffix="Test.php">.</directory>
 	</testsuite>
-	<!-- filters for code coverage -->
-	<filter>
-		<whitelist>
+	<source>
+		<include>
 			<directory suffix=".php">../appinfo</directory>
 			<directory suffix=".php">../lib</directory>
-		</whitelist>
-	</filter>
-	<logging>
-		<!-- and this is where your report will be written -->
-		<log type="coverage-clover" target="./clover.xml"/>
-	</logging>
+		</include>
+	</source>
 </phpunit>
-

@@ -19,6 +19,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -92,9 +93,7 @@ class WorkspacePluginTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider dataXmlInvalidContent
-	 */
+	#[DataProvider('dataXmlInvalidContent')]
 	public function testWorkspaceContentXmlInvalid(string $content, string $expected): void {
 		$this->fileService->method('canSeeContent')->willReturn(true);
 		$this->content = $content;
