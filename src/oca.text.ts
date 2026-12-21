@@ -6,7 +6,6 @@
 import { loadState } from '@nextcloud/initial-state'
 
 export interface OCA_Text {
-	RichWorkspaceEnabled: boolean
 	OpenReadOnlyEnabled: boolean
 }
 
@@ -16,7 +15,6 @@ export interface OCA_Text {
 export function initialize() {
 	window.OCA.Text = {
 		...(window?.OCA?.Text ?? {}),
-		RichWorkspaceEnabled: loadState<boolean>('text', 'workspace_available'),
 		OpenReadOnlyEnabled: loadState<boolean>('text', 'open_read_only_enabled'),
 	}
 }
