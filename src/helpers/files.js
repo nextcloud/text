@@ -97,7 +97,7 @@ let latestFolder
  * @param {string} view current view
  */
 function enabled(_, view) {
-	return ['files', 'favorites', 'public-share', 'personal'].includes(view.id)
+	return ['files', 'favorites', 'folders', 'public-share', 'personal'].includes(view.id)
 }
 
 /**
