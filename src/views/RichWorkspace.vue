@@ -45,6 +45,7 @@ const WORKSPACE_URL = generateOcsUrl(
 	2,
 )
 const defaultExtension = loadState('text', 'default_file_extension')
+const workspaceAvailable = loadState('text', 'workspace_available')
 const descriptionFile = 'Readme.' + defaultExtension
 const translatedDescriptionFile = t('text', 'Readme') + '.' + defaultExtension
 const SUPPORTED_STATIC_FILENAMES = [
@@ -92,7 +93,7 @@ export default {
 			shouldAutofocus: false,
 			hideMenu: true,
 			darkTheme: window?.OCA?.Accessibility?.theme === 'dark',
-			enabled: window?.OCA?.Text?.RichWorkspaceEnabled,
+			enabled: workspaceAvailable,
 		}
 	},
 
