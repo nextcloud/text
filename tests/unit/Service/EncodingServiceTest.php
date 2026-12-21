@@ -2,9 +2,10 @@
 
 namespace OCA\Text\Service;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Test\TestCase;
 
-class LabelServiceTest extends TestCase {
+class EncodingServiceTest extends TestCase {
 	private $encodingService;
 
 	protected function setUp(): void {
@@ -16,8 +17,8 @@ class LabelServiceTest extends TestCase {
 	 * Attempt to decode the file using the default decoding order.
 	 * For files with encodings not included in the COMMON_ENCODINGS array encoding to UTF-8 will fail.
 	 * We then do the conversion again after setting the mb_detect_order value: all conversions should succeed.
-	 * @dataProvider dataFileEncodings
 	 */
+	#[DataProvider('dataFileEncodings')]
 	public function testEncoding(string $file, string $encoding) {
 		$utf8String = $this->encodingService->encodeToUtf8(file_get_contents($file));
 
@@ -41,8 +42,8 @@ class LabelServiceTest extends TestCase {
 	/**
 	 * If the encoding is in the list of common encodings we should be able to detect an encoding (it might not be the
 	 * correct encoding due to detection inaccuracies). If not, add the encoding to mb_detect_order.
-	 * @dataProvider dataFileEncodings
 	 */
+	#[DataProvider('dataFileEncodings')]
 	public function testDetection(string $file, string $encoding) {
 		$detectedEncoding = $this->encodingService->detectEncoding(file_get_contents($file));
 		if ($this->isSupportedEncoding($encoding)) {
@@ -58,7 +59,7 @@ class LabelServiceTest extends TestCase {
 		mb_detect_order($originalOrder);
 	}
 
-	public function dataFileEncodings(): array {
+	public static function dataFileEncodings(): array {
 		return [
 			['./tests/data/iso-8859-15.txt', 'ISO-8859-15'],
 			['./tests/data/big5.txt', 'BIG-5'],

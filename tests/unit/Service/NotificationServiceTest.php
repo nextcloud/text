@@ -14,6 +14,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use OCP\Server;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
@@ -40,9 +41,7 @@ class NotificationServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider dataMention
-	 */
+	#[DataProvider('dataMention')]
 	public function testMention(?string $userId, ?string $guestName, array $expectedParameters): void {
 		$this->manager->expects($this->once())
 			->method('notify')

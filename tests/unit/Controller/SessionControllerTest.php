@@ -21,6 +21,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
 
@@ -102,9 +103,8 @@ class SessionControllerTest extends \PHPUnit\Framework\TestCase {
 	 * Without a logged-in user (e.g. direct editing), the session user must only be
 	 * active for the current request and never be written to the PHP session, so
 	 * that concurrent requests sharing that PHP session are not invalidated.
-	 *
-	 * @dataProvider dataRequests
 	 */
+	#[DataProvider('dataRequests')]
 	public function testSessionUserIsRequestScopedWhenNotLoggedIn(string $method, array $args): void {
 		$user = $this->setUpSessionUser();
 		$this->userSession->method('isLoggedIn')->willReturn(false);
@@ -123,9 +123,7 @@ class SessionControllerTest extends \PHPUnit\Framework\TestCase {
 		self::assertSame([$user, null], $volatileUsers);
 	}
 
-	/**
-	 * @dataProvider dataRequests
-	 */
+	#[DataProvider('dataRequests')]
 	public function testSessionUserIsNotChangedWhenLoggedIn(string $method, array $args): void {
 		$this->setUpSessionUser();
 		$this->userSession->method('isLoggedIn')->willReturn(true);

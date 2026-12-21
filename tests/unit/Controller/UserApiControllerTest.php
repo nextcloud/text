@@ -9,6 +9,7 @@ use OCP\Collaboration\Collaborators\ISearch;
 use OCP\IRequest;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Test\TestCase;
 
 class UserApiControllerTest extends TestCase {
@@ -58,9 +59,7 @@ class UserApiControllerTest extends TestCase {
 		$this->userApiController->setSession($session);
 	}
 
-	/**
-	 * @dataProvider dataTestUsersIndex
-	 */
+	#[DataProvider('dataTestUsersIndex')]
 	public function testUsersIndex(int $documentId, int $sessionId, string $sessionToken, string $filter) {
 		$this->sessionService
 			->expects($this->once())
@@ -102,7 +101,7 @@ class UserApiControllerTest extends TestCase {
 		$this->assertSame(['admin' => 'admin'], $response->getData());
 	}
 
-	public function dataTestUsersIndex() {
+	public static function dataTestUsersIndex() {
 		return [
 			[103, 44, 'token1', 'admin'],
 			[103, 44, 'token2', 'admin'],

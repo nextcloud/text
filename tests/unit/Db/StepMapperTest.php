@@ -10,10 +10,9 @@ namespace OCA\Text\Db;
 use OCP\AppFramework\Db\TTransactional;
 use OCP\IDBConnection;
 use OCP\Server;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class StepMapperTest extends \Test\TestCase {
 	use TTransactional;
 
