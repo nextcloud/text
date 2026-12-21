@@ -341,7 +341,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 0.16.47
 	- license: MIT
 - lib0
-	- version: 0.2.120
+	- version: 0.2.121
 	- license: MIT
 - linkify-it
 	- version: 5.0.2
