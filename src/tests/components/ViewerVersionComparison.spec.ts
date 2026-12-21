@@ -15,6 +15,8 @@ import { logger } from '../../helpers/logger.ts'
 
 const viewer = vi.hoisted(() => new EventTarget())
 vi.mock('@nextcloud/viewer', () => ({ getViewer: () => viewer }))
+const summaries = vi.hoisted(() => ({ on: false }))
+vi.mock('@nextcloud/initial-state', () => ({ loadState: (app: string, key: string, fallback: unknown) => key === 'version_summaries' ? summaries.on : fallback }))
 
 const baseSource = 'https://cloud.example/remote.php/dav/versions/alice/versions/7/1691420501'
 const fileSource = 'https://cloud.example/remote.php/dav/files/alice/notes.md'
@@ -23,8 +25,9 @@ const contents: Record<string, string> = {
 	[fileSource]: '# New title\n\n**Plain** text',
 }
 
+// The bytes of a file, as DAV serves Markdown
 function response(text: string) {
-	return { data: text, headers: {} }
+	return { data: new TextEncoder().encode(text).buffer, headers: { 'content-type': 'text/markdown;charset=UTF-8' } }
 }
 
 /**
@@ -63,6 +66,7 @@ beforeEach(() => {
 afterEach(async () => {
 	viewer.dispatchEvent(new CustomEvent('close'))
 	vi.restoreAllMocks()
+	summaries.on = false
 	// Let unmounted parts release their comparison
 	await new Promise((resolve) => setTimeout(resolve))
 })
@@ -92,6 +96,24 @@ describe('ViewerVersionComparison', () => {
 		expect(before.find('.text-comparison__navigation').exists()).toBe(false)
 		expect(after.find('.text-comparison__filter').exists()).toBe(false)
 		expect(after.find('.text-comparison__navigation').text()).toContain('Change 1 of 2')
+
+		before.unmount()
+		after.unmount()
+	})
+
+	it('offers a summary in the header, once for both documents', async () => {
+		summaries.on = true
+		get.mockImplementation(async (url: string) => url.includes('/version-summaries/')
+			? { data: { ocs: { data: { state: 'absent', summary: null, error: null, queuePosition: null, generation: { available: true, reason: null, retryAfter: null } } } }, headers: {} }
+			: response(contents[url]!))
+		const before = mountPart('before')
+		const after = mountPart('after')
+		await loaded()
+
+		await vi.waitFor(() => expect(before.find('.text-comparison__header').text()).toContain('Summarize changes'))
+		expect(before.find('.text-comparison__header').text()).toContain('2 changes')
+		expect(after.find('[data-text-version-summary]').exists()).toBe(false)
+		expect(get.mock.calls.filter(([url]) => url.includes('/version-summaries/'))).toHaveLength(1)
 
 		before.unmount()
 		after.unmount()
@@ -186,6 +208,24 @@ describe('ViewerVersionComparison', () => {
 		expect(after.text()).not.toContain('A version may no longer exist')
 
 		after.unmount()
+	})
+
+	it.each([
+		['summaries are off', false, base, file, contents[fileSource]],
+		// Collectives orders by time, and a restore sets the current file back to an older one's
+		['the older end is the current file', true, file, base, contents[fileSource]],
+		// Only their Markdown source differs
+		['both texts look the same', true, base, file, '# Old title\n\n\nPlain text\n'],
+	])('offers no summary where %s', async (_, on, older, newer, text) => {
+		summaries.on = on
+		get.mockImplementation(async (url: string) => response(url === fileSource ? text! : contents[url]!))
+		const changes = mount(ViewerVersionComparison, { props: { base: older, file: newer, part: 'changes' }, attachTo: document.body })
+		await loaded()
+		await new Promise((resolve) => setTimeout(resolve, 20))
+
+		expect(changes.find('[data-text-version-summary]').exists()).toBe(false)
+		expect(get.mock.calls.some(([url]) => url.includes('/version-summaries/'))).toBe(false)
+		changes.unmount()
 	})
 
 	it('names the versions in the complete source too', async () => {
