@@ -4,6 +4,7 @@
  */
 
 import type { AnyExtension, Extensions } from '@tiptap/core'
+import type { DocumentLinkHandler } from '../helpers/relativeLinks.ts'
 import type { Connection } from '../types/Connection.ts'
 
 import { t } from '@nextcloud/l10n'
@@ -72,6 +73,7 @@ interface RichTextOptions {
 	isEmbedded: boolean
 	mentionSearch?: (query: string) => Promise<Record<string, string>>
 	openLink?: (href: string) => void
+	documentLinkHandler?: DocumentLinkHandler
 	noLazyImages: boolean
 }
 
@@ -154,6 +156,7 @@ export default Extension.create<RichTextOptions>({
 				shouldAutoLink: (href) => /^https?:\/\//.test(href),
 				relativePath: this.options.relativePath,
 				openLink: this.options.openLink,
+				documentLinkHandler: this.options.documentLinkHandler,
 			}),
 			LinkBubble,
 			CommentBubble,
