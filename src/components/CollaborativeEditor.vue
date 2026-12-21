@@ -115,6 +115,7 @@ import { CollaborationCaret } from '../extensions/index.js'
 import { exposeForDebugging, removeFromDebugging } from '../helpers/debug.ts'
 import { logger } from '../helpers/logger.ts'
 import { setInitialYjsState } from '../helpers/setInitialYjsState.ts'
+import { SCHEMA_VERSION, SCHEMA_VERSION_MISMATCH } from '../schemaVersion.ts'
 import { IDLE_TIMEOUT } from '../services/SyncService.ts'
 import { fetchNode } from '../services/WebdavClient.ts'
 import { ERROR_TYPE } from '../types/ErrorType.ts'
@@ -422,6 +423,11 @@ export default defineComponent({
 			)
 		},
 
+		hasOutdatedSchema() {
+			return this.hasOutdatedDocument
+				&& this.syncError.data.data?.reason === SCHEMA_VERSION_MISMATCH
+		},
+
 		currentDirectory() {
 			return this.relativePath
 				? this.relativePath.split('/').slice(0, -1).join('/')
@@ -493,6 +499,16 @@ export default defineComponent({
 
 			logger.debug('Clearing the outdated cache and connecting without it.')
 			await this.clearIndexedDb()
+			if (this.hasOutdatedSchema) {
+				// Reconnecting with the same editor code would fail again, only reloading the page helps.
+				logger.warn('Editor schema version differs from the server', {
+					schemaVersion: SCHEMA_VERSION,
+					serverSchemaVersion: this.syncError.data.data.schemaVersion,
+				})
+				this.editMode = false
+				this.setEditable(false)
+				return
+			}
 			if (!this._isBeingDestroyed) {
 				this.$emit('reload')
 			}

@@ -11,6 +11,7 @@ import { getRequestToken } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { unref } from 'vue'
+import { SCHEMA_VERSION } from '../schemaVersion.ts'
 
 export interface SaveData {
 	version: number
@@ -47,6 +48,7 @@ export function save(
 		sessionToken: con.sessionToken,
 		token: con.shareToken,
 		baseVersionEtag: con.baseVersionEtag,
+		schemaVersion: SCHEMA_VERSION,
 		filePath: con.filePath,
 		version: data.version,
 		autosaveContent: data.autosaveContent,
@@ -80,6 +82,7 @@ export function saveViaSendBeacon(
 				sessionToken: con.sessionToken,
 				token: con.shareToken,
 				baseVersionEtag: con.baseVersionEtag,
+				schemaVersion: SCHEMA_VERSION,
 				filePath: con.filePath,
 				version: data.version,
 				autosaveContent: data.autosaveContent,

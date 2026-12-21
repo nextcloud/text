@@ -7,6 +7,7 @@
 
 namespace OCA\Text\Tests;
 
+use OCA\Text\AppInfo\Application;
 use OCA\Text\Context\ContextManager;
 use OCA\Text\Context\FileContext;
 use OCA\Text\Context\ILockingContext;
@@ -41,6 +42,7 @@ class DocumentServiceTest extends \PHPUnit\Framework\TestCase {
 	private StepMapper $stepMapper;
 	private ICache $cache;
 	private ILockingProvider&MockObject $lockingProvider;
+	private LoggerInterface&MockObject $logger;
 
 	public function setUp(): void {
 		$this->contextManager = $this->createMock(ContextManager::class);
@@ -48,6 +50,7 @@ class DocumentServiceTest extends \PHPUnit\Framework\TestCase {
 		$this->stepMapper = $this->createMock(StepMapper::class);
 		$this->cache = $this->createMock(ICache::class);
 		$this->lockingProvider = $this->createMock(ILockingProvider::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->cache);
 		$request = $this->createMock(IRequest::class);
@@ -62,7 +65,7 @@ class DocumentServiceTest extends \PHPUnit\Framework\TestCase {
 			'admin',
 			$this->createMock(IRootFolder::class),
 			$cacheFactory,
-			$this->createMock(LoggerInterface::class),
+			$this->logger,
 			$request,
 			$this->createMock(IManager::class),
 			$this->createMock(IConfig::class),
@@ -75,6 +78,7 @@ class DocumentServiceTest extends \PHPUnit\Framework\TestCase {
 		$document->setLastSavedVersionEtag($etag);
 		$document->setLastSavedVersionTime($mtime);
 		$document->setChecksum(DocumentService::computeCheckSum($content));
+		$document->setSchemaVersion(Application::SCHEMA_VERSION);
 		$document->generateId();
 		return $document;
 	}
@@ -221,6 +225,48 @@ class DocumentServiceTest extends \PHPUnit\Framework\TestCase {
 
 		$built = $this->createBuiltDocument('changed outside');
 		self::assertSame($built, $this->documentService->getOrCreateDocument($built));
+	}
+
+	public function testResetsDocumentWithOutdatedSchema(): void {
+		$loaded = $this->createDocument('etag1', 1000, 'content');
+		$loaded->setSchemaVersion(Application::SCHEMA_VERSION - 1);
+		$loaded->setLastSavedVersion(3);
+		$this->documentMapper->method('load')->willReturn($loaded);
+		$this->stepMapper->method('getLatestVersion')->willReturn(3);
+		$this->logger->expects(self::never())->method('warning');
+		$this->documentMapper->expects(self::once())->method('delete')->with($loaded);
+		$this->documentMapper->expects(self::once())->method('insert')->willReturnArgument(0);
+
+		$built = $this->createBuiltDocument('content');
+		self::assertSame($built, $this->documentService->getOrCreateDocument($built));
+	}
+
+	public function testResetsDocumentWithOutdatedSchemaDespiteUnsavedChanges(): void {
+		$loaded = $this->createDocument('etag1', 1000, 'content');
+		$loaded->setSchemaVersion(Application::SCHEMA_VERSION - 1);
+		$loaded->setLastSavedVersion(3);
+		$this->documentMapper->method('load')->willReturn($loaded);
+		$this->stepMapper->method('getLatestVersion')->willReturn(4);
+		$this->logger->expects(self::once())->method('warning');
+		$this->documentMapper->expects(self::once())->method('delete')->with($loaded);
+		$this->documentMapper->expects(self::once())->method('insert')->willReturnArgument(0);
+
+		$built = $this->createBuiltDocument('content');
+		self::assertSame($built, $this->documentService->getOrCreateDocument($built));
+	}
+
+	public function testStoresSchemaVersionWithNewDocument(): void {
+		$this->documentMapper->method('load')->willReturn(null);
+		$this->documentMapper->expects(self::once())->method('insert')->willReturnCallback(
+			static function (Document $document): Document {
+				// The mapper only writes updated fields, otherwise the column default would apply
+				self::assertArrayHasKey('schemaVersion', $document->getUpdatedFields());
+				self::assertSame(Application::SCHEMA_VERSION, $document->getSchemaVersion());
+				return $document;
+			}
+		);
+
+		$this->documentService->getOrCreateDocument($this->createBuiltDocument('content'));
 	}
 
 	public function testNoConflictIfTextSavedInTheMeantime(): void {

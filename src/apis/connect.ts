@@ -11,6 +11,7 @@ import type { GuestSession, Session } from '../types/Session.ts'
 import { getRequestToken } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { SCHEMA_VERSION } from '../schemaVersion.ts'
 
 export interface OpenContextParams {
 	type: string
@@ -45,7 +46,7 @@ export interface OpenData {
 export async function openContext(params: OpenContextParams): Promise<{ connection: Connection, data: OpenData }> {
 	const { type, id, baseVersionEtag } = params
 	const url = generateUrl(`/apps/text/session/${type}/${id}/create`)
-	const response = await axios.put(url, { baseVersionEtag })
+	const response = await axios.put(url, { baseVersionEtag, schemaVersion: SCHEMA_VERSION })
 	const { document, session } = response.data
 	const connection = {
 		documentId: document.id,
@@ -64,7 +65,7 @@ export async function openContext(params: OpenContextParams): Promise<{ connecti
  */
 export async function openShare(params: OpenShareParams): Promise<{ connection: Connection, data: OpenData }> {
 	const url = generateUrl(`/apps/text/public/session/${params.fileId}/create`)
-	const response = await axios.put(url, params)
+	const response = await axios.put(url, { ...params, schemaVersion: SCHEMA_VERSION })
 	const { document, session } = response.data
 	const connection = {
 		documentId: document.id,

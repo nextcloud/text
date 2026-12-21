@@ -48,6 +48,14 @@ use OCP\Files\Template\RegisterTemplateCreatorEvent;
 class Application extends App implements IBootstrap {
 	public const string APP_NAME = 'text';
 
+	/**
+	 * Version of the editor schema, keep in sync with SCHEMA_VERSION in src/schemaVersion.ts
+	 *
+	 * Bump it on every schema change that makes stored editor states incompatible.
+	 * Documents with an older version are reset on open, clients with another version are rejected.
+	 */
+	public const int SCHEMA_VERSION = 1;
+
 	public function __construct(array $params = []) {
 		parent::__construct(self::APP_NAME, $params);
 	}

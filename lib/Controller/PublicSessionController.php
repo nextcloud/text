@@ -11,6 +11,7 @@ namespace OCA\Text\Controller;
 use OCA\Text\Context\FileContextFactory;
 use OCA\Text\Middleware\Attribute\RequireDocumentBaseVersionEtag;
 use OCA\Text\Middleware\Attribute\RequireDocumentSession;
+use OCA\Text\Middleware\Attribute\RequireSchemaVersion;
 use OCA\Text\Service\ApiService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -69,6 +70,7 @@ class PublicSessionController extends PublicShareController implements ISessionA
 
 	#[NoAdminRequired]
 	#[PublicPage]
+	#[RequireSchemaVersion]
 	public function create(string $token, ?string $filePath = null, ?string $baseVersionEtag = null, ?string $guestName = null): DataResponse {
 		try {
 			$share = $this->shareManager->getShareByToken($token);
@@ -95,6 +97,7 @@ class PublicSessionController extends PublicShareController implements ISessionA
 	#[PublicPage]
 	#[RequireDocumentBaseVersionEtag]
 	#[RequireDocumentSession]
+	#[RequireSchemaVersion]
 	public function push(int $version, array $steps, string $awareness, ?int $recoveryAttempt = null): DataResponse {
 		return $this->apiService->push($this->getSession(), $this->getDocument(), $version, $steps, $awareness, $recoveryAttempt, $this->getShare());
 	}
@@ -103,6 +106,7 @@ class PublicSessionController extends PublicShareController implements ISessionA
 	#[PublicPage]
 	#[RequireDocumentBaseVersionEtag]
 	#[RequireDocumentSession]
+	#[RequireSchemaVersion]
 	public function sync(int $version = 0): DataResponse {
 		return $this->apiService->sync($this->getDocument(), $this->getShare(), $version);
 	}
@@ -111,6 +115,7 @@ class PublicSessionController extends PublicShareController implements ISessionA
 	#[PublicPage]
 	#[RequireDocumentBaseVersionEtag]
 	#[RequireDocumentSession]
+	#[RequireSchemaVersion]
 	public function save(int $version, string $autosaveContent, string $documentState, bool $force = false, bool $manualSave = false, bool $close = false): DataResponse {
 		return $this->apiService->save($this->getDocument(), $this->getShare(), $version, $autosaveContent, $documentState, $force, $manualSave, $close ? $this->getSession() : null);
 	}

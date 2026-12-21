@@ -2,15 +2,20 @@
 
 namespace OCA\Text\Tests;
 
+use OCA\Text\AppInfo\Application;
 use OCA\Text\Controller\ISessionAwareController;
+use OCA\Text\Controller\TSessionAwareController;
 use OCA\Text\Db\Document;
 use OCA\Text\Db\Session;
 use OCA\Text\Exception\AccountDisabledException;
 use OCA\Text\Exception\InvalidSessionException;
+use OCA\Text\Exception\SchemaVersionMismatchException;
+use OCA\Text\Middleware\Attribute\RequireSchemaVersion;
 use OCA\Text\Middleware\SessionMiddleware;
 use OCA\Text\Service\DocumentService;
 use OCA\Text\Service\FileService;
 use OCA\Text\Service\SessionService;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -227,6 +232,55 @@ class SessionMiddlewareTest extends TestCase {
 		self::invokePrivate($middleware, 'assertDocumentBaseVersionEtag');
 	}
 
+	public static function dataOtherSchemaVersion(): array {
+		return [
+			'older' => [Application::SCHEMA_VERSION - 1],
+			'newer' => [Application::SCHEMA_VERSION + 1],
+		];
+	}
+
+	/**
+	 * @dataProvider dataOtherSchemaVersion
+	 */
+	public function testOtherSchemaVersionRejected(int $schemaVersion): void {
+		$this->request->method('getParam')->willReturnMap([
+			['schemaVersion', null, $schemaVersion],
+		]);
+
+		$this->expectException(SchemaVersionMismatchException::class);
+		$this->middleware->beforeController($this->createSchemaVersionController(), 'push');
+	}
+
+	public function testMissingSchemaVersionCountsAsFirstVersion(): void {
+		$this->request->method('getParam')->willReturnMap([
+			['schemaVersion', null, null],
+		]);
+
+		if (Application::SCHEMA_VERSION !== 1) {
+			$this->expectException(SchemaVersionMismatchException::class);
+		}
+		$this->middleware->beforeController($this->createSchemaVersionController(), 'push');
+		$this->addToAssertionCount(1);
+	}
+
+	public function testCurrentSchemaVersionAccepted(): void {
+		$this->request->method('getParam')->willReturnMap([
+			['schemaVersion', null, (string)Application::SCHEMA_VERSION],
+		]);
+
+		$this->middleware->beforeController($this->createSchemaVersionController(), 'push');
+		$this->addToAssertionCount(1);
+	}
+
+	public function testAfterExceptionMapsSchemaVersionMismatchToPreconditionFailed(): void {
+		$response = $this->middleware->afterException($this->createSchemaVersionController(), 'push', new SchemaVersionMismatchException());
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(Http::STATUS_PRECONDITION_FAILED, $response->getStatus());
+		$this->assertSame(SchemaVersionMismatchException::REASON, $response->getData()['reason']);
+		$this->assertSame(Application::SCHEMA_VERSION, $response->getData()['schemaVersion']);
+	}
+
 	public function testAfterExceptionMapsAccountDisabledToForbidden(): void {
 		$controller = $this->createMock(ISessionAwareController::class);
 
@@ -234,6 +288,16 @@ class SessionMiddlewareTest extends TestCase {
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	private function createSchemaVersionController(): Controller&ISessionAwareController {
+		return new class('text', $this->request) extends Controller implements ISessionAwareController {
+			use TSessionAwareController;
+
+			#[RequireSchemaVersion]
+			public function push(): void {
+			}
+		};
 	}
 
 	private function invokeAssertDocumentSession(ISessionAwareController $controller, ?string $shareToken = null): void {
