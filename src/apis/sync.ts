@@ -12,6 +12,7 @@ import type { Step } from '../types/Step.ts'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { unref } from 'vue'
+import { SCHEMA_VERSION } from '../schemaVersion.ts'
 
 interface PushData {
 	version: number
@@ -47,6 +48,7 @@ export function push(
 		sessionToken: con.sessionToken,
 		token: con.shareToken,
 		baseVersionEtag: con.baseVersionEtag,
+		schemaVersion: SCHEMA_VERSION,
 		version: data.version,
 		steps: data.steps.filter((s) => s),
 		awareness: data.awareness,
@@ -86,6 +88,7 @@ export function sync(
 		token: con.shareToken,
 		filePath: con.filePath,
 		baseVersionEtag: con.baseVersionEtag,
+		schemaVersion: SCHEMA_VERSION,
 		version: data.version,
 	})
 }

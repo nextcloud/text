@@ -31,6 +31,8 @@ use OCP\DB\Schema\ColumnType;
  * @method setContextType(string $contextType): void
  * @method getContextId(): int
  * @method setContextId(int $contextId): void
+ * @method getSchemaVersion(): int
+ * @method setSchemaVersion(int $schemaVersion): void
  */
 class Document extends SnowflakeAwareEntity implements \JsonSerializable {
 	/** @var ?string $id
@@ -48,6 +50,7 @@ class Document extends SnowflakeAwareEntity implements \JsonSerializable {
 	protected ?string $checksum = null;
 	protected string $contextType = '';
 	protected int $contextId = 0;
+	protected int $schemaVersion = 0;
 
 	public function __construct() {
 		$this->addType('id', ColumnType::String);
@@ -59,6 +62,7 @@ class Document extends SnowflakeAwareEntity implements \JsonSerializable {
 		$this->addType('checksum', ColumnType::String);
 		$this->addType('contextType', ColumnType::String);
 		$this->addType('contextId', ColumnType::Integer);
+		$this->addType('schemaVersion', ColumnType::Integer);
 	}
 
 	public function getLastAttachmentCleanup(): int {

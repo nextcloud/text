@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Text\Service;
 
 use InvalidArgumentException;
+use OCA\Text\AppInfo\Application;
 use OCA\Text\Context\ContextManager;
 use OCA\Text\Context\DocumentData;
 use OCA\Text\Context\IContext;
@@ -128,7 +129,15 @@ class DocumentService {
 	 */
 	public function getOrCreateDocument(Document $document): Document {
 		$loaded = $this->documentMapper->load($document->getContextType(), $document->getContextId());
-		if ($loaded !== null) {
+		if ($loaded !== null && $loaded->getSchemaVersion() < Application::SCHEMA_VERSION) {
+			// Clients with the old schema are rejected, so nobody can save the unsaved steps anymore.
+			if ($this->hasUnsavedChanges($loaded)) {
+				$this->logger->warning('Discard unsaved changes of ' . $document->toString() . ' with outdated editor schema version ' . $loaded->getSchemaVersion());
+			} else {
+				$this->logger->info('Reset document with outdated editor schema of ' . $document->toString());
+			}
+			$this->resetDocument($document->getContextType(), $document->getContextId(), true);
+		} elseif ($loaded !== null) {
 			if ($loaded->getChecksum() === $document->getChecksum() || $this->hasUnsavedChanges($loaded)) {
 				$this->logger->info('Keep previous document of ' . $document->toString());
 				return $loaded;
@@ -149,6 +158,7 @@ class DocumentService {
 		$this->logger->info('Create new document of ' . $document->toString());
 		try {
 			$document->generateId();
+			$document->setSchemaVersion(Application::SCHEMA_VERSION);
 			/** @var Document $document */
 			$document = $this->documentMapper->insert($document);
 			$this->cache->set('document-version-' . $document->id, 0);

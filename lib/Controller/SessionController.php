@@ -11,6 +11,7 @@ namespace OCA\Text\Controller;
 use OCA\Text\Context\ContextManager;
 use OCA\Text\Middleware\Attribute\RequireDocumentBaseVersionEtag;
 use OCA\Text\Middleware\Attribute\RequireDocumentSession;
+use OCA\Text\Middleware\Attribute\RequireSchemaVersion;
 use OCA\Text\Service\ApiService;
 use OCA\Text\Service\FileService;
 use OCA\Text\Service\NotificationService;
@@ -54,6 +55,7 @@ class SessionController extends ApiController implements ISessionAwareController
 	}
 
 	#[NoAdminRequired]
+	#[RequireSchemaVersion]
 	public function create(string $type, int $id, ?string $baseVersionEtag = null): DataResponse {
 		try {
 			$user = $this->userSession->getUser();
@@ -88,6 +90,7 @@ class SessionController extends ApiController implements ISessionAwareController
 	#[PublicPage]
 	#[RequireDocumentBaseVersionEtag]
 	#[RequireDocumentSession]
+	#[RequireSchemaVersion]
 	public function push(int $version, array $steps, string $awareness, ?int $recoveryAttempt = null): DataResponse {
 		try {
 			$this->loginSessionUser();
@@ -101,6 +104,7 @@ class SessionController extends ApiController implements ISessionAwareController
 	#[PublicPage]
 	#[RequireDocumentBaseVersionEtag]
 	#[RequireDocumentSession]
+	#[RequireSchemaVersion]
 	public function sync(int $version = 0): DataResponse {
 		try {
 			$this->loginSessionUser();
@@ -114,6 +118,7 @@ class SessionController extends ApiController implements ISessionAwareController
 	#[PublicPage]
 	#[RequireDocumentBaseVersionEtag]
 	#[RequireDocumentSession]
+	#[RequireSchemaVersion]
 	public function save(int $version, string $autosaveContent, string $documentState, bool $force = false, bool $manualSave = false, bool $close = false): DataResponse {
 		try {
 			$this->loginSessionUser();
