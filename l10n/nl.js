@@ -144,7 +144,7 @@ OC.L10N.register(
     "Save document" : "Document opslaan",
     "Last saved" : "Laatst opgeslagen",
     "Close table of contents" : "Inhoudsopgave sluiten",
-    "Pin table of contents" : "Inhoudsopgave vastzetten",
+    "Pin table of contents" : "Inhoudsopgave vastmaken",
     "Table of contents" : "Inhoudsopgave",
     "Formatting and shortcuts" : "Opmaak en sneltoetsen",
     "Speed up your writing with simple shortcuts." : "Schrijf sneller met eenvoudige sneltoetsen.",
