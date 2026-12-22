@@ -19,6 +19,7 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcFormBox from '@nextcloud/vue/components/NcFormBox'
 import NcFormBoxSwitch from '@nextcloud/vue/components/NcFormBoxSwitch'
+import { isRichWorkspaceEnabled } from '../helpers/workspace.ts'
 
 export default {
 	name: 'FilesSettings',
@@ -29,7 +30,7 @@ export default {
 
 	data() {
 		return {
-			showWorkspace: OCA.Text.RichWorkspaceEnabled,
+			showWorkspace: isRichWorkspaceEnabled(),
 		}
 	},
 

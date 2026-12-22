@@ -38,6 +38,7 @@ import { t } from '@nextcloud/l10n'
 import { generateOcsUrl } from '@nextcloud/router'
 import { getSharingToken, isPublicShare } from '@nextcloud/sharing/public'
 import { defineAsyncComponent } from 'vue'
+import { isRichWorkspaceEnabled } from '../helpers/workspace.ts'
 
 const IS_PUBLIC = isPublicShare()
 const WORKSPACE_URL = generateOcsUrl(
@@ -92,7 +93,7 @@ export default {
 			shouldAutofocus: false,
 			hideMenu: true,
 			darkTheme: window?.OCA?.Accessibility?.theme === 'dark',
-			enabled: window?.OCA?.Text?.RichWorkspaceEnabled,
+			enabled: isRichWorkspaceEnabled(),
 		}
 	},
 

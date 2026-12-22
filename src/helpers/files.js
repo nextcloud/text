@@ -18,6 +18,7 @@ import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
 import { createApp, h, reactive } from 'vue'
 import { logger } from './logger.ts'
+import { isRichWorkspaceEnabled } from './workspace.ts'
 
 const FILE_ACTION_IDENTIFIER = 'Edit with text app'
 
@@ -32,7 +33,7 @@ export function addMenuRichWorkspace() {
 		displayName: t('text', 'Add folder description'),
 		category: NewMenuEntryCategory.Other,
 		enabled(context) {
-			if (!window?.OCA?.Text?.RichWorkspaceEnabled) {
+			if (!isRichWorkspaceEnabled()) {
 				return false
 			}
 			if (Number(context.attributes['rich-workspace-file-flat'])) {

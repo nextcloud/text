@@ -19,6 +19,17 @@ test('Shows Readme.md', async ({ open, editor }) => {
 	await expect(editor.getHeading({ name: 'Folder description' })).toBeVisible()
 })
 
+test('Shows Readme.md when the files script loads late', async ({ open, editor, page }) => {
+	await page.route(/\/text\/js\/text-files\.mjs/, async (route) => {
+		const response = await route.fetch()
+		await new Promise((resolve) => setTimeout(resolve, 3000))
+		await route.fulfill({ response })
+	})
+	await open()
+	await expect(editor.getHeading({ name: 'Folder description' }))
+		.toBeVisible({ timeout: 15_000 })
+})
+
 test.describe('Scroll reset on blur', () => {
 	test.use({
 		fileContent:
