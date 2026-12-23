@@ -1,0 +1,27 @@
+{ "translations": {
+    "File not found" : "फ़ाइल नहीं मिली",
+    "The file was uploaded" : "फ़ाइल अपलोड हो गई",
+    "The uploaded file exceeds the upload_max_filesize directive in php.ini" : "अपलोड की गई फ़ाइल php.ini में upload_max_filesize निर्देश की सीमा से बड़ी है",
+    "The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form" : "अपलोड की गई फ़ाइल HTML फ़ॉर्म में निर्दिष्ट MAX_FILE_SIZE निर्देश की सीमा से बड़ी है",
+    "The file was only partially uploaded" : "फ़ाइल केवल आंशिक रूप से अपलोड हुई",
+    "No file was uploaded" : "कोई फ़ाइल अपलोड नहीं हुई",
+    "Missing a temporary folder" : "अस्थायी फ़ोल्डर मौजूद नहीं है",
+    "Could not write file to disk" : "फ़ाइल को डिस्क पर नहीं लिखा जा सका",
+    "A PHP extension stopped the file upload" : "एक PHP एक्सटेंशन ने फ़ाइल अपलोड रोक दिया",
+    "Close" : "Close",
+    "Edit" : "संपादित करें",
+    "Delete" : "Delete",
+    "Save" : "Save",
+    "Cancel" : "Cancel",
+    "Previous" : "पिछला",
+    "Next" : "आगे",
+    "Saving …" : "सहेजा जा रहा है …",
+    "Saved" : "सहेजा गया",
+    "Save changes" : "बदलाव सहेजें",
+    "Done" : "हो गया",
+    "Details" : "विवरण",
+    "Select file or folder to link to" : "लिंक करने के लिए फ़ाइल या फ़ोल्डर चुनें",
+    "Choose" : "चुनें",
+    "Choose {file}" : "{file} चुनें"
+},"pluralForm" :"nplurals=2; plural=(n != 1);"
+}

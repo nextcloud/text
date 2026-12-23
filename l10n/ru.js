@@ -15,6 +15,7 @@ OC.L10N.register(
     "Nextcloud Text" : "Текстовый редактор",
     "Text document" : "Текстовый документ",
     "Create new text file" : "Создать новый текстовый файл",
+    "The editor was updated. Please reload the page." : "Редактор обновлён. Перезагрузите страницу.",
     "Editing session has expired. Please reload the page." : "Сеанс редактирования истёк. Перезагрузите страницу.",
     "%s (guest)" : "%s (гость)",
     "A guest" : "Гость",
