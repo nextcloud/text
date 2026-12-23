@@ -15,6 +15,7 @@ OC.L10N.register(
     "Nextcloud Text" : "Nextcloud Text",
     "Text document" : "Textdokument",
     "Create new text file" : "Neue Textdatei erstellen",
+    "The editor was updated. Please reload the page." : "Der Editor wurde aktualisiert. Bitte die Seite neu laden.",
     "Editing session has expired. Please reload the page." : "Die Bearbeitungssitzung ist abgelaufen. Bitte laden Sie die Seite neu.",
     "%s (guest)" : "%s (Gast)",
     "A guest" : "Ein Gast",

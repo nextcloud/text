@@ -15,6 +15,7 @@ OC.L10N.register(
     "Nextcloud Text" : "نکست‌کلود تکست",
     "Text document" : "سند متنی",
     "Create new text file" : "ایجاد فایل متنی جدید",
+    "The editor was updated. Please reload the page." : "ویرایشگر به‌روزرسانی شد. لطفاً صفحه را دوباره بارگذاری کنید.",
     "Editing session has expired. Please reload the page." : "نشست ویرایش منقضی شده است. لطفاً صفحه را بارگذاری مجدد کنید.",
     "%s (guest)" : "%s (مهمان)",
     "A guest" : "یک مهمان",

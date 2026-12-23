@@ -13,6 +13,7 @@
     "Nextcloud Text" : "\"نصوص نكست كلاود\" Nextcloud Text",
     "Text document" : "مستند نصي",
     "Create new text file" : "إنشاء ملف نصّي جديد",
+    "The editor was updated. Please reload the page." : "تم تحديث المحرّر. يُرجى إعادة تحميل الصفحة.",
     "Editing session has expired. Please reload the page." : "جلسة التحرير انتهت صلاحيتها. قم رجاءً بإعادة تحميل الصفحة.",
     "%s (guest)" : "%s (ضيف)",
     "A guest" : "ضيف",

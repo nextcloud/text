@@ -97,6 +97,7 @@ OC.L10N.register(
     "Some code" : "Fragment de codi",
     "Link" : "Enllaç",
     "Alt" : "Alt",
+    "Emoji" : "Emoji",
     "emoji" : "emoji",
     "Mention someone" : "Esmenta algú",
     "name" : "nom",

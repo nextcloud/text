@@ -15,6 +15,7 @@ OC.L10N.register(
     "Nextcloud Text" : "Nextcloud Text",
     "Text document" : "Textový dokument",
     "Create new text file" : "Vytvoriť nový textový súbor",
+    "The editor was updated. Please reload the page." : "Editor bol aktualizovaný. Obnovte stránku.",
     "Editing session has expired. Please reload the page." : "Platnosť relácie pre úpravy vypršala. Načítajte stránku znova.",
     "%s (guest)" : "%s (hosť)",
     "A guest" : "Hosť",
