@@ -82,9 +82,9 @@
 
 		<!-- link preview -->
 		<NcReferenceList
-			v-else-if="showPreview"
+			v-else-if="showPreview && previewHref"
 			ref="referencelist"
-			:text="sanitizedHref"
+			:text="previewHref"
 			:limit="1"
 			:interactive="false"
 			displayFallback
@@ -105,6 +105,7 @@ import OpenInNewIcon from 'vue-material-design-icons/OpenInNew.vue'
 import PencilOutlineIcon from 'vue-material-design-icons/PencilOutline.vue'
 import DisplayOptions from '../Editor/DisplayOptions.vue'
 import { useOpenLinkHandler } from '../../composables/useOpenLinkHandler.ts'
+import { isRelativeHref } from '../../helpers/links.js'
 import * as Link from '../../marks/Link.ts'
 
 const PROTOCOLS_WITH_PREVIEW = ['http:', 'https:']
@@ -157,6 +158,7 @@ export default {
 			newText: '',
 			newHref: '',
 			referenceTitle: null,
+			resolvedHref: null,
 		}
 	},
 
@@ -177,8 +179,19 @@ export default {
 			}
 		},
 
+		/**
+		 * Relative links get resolved relative to the document
+		 */
+		isRelative() {
+			return isRelativeHref(this.href) && !!this.openLinkHandler.resolveHref
+		},
+
+		previewHref() {
+			return this.isRelative ? this.resolvedHref : this.sanitizedHref
+		},
+
 		title() {
-			return this.referenceTitle ? this.referenceTitle : this.sanitizedHref
+			return this.referenceTitle || this.previewHref || this.href
 		},
 
 		showPreview() {
@@ -213,6 +226,11 @@ export default {
 	},
 
 	watch: {
+		href: {
+			handler: 'resolveHref',
+			immediate: true,
+		},
+
 		key() {
 			this.resetBubble()
 			this.startEditIfEmpty()
@@ -248,6 +266,18 @@ export default {
 
 		openLink(href) {
 			this.openLinkHandler.openLink(href)
+		},
+
+		async resolveHref() {
+			this.resolvedHref = null
+			if (!this.isRelative) {
+				return
+			}
+			const href = this.href
+			const resolvedHref = await this.openLinkHandler.resolveHref(href)
+			if (href === this.href) {
+				this.resolvedHref = resolvedHref
+			}
 		},
 
 		linkRange() {

@@ -5,6 +5,7 @@
 
 import type { EventHandler } from '@nextcloud/event-bus'
 import type { App } from 'vue'
+import type { OpenLink, ResolveLinkHref } from './helpers/relativeLinks.ts'
 import type { TextEditorEmbed } from './TextEditorEmbed.ts'
 import type { Context } from './types/Context.ts'
 
@@ -49,7 +50,16 @@ interface CollaborativeEditorOptions {
 	onFileInsert?: () => void
 	onMentionSearch?: (query: string) => Promise<{ [id: string]: string }>
 	onMentionInsert?: () => void
-	openLinkHandler?: () => void
+	/**
+	 * Opens links. Return `false` if the link is not handled: Text then opens it, and resolves relative links relative to the file first. Since API version 1.6.
+	 */
+	openLinkHandler?: OpenLink
+	/**
+	 * Returns the URL a link points to, for the browser's own link actions like middle click or "Copy link address".
+	 * Return `false` if the link is not handled. Relative links are passed resolved against the browser URL first,
+	 * then as `/f/<fileId>` URL of the file next to the document. Since API version 1.6.
+	 */
+	resolveLinkHref?: ResolveLinkHref
 	onSearch?: () => void
 	onAttachmentsUpdated?: (event: { attachmentSrcs: string[] }) => void
 }
@@ -79,7 +89,16 @@ interface MarkdownContentEditorOptions {
 	onFileInsert?: () => void
 	onMentionSearch?: (query: string) => Promise<{ [id: string]: string }>
 	onMentionInsert?: () => void
-	openLinkHandler?: () => void
+	/**
+	 * Opens links. Return `false` if the link is not handled: Text then opens it, and resolves relative links relative to the file first. Since API version 1.6.
+	 */
+	openLinkHandler?: OpenLink
+	/**
+	 * Returns the URL a link points to, for the browser's own link actions like middle click or "Copy link address".
+	 * Return `false` if the link is not handled. Relative links are passed resolved against the browser URL first,
+	 * then as `/f/<fileId>` URL of the file next to the document. Since API version 1.6.
+	 */
+	resolveLinkHref?: ResolveLinkHref
 	onSearch?: () => void
 	onAttachmentsUpdated?: (event: { attachmentSrcs: string[] }) => void
 }
@@ -196,6 +215,7 @@ function provideHooks(app: App, options: EditorOptions) {
 	app.provide(HOOK_MENTION_INSERT, options.onMentionInsert)
 	app.provide(OPEN_LINK_HANDLER, {
 		openLink: options.openLinkHandler || openLink,
+		resolveLinkHref: options.resolveLinkHref,
 	})
 	app.provide(ATTACHMENT_RESOLVER, shallowRef({
 		resolve(src: string) {
