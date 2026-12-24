@@ -106,6 +106,7 @@ OC.L10N.register(
     "Open link" : "Opna tengil",
     "Edit link" : "Breyta tengli",
     "Save changes" : "Vista breytingar",
+    "Link text" : "Texti tengils",
     "URL" : "Slóð",
     "Changes" : "Breytingar",
     "Before" : "Á undan",
