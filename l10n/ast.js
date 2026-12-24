@@ -83,6 +83,7 @@ OC.L10N.register(
     "Redo" : "Refacer",
     "Edit link" : "Editar l'enllaz",
     "Save changes" : "Guardar los cambeos",
+    "Link text" : "Testu del enllaz",
     "URL" : "URL",
     "Changes" : "Cambeos",
     "Upload from computer" : "Xubir del ordenador",

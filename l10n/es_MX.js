@@ -100,6 +100,7 @@ OC.L10N.register(
     "Toggle outline" : "Alternar esquema",
     "Edit link" : "Editar enlace",
     "Save changes" : "Guardar cambios",
+    "Link text" : "Texto del enlace",
     "URL" : "URL",
     "Changes" : "Cambios",
     "Upload from computer" : "Cargar desde la computadora",

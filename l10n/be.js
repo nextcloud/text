@@ -116,6 +116,7 @@ OC.L10N.register(
     "Open link" : "Адкрыць спасылку",
     "Edit link" : "Рэдагаваць спасылку",
     "Save changes" : "Захаваць змены",
+    "Link text" : "Тэкст спасылкі",
     "URL" : "URL-адрас",
     "Disabled because you are currently offline." : "Адключана, бо вы зараз па-за сеткай.",
     "Attachments cannot be created or uploaded because this file is shared from another cloud." : "Нельга ствараць або запампоўваць далучэнні, бо гэты файл абагулены з іншага воблака.",
