@@ -13,6 +13,7 @@
     "Nextcloud Text" : "Nextcloud Text",
     "Text document" : "Document texte",
     "Create new text file" : "Créer un nouveau fichier texte",
+    "The editor was updated. Please reload the page." : "L'éditeur a été mis à jour. Veuillez recharger la page.",
     "Editing session has expired. Please reload the page." : "La session de modification a expiré. Veuillez recharger la page.",
     "%s (guest)" : "%s (invité)",
     "A guest" : "Un invité",
