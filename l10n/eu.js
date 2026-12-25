@@ -15,6 +15,7 @@ OC.L10N.register(
     "Nextcloud Text" : "Nextcloud Testua",
     "Text document" : "Testu-dokumentua",
     "Create new text file" : "Sortu testu fitxategi berria",
+    "The editor was updated. Please reload the page." : "Editorea eguneratu da. Kargatu berriro orria.",
     "Editing session has expired. Please reload the page." : "Editatze saioa iraungi da. Mesedez, freskatu orria.",
     "%s (guest)" : "%s (gonbidatua)",
     "A guest" : "Gonbidatu bat",
