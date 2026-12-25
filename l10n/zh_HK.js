@@ -15,6 +15,7 @@ OC.L10N.register(
     "Nextcloud Text" : "Nextcloud 文字編輯器",
     "Text document" : "文字文件",
     "Create new text file" : "創建新文字檔案",
+    "The editor was updated. Please reload the page." : "編輯器已更新，請重新加載頁面。",
     "Editing session has expired. Please reload the page." : "編輯工作階段已過期。請重新載入頁面。",
     "%s (guest)" : "%s（訪客）",
     "A guest" : "一位訪客",
