@@ -1,0 +1,7 @@
+SPDX-License-Identifier: MIT
+SPDX-FileCopyrightText: Evan You
+
+This file is generated from multiple sources. Included packages:
+- @vue/runtime-dom
+	- version: 3.5.48
+	- license: MIT
