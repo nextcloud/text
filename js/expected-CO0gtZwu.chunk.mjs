@@ -1,0 +1,2 @@
+class r{byKind=new Map;groups;constructor(e){this.groups=e.map(([t])=>t),e.forEach(([,t],s)=>{for(const o of t)this.byKind.has(o)||this.byKind.set(o,s)})}names(e){const t=new Set;for(const s of e){const o=this.byKind.get(s);o!==void 0&&t.add(o)}return[...t].sort((s,o)=>s-o).slice(0,5).map(s=>this.groups[s]??"")}name(e){const t=this.byKind.get(e);return t===void 0?"unexpected text":this.groups[t]??""}}export{r as E};
+//# sourceMappingURL=expected-CO0gtZwu.chunk.mjs.map

@@ -1,0 +1,2 @@
+const c=(e,s)=>Math.round(Math.round(e/s*1e4)/1e4);function h(e,s=1){const t=[],r=x=>{for(;;){const n=t[t.length-1],o=t[t.length-2];if(!n||!o||o.x===n.x!=(n.x===x.x)||o.y===n.y!=(n.y===x.y))break;t.pop()}const y=t[t.length-1];y&&y.x===x.x&&y.y===x.y||t.push(x)};for(const x of e){const y={x:c(x.x,s),y:c(x.y,s)},n=t[t.length-1];n&&n.x!==y.x&&n.y!==y.y&&r(x.axis==="v"?{x:y.x,y:n.y}:{x:n.x,y:y.y}),r(y)}return t}export{h as s};
+//# sourceMappingURL=snap-DWCuwfQc.chunk.mjs.map

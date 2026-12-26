@@ -1,0 +1,2 @@
+const e=()=>({form:"rounded"}),o=r=>({top:r,right:r,bottom:r,left:r}),d=new Map([["rect",()=>({})],["rounded",e],["stadium",e],["circle",e],["ellipse",e],["diam",r=>({marks:o(r.name==="unicode"?"◇":"*")})],["hex",()=>({marks:{left:"<",right:">"}})],["fr-rect",()=>({form:"double-side"})],["cyl",()=>({form:"caps"})],["collapsedGroup",()=>({marker:"+"})]]);function c(r,t){return d.get(r)?.(t)}export{c as b};
+//# sourceMappingURL=forms-C66lam0z.chunk.mjs.map

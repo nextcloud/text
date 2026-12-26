@@ -1,0 +1,2 @@
+import{C as s,g as r,D as a}from"./scales-5PkeX5nc.chunk.mjs";import{R as t,a as o,b as l,c,d,e as m}from"./redux-dark-values-Dcl_Y1m_.chunk.mjs";import{X as i,Y as e}from"./index-DeC-jHBz.chunk.mjs";import"./modulepreload-polyfill-CBWYtosv.chunk.mjs";const k={name:"redux-dark",dark:!0,family:"redux",base:m,tokens:d,rules:{...r("invert(lightenHsl(#1f2020, 16%))","#cccccc")},values:c,palettes:{plotColorArray:i,...e(a,25),cScaleLabel:s,seriesColorArray:l,...o},darkModePalettes:{...e(a,75),...t}};export{k as default};
+//# sourceMappingURL=redux-dark-DuZCEtx7.chunk.mjs.map

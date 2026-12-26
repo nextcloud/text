@@ -1,0 +1,2 @@
+const o=/^[^\s:]+:[^\s:]+$/,c=/^(\S+)[ \t]+([^\s-]+)-(\S+)$/,a=/^fa[bdklrs]?$/;function l(t){const e=t.trim();if(o.test(e))return e;const n=c.exec(e);if(!n)return;const[,s="",i,r=""]=n;return i===s||i==="fa"&&a.test(s)?`${s}:${r}`:void 0}function f(t){const e=t.slice(0,8).map(s=>JSON.stringify(s.trim().slice(0,60))).join(", "),n=t.length>8?` and ${String(t.length-8)} more`:"";return`${e}${n}`}function u(t,e,n,s){const i={code:e,message:s(f(t))};n.inline?n.inline.warn(i):n.warn(i)}export{l as n,u as w};
+//# sourceMappingURL=icons-Bps4iN5P.chunk.mjs.map

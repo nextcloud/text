@@ -1,0 +1,2 @@
+import{S as d,Q as f}from"./source-view-BRbcMqRv.chunk.mjs";function u(s,t,n){let r=t;for(;r<s.length&&(s[r]?.start??n)<n;)r++;const e=s[r];return e&&e.start===n&&e.kind==="drop"?e.end:n}function l(s){const{text:t,mask:n,runs:r}=s;if(!n)return t;const e=r?new d(r):void 0;let c="",i=0;for(let o=t.indexOf('"');o!==-1;o=t.indexOf('"',o+1))((n[e?e.source(o):o]??0)&f)!==0&&(c+=t.slice(i,o)+"'",i=o+1);return c+t.slice(i)}export{u as d,l as t};
+//# sourceMappingURL=drop-7Irj-D-B.chunk.mjs.map

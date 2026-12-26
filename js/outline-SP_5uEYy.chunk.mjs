@@ -1,0 +1,2 @@
+function*v(r,l,d,f=!1){const o=d==="unicode",c=o?"│":"|",a=(o?"─":"-").repeat(f?0:2),u=(o?"├":"|")+a+" ",g=(o?"└":"`")+a+" ",p=" ".repeat(u.length),h=c+p.slice(1),e=r.map(n=>({node:n,prefix:"",continuation:"",above:""})).reverse();for(;e.length;){const n=e.pop();yield n;const i=l(n.node);for(let t=i.length-1;t>=0;t--){const s=t===i.length-1;e.push({node:i[t],prefix:n.continuation+(s?g:u),continuation:n.continuation+(s?p:h),above:n.continuation+c})}}}export{v as o};
+//# sourceMappingURL=outline-SP_5uEYy.chunk.mjs.map

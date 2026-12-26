@@ -1,0 +1,2 @@
+function s(u,n){const t=u.length,c=r=>u[(r+t)%t],o=[];for(let r=0;r<t;r++){const i=c(r-1),e=c(r),x=c(r+1),y=c(r+2);o.push({c1:{x:e.x+(x.x-i.x)*n,y:e.y+(x.y-i.y)*n},c2:{x:x.x-(y.x-e.x)*n,y:x.y-(y.y-e.y)*n},to:x})}return o}function f(u,n,t,c){if(!(t>n||t<n))return 0;const o=Math.min(Math.max(u,n),t);if(o===t)return c;if(o===n)return 0;const r=(o-n)/(t-n);return Number.isFinite(r)?c*r:0}export{s as c,f as r};
+//# sourceMappingURL=curve-g1Iv3r5M.chunk.mjs.map

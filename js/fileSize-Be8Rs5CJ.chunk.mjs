@@ -1,2 +1,0 @@
-import{g as l}from"./lib-BJLTuxEv-DRGpzg0G.chunk.mjs";var B=["B","KB","MB","GB","TB","PB"],n=["B","KiB","MiB","GiB","TiB","PiB"];function p(o,a=!1,i=!1,r=!1){i=i&&!r,typeof o=="string"&&(o=Number(o));let t=o>0?Math.floor(Math.log(o)/Math.log(r?1e3:1024)):0;t=Math.min((i?n.length:B.length)-1,t);const h=i?n[t]:B[t];let e=(o/Math.pow(r?1e3:1024,t)).toFixed(1);return a===!0&&t===0?(e!=="0.0"?"< 1 ":"0 ")+(i?n[1]:B[1]):(t<2?e=parseFloat(e).toFixed(0):e=parseFloat(e).toLocaleString(l()),e+" "+h)}export{p as f};
-//# sourceMappingURL=fileSize-Be8Rs5CJ.chunk.mjs.map

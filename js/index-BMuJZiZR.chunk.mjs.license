@@ -1,0 +1,11 @@
+SPDX-License-Identifier: MIT
+SPDX-FileCopyrightText: @mermaid-js/diagram-venn developers
+SPDX-FileCopyrightText: @mermaid-js/shared developers
+
+This file is generated from multiple sources. Included packages:
+- @mermaid-js/diagram-venn
+	- version: 13.0.0
+	- license: MIT
+- @mermaid-js/shared
+	- version: 13.0.0
+	- license: MIT

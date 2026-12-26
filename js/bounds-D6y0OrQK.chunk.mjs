@@ -1,0 +1,2 @@
+class s{x0=1/0;y0=1/0;x1=-1/0;y1=-1/0;add(t){this.x0=Math.min(this.x0,t.x),this.y0=Math.min(this.y0,t.y),this.x1=Math.max(this.x1,t.x+t.width),this.y1=Math.max(this.y1,t.y+t.height)}rect(){return{x:this.x0,y:this.y0,width:this.x1-this.x0,height:this.y1-this.y0}}}function x(h){if(h.length===0)return{x:0,y:0,width:0,height:0};const t=new s;for(const i of h)t.add(i);return t.rect()}export{s as R,x as u};
+//# sourceMappingURL=bounds-D6y0OrQK.chunk.mjs.map

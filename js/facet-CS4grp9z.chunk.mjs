@@ -1,0 +1,2 @@
+const s=(t,a)=>({start:t,end:a});function o(t,a,r=!1){let{start:e,end:n}=a;for(;e<n&&/\s/.test(t[e]);)e++;for(;n>e&&/\s/.test(t[n-1]);)n--;return e<n||!r?s(e,n):s(a.start,a.end)}function c(t){const a=t.match(/`+/g)??[],r="`".repeat(Math.max(0,...a.map(n=>n.length))+1),e=t.startsWith("`")||t.endsWith("`")||t===""?" ":"";return`${r}${e}${t}${e}${r}`}export{c,s,o as t};
+//# sourceMappingURL=facet-CS4grp9z.chunk.mjs.map

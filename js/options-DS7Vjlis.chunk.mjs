@@ -1,0 +1,2 @@
+function r(o,t={}){const n=typeof o.ascii=="object"&&o.ascii!==null?o.ascii:{},i=e=>t[e]??n[e],a=i("maxWidth");return{charset:i("charset")==="ascii"?"ascii":"unicode",padding:i("padding")==="roomy"?"roomy":"compact",maxWidth:typeof a=="number"&&a>=1?Math.floor(a):void 0}}const c=Symbol("authored diagram option");function s(o,t){return Object.freeze(Object.defineProperty(o,c,{value:t}))}function d(o,t){return o[c]?.(t)??!1}export{r as a,d as h,s as w};
+//# sourceMappingURL=options-DS7Vjlis.chunk.mjs.map

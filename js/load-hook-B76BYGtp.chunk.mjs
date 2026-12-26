@@ -1,0 +1,2 @@
+import{W as c}from"./index-DeC-jHBz.chunk.mjs";import"./modulepreload-polyfill-CBWYtosv.chunk.mjs";async function d(i,t,o,s){if(!i.ascii&&!t.loadAscii)return;const a=i[c];a&&!s.has(i)&&s.set(i,await a());const r=i.ascii?.bind(i)??o.hook;if(r||!t.loadAscii)return r;const n=await t.loadAscii();if(typeof n!="function")throw new TypeError(`The ascii entry of "${t.id}" has no ascii function`);return o.hook=n,n}export{d as loadAscii};
+//# sourceMappingURL=load-hook-B76BYGtp.chunk.mjs.map

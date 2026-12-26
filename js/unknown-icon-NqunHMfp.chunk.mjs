@@ -1,0 +1,2 @@
+import{c as s,q as i,u as n}from"./index-DeC-jHBz.chunk.mjs";import{c as o}from"./declarations-DnLNRfIF.chunk.mjs";const r=80;function e(){const t={fill:s("#fff"),...o(["font-family: ArialMT, Arial","font-size: 67.75px"]).text};return{tag:"g",attrs:{},children:[{tag:"rect",attrs:{width:r,height:r,fill:s("#087ebf"),"stroke-width":0}},{tag:"text",attrs:{x:21.16,y:64.67,...t},children:["?"]}]}}function l(t){const a=e();return{...a,attrs:{...a.attrs,transform:i(n(t/r))}}}export{l as s,e as u};
+//# sourceMappingURL=unknown-icon-NqunHMfp.chunk.mjs.map
