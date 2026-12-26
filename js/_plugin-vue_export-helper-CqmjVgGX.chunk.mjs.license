@@ -3,5 +3,5 @@ SPDX-FileCopyrightText: Evan You
 
 This file is generated from multiple sources. Included packages:
 - @vitejs/plugin-vue
-	- version: 6.1.1
+	- version: 6.1.2
 	- license: MIT
