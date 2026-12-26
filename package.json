@@ -139,7 +139,7 @@
     "vue-tsc": "^3.4.4"
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "^4.71.1"
+    "@rollup/rollup-linux-x64-gnu": "^5.2.1"
   },
   "engines": {
     "node": "^24.0.0",
