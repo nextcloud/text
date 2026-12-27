@@ -260,7 +260,7 @@ OC.L10N.register(
     "Both" : "Tots dos",
     "Mermaid documentation" : "Documentació de Mermaid",
     "Failed to load" : "No s'ha pogut carregar",
-    "Could not find image in attachments list." : "No s'ha pogut trobar la imatge en la llista d'ajunts.",
+    "Could not find image in attachments list." : "No s'ha trobat la imatge a la llista d'adjunts.",
     "Open attachment {name}" : "Obre el fitxer adjunt {name}",
     "Open image {name}" : "Obre la imatge {name}",
     "Open {name}" : "Obre {name}",
