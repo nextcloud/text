@@ -216,9 +216,14 @@ class FileService {
 		}
 	}
 
-	public function loadContent(File $file): ?string {
+	/**
+	 * Content of the file converted to UTF-8
+	 *
+	 * @param ?string $content content that was already read from the file
+	 */
+	public function loadContent(File $file, ?string $content = null): ?string {
 		try {
-			$content = $file->getContent();
+			$content ??= $file->getContent();
 			$content = $this->encodingService->encodeToUtf8($content);
 			if ($content === null) {
 				$this->logger->warning('Failed to encode file to UTF8. File ID: ' . $file->getId());

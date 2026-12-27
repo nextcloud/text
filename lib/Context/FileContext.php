@@ -24,8 +24,8 @@ use Override;
 use Psr\Log\LoggerInterface;
 
 class FileContext implements ILockingContext {
-	/** Content written by save(), so updating the document afterwards does not read the file again */
-	private ?string $savedContent = null;
+	/** Content of the file as this request read or wrote it, before any encoding conversion */
+	private ?string $content = null;
 
 	public function __construct(
 		private readonly FileService $fileService,
@@ -139,7 +139,7 @@ class FileContext implements ILockingContext {
 		}
 
 		$file = $this->getFile();
-		$fileChecksum = $this->computeCheckSum($this->savedContent);
+		$fileChecksum = $this->computeCheckSum();
 		$this->logger->debug('computed checksum', ['checksum' => $fileChecksum]);
 
 		$document->setChecksum($fileChecksum);
@@ -148,13 +148,20 @@ class FileContext implements ILockingContext {
 	}
 
 	public function loadContent(): ?string {
-		return $this->fileService->loadContent($this->getFile());
+		return $this->fileService->loadContent($this->getFile(), $this->content);
+	}
+
+	/**
+	 * Read the file again the next time its content is needed
+	 */
+	public function forgetContent(): void {
+		$this->content = null;
 	}
 
 	public function save(string $content, callable $afterSave): void {
 		$this->lockService->runInScope($this->getFile(), function () use ($content, $afterSave): void {
 			$this->getFile()->putContent($content);
-			$this->savedContent = $content;
+			$this->content = $content;
 			$afterSave();
 		});
 	}
@@ -164,9 +171,9 @@ class FileContext implements ILockingContext {
 		$this->unlock();
 	}
 
-	private function computeCheckSum(?string $content = null): string {
-		$content ??= $this->getFile()->getContent();
-		return hash('crc32', $content);
+	private function computeCheckSum(): string {
+		$this->content ??= $this->getFile()->getContent();
+		return hash('crc32', $this->content);
 	}
 
 	#[Override]

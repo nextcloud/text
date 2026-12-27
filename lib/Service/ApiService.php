@@ -13,6 +13,7 @@ use Exception;
 use InvalidArgumentException;
 use OCA\NotifyPush\Queue\IQueue;
 use OCA\Text\Context\ContextManager;
+use OCA\Text\Context\FileContext;
 use OCA\Text\Context\IContext;
 use OCA\Text\Context\ILockingContext;
 use OCA\Text\Context\NewSessionData;
@@ -46,7 +47,7 @@ class ApiService {
 
 	public function create(IContext $context, ?string $baseVersionEtag, ?string $guestName = null): DataResponse {
 		try {
-			$document = $context->buildDocument();
+			$newDocument = $context->buildDocument();
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (NotPermittedException $e) {
@@ -54,7 +55,7 @@ class ApiService {
 		}
 
 		try {
-			$document = $this->documentService->getOrCreateDocument($document);
+			$document = $this->documentService->getOrCreateDocument($newDocument);
 			$documentId = $document->id;
 			if ($documentId === null) {
 				throw new RuntimeException('Persisted document must have an id.');
@@ -73,6 +74,10 @@ class ApiService {
 		$sessionInfo = $context->prepareSession();
 		if ($documentData->documentState === null) {
 			$this->logger->debug('Sending content for ' . $document->toString());
+			// The stored document can belong to a newer content than the one this request has read
+			if ($context instanceof FileContext && $document->getChecksum() !== $newDocument->getChecksum()) {
+				$context->forgetContent();
+			}
 			$sessionInfo->content = $context->loadContent();
 		}
 

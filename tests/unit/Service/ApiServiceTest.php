@@ -4,6 +4,7 @@ namespace OCA\Text\Tests;
 
 use OCA\Text\Context\ContextManager;
 use OCA\Text\Context\DocumentData;
+use OCA\Text\Context\FileContext;
 use OCA\Text\Context\IContext;
 use OCA\Text\Context\ILockingContext;
 use OCA\Text\Context\SessionInfo;
@@ -13,12 +14,19 @@ use OCA\Text\Exception\DocumentLockedException;
 use OCA\Text\Service\ApiService;
 use OCA\Text\Service\ConfigService;
 use OCA\Text\Service\DocumentService;
+use OCA\Text\Service\EncodingService;
+use OCA\Text\Service\FileService;
 use OCA\Text\Service\LockService;
 use OCA\Text\Service\SessionService;
 use OCP\AppFramework\Http;
+use OCP\Files\File;
+use OCP\Files\IRootFolder;
 use OCP\Files\Lock\ILock;
+use OCP\Files\Storage\IStorage;
 use OCP\IL10N;
+use OCP\ISession;
 use OCP\IUser;
+use OCP\Share\IManager;
 use Psr\Log\LoggerInterface;
 
 class ApiServiceTest extends \PHPUnit\Framework\TestCase {
@@ -75,6 +83,30 @@ class ApiServiceTest extends \PHPUnit\Framework\TestCase {
 		foreach ($sessionInfo as $key => $value) {
 			self::assertEquals($value, $actual->getData()[$key]);
 		}
+	}
+
+	public function testCreateSendsTheContentOfADocumentCreatedInTheMeantime(): void {
+		$file = $this->createStub(File::class);
+		$file->method('getStorage')->willReturn($this->createStub(IStorage::class));
+		$file->method('getEtag')->willReturn('etag');
+		$file->method('getMTime')->willReturn(1000);
+		$file->method('getContent')->willReturn('old', 'changed outside');
+		$fileService = new FileService(
+			new EncodingService(),
+			$this->createStub(ISession::class),
+			$this->createStub(IRootFolder::class),
+			$this->lockService,
+			$this->loggerInterface,
+			$this->createStub(IManager::class),
+		);
+		$context = new FileContext($fileService, $this->l10n, $this->lockService, $this->loggerInterface, $this->createStub(IUser::class), 'file', 1, $file);
+		$stored = new Document();
+		$stored->generateId();
+		$stored->setChecksum(DocumentService::computeCheckSum('changed outside'));
+		$this->documentService->method('getOrCreateDocument')->willReturn($stored);
+		$this->documentService->method('getDocumentData')->willReturn(new DocumentData(document: $stored, documentState: null));
+
+		self::assertSame('changed outside', $this->apiService->create($context, null)->getData()['content']);
 	}
 
 	public function testSaveWithNotPermittedException() {
