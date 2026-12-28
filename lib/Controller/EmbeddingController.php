@@ -18,7 +18,7 @@ class EmbeddingController extends ApiController {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private RuntimeManifest $manifest,
+		private readonly RuntimeManifest $manifest,
 	) {
 		parent::__construct($appName, $request);
 	}

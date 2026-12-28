@@ -11,8 +11,8 @@ namespace OCA\Text\Service;
 class RuntimeManifest {
 
 	public function __construct(
-		private string $manifestPath = __DIR__ . '/../../js/native-embedding.json',
-		private string $versionPath = __DIR__ . '/../../appinfo/info.xml',
+		private readonly string $manifestPath = __DIR__ . '/../../js/native-embedding.json',
+		private readonly string $versionPath = __DIR__ . '/../../appinfo/info.xml',
 	) {
 	}
 
@@ -21,7 +21,7 @@ class RuntimeManifest {
 			return null;
 		}
 		try {
-			$manifest = json_decode(file_get_contents($this->manifestPath), true, 32, JSON_THROW_ON_ERROR);
+			$manifest = json_decode((string)file_get_contents($this->manifestPath), true, 32, JSON_THROW_ON_ERROR);
 		} catch (\JsonException) {
 			return null;
 		}
@@ -36,7 +36,7 @@ class RuntimeManifest {
 				return null;
 			}
 		}
-		$info = simplexml_load_string(file_get_contents($this->versionPath), options: LIBXML_NONET);
+		$info = simplexml_load_string((string)file_get_contents($this->versionPath), options: LIBXML_NONET);
 		if ($info === false || ($manifest['textVersion'] ?? null) !== (string)$info->version) {
 			return null;
 		}
