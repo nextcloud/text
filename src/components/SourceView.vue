@@ -27,8 +27,6 @@
 </template>
 
 <script>
-import axios from '@nextcloud/axios'
-import { getClient, getRootPath } from '@nextcloud/files/dav'
 import { t } from '@nextcloud/l10n'
 import { defineComponent } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -47,9 +45,10 @@ export default defineComponent({
 
 	inject: ['isEmbedded'],
 	props: {
-		filename: {
+		/** The text of the file */
+		content: {
 			type: String,
-			default: null,
+			default: '',
 		},
 
 		fileid: {
@@ -61,25 +60,9 @@ export default defineComponent({
 			type: String,
 			default: null,
 		},
-
-		source: {
-			type: String,
-			default: undefined,
-		},
-
-		isEncrypted: {
-			type: Boolean,
-			default: false,
-		},
 	},
 
-	emits: ['edit', 'loaded'],
-
-	data() {
-		return {
-			content: '',
-		}
-	},
+	emits: ['edit'],
 
 	computed: {
 		isMarkdown() {
@@ -93,47 +76,7 @@ export default defineComponent({
 		},
 	},
 
-	watch: {
-		source() {
-			this.loadFileContent()
-		},
-	},
-
-	mounted() {
-		this.loadFileContent()
-	},
-
 	methods: {
-		async loadFileContent() {
-			if (this.isEncrypted) {
-				this.content = await this.fetchDecryptedContent()
-				this.contentLoaded = true
-			} else {
-				const response = await axios.get(this.source)
-				this.content = response.data
-				this.contentLoaded = true
-			}
-			this.$emit('loaded', true)
-		},
-
-		async fetchDecryptedContent() {
-			const client = getClient()
-			const response = await client.getFileContents(
-				`${getRootPath()}${this.filename}`,
-				{ details: true },
-			)
-			const blob = new Blob([response.data], {
-				type: response.headers['content-type'],
-			})
-			const reader = new FileReader()
-			reader.readAsText(blob)
-			return new Promise((resolve) => {
-				reader.onload = () => {
-					resolve(reader.result)
-				}
-			})
-		},
-
 		t,
 	},
 })

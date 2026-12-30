@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import type { EditorSection } from '../support/sections/EditorSection.ts'
 
 import { expect, mergeTests } from '@playwright/test'
@@ -80,7 +80,63 @@ test.describe('Versions with distant timestamps', () => {
 		await expect(change.locator('ins')).toHaveText('3')
 		await expect(before).toHaveCount(0)
 	})
+
+	test('Compare what was typed just before', async ({ editor, open, page, viewer }) => {
+		await open()
+		await editor.content.getByRole('heading', { name: 'V3' }).click()
+		await editor.press('End')
+		await editor.type(' draft')
+		await delaySaves(page)
+		const versions = await viewer.openSidebarTab('Versions')
+		await versions.getByRole('button').nth(2).click()
+		await page
+			.getByRole('menuitem', { name: 'Compare to current version' })
+			.click()
+
+		await expect(page.getByRole('article', { name: 'After' }).getByRole('heading', { name: 'V3 draft' })).toBeVisible()
+	})
 })
+
+test.describe('Versions of a plain text file', () => {
+	test.use({
+		fileName: 'versions.txt',
+		fileContent: 'V2',
+		oldVersions: [
+			[{ content: 'V1', mtime: 1691420501 }],
+			{ scope: 'test' },
+		],
+	})
+
+	test('Compare what was typed just before', async ({ editor, open, page, viewer }) => {
+		await open()
+		await editor.press('End')
+		await editor.type(' draft')
+		await delaySaves(page)
+		const versions = await viewer.openSidebarTab('Versions')
+		// The oldest version is at the end of the list
+		await versions.getByRole('button').last().click()
+		await page
+			.getByRole('menuitem', { name: 'Compare to current version' })
+			.click()
+
+		const sources = page.locator('.source-viewer')
+		await expect(sources).toHaveCount(2)
+		await expect(sources.filter({ hasText: 'V1' })).toBeVisible()
+		await expect(sources.filter({ hasText: 'V2 draft' })).toBeVisible()
+	})
+})
+
+/**
+ * Let the save on closing land only after the comparison started
+ *
+ * @param page Page the editor saves from
+ */
+async function delaySaves(page: Page) {
+	await page.route('**/apps/text/session/*/save', async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 1500))
+		await route.continue()
+	})
+}
 
 /**
  * Go through the different versions and check them in the editor

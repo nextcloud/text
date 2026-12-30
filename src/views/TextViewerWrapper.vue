@@ -6,11 +6,17 @@
 <script setup lang="ts">
 import type { IFile } from '@nextcloud/files'
 import type { ViewerBeforeDownloadDetail } from '@nextcloud/viewer'
+import type { ResponseDataDetailed } from 'webdav'
 
-import { computed, onMounted, provide, useHost, useTemplateRef } from 'vue'
+import axios from '@nextcloud/axios'
+import { getClient, getRootPath } from '@nextcloud/files/dav'
+import { t } from '@nextcloud/l10n'
+import { computed, onMounted, provide, ref, useHost, useTemplateRef, watch } from 'vue'
 import ViewerComponent from '../components/ViewerComponent.vue'
 import ViewerVersionComparison from '../components/ViewerVersionComparison.vue'
 import { HOOK_FILE_WRITTEN } from '../components/Editor.provider.ts'
+import { closingSaveOf } from '../helpers/closingSaves.ts'
+import { logger } from '../helpers/logger.ts'
 import { openMimetypesMarkdown } from '../helpers/mime.js'
 
 // Of what the viewer gives a handler's element (`ViewerProps` in
@@ -24,6 +30,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
 	loaded: []
+	errored: [error: Error]
 	'update:canSwipe': [canSwipe: boolean]
 	'update:file': [file: IFile]
 	// 'update:comparison': [comparison: 'side-by-side' | 'differences']
@@ -34,8 +41,12 @@ const isEncrypted = computed(() => Boolean(props.file.attributes?.['e2ee-is-encr
 // So is an older version of a file. It carries the file's own id, which is
 // still needed to resolve its attachments
 const isVersion = computed(() => props.file.root?.startsWith('/versions/') ?? false)
-// Side by side, the current file is only read too, like the version next to it
-const forceSource = computed(() => isVersion.value || props.comparison === 'side-by-side')
+// Side by side, the current file is only read too, like the version next to it.
+// Without an id, no editor can open the file
+const forceSource = computed(() => isEncrypted.value
+	|| isVersion.value
+	|| !props.file.fileid
+	|| props.comparison === 'side-by-side')
 
 const isMarkdown = (file: IFile) => openMimetypesMarkdown.includes(file.mime ?? '')
 
@@ -51,6 +62,75 @@ const comparisonPart = computed(() => {
 	}
 	return { base, other, part: props.file.source === base.source ? 'before' as const : 'after' as const }
 })
+
+// The text of a file that is only read
+const content = ref('')
+
+watch(() => forceSource.value && !comparisonPart.value ? props.file.encodedSource : undefined, async (source, _, onCleanup) => {
+	if (source === undefined) {
+		return
+	}
+	// Set once another file is shown, or none
+	let stale = false
+	onCleanup(() => {
+		stale = true
+	})
+
+	const { file, comparison } = props
+	try {
+		// The editor a comparison replaces may still be saving the file. The older
+		// version waits too: both sides then show a failed save, which the viewer
+		// clears once either loads
+		if (comparison) {
+			await closingSaveOf(file.fileid)
+		}
+	} catch (error) {
+		logger.warn('The closing editor did not save', { error })
+		if (!stale) {
+			emit('errored', new Error(t('text', 'The latest edits could not be saved before comparing. Try again to compare the file as it is stored.')))
+		}
+		return
+	}
+	const text = await (isEncrypted.value ? fetchDecryptedContent(file) : fetchContent(source))
+	if (stale) {
+		return
+	}
+	content.value = text
+	emit('loaded')
+}, { immediate: true })
+
+/**
+ * Fetch the text of a file.
+ *
+ * @param source The URL of the file.
+ */
+async function fetchContent(source: string) {
+	// Files are served without caching rules, so browsers may reuse an old copy
+	const { data } = await axios.get<string>(source, { responseType: 'text', headers: { 'Cache-Control': 'no-cache' } })
+	return data
+}
+
+/**
+ * Fetch the text of an end-to-end encrypted file.
+ *
+ * @param file The file.
+ */
+async function fetchDecryptedContent(file: IFile) {
+	const response = await getClient().getFileContents(
+		`${getRootPath()}${file.path}`,
+		{ details: true },
+	) as ResponseDataDetailed<ArrayBuffer>
+	const blob = new Blob([response.data], {
+		type: response.headers['content-type'],
+	})
+	const reader = new FileReader()
+	reader.readAsText(blob)
+	return new Promise<string>((resolve) => {
+		reader.onload = () => {
+			resolve(reader.result as string)
+		}
+	})
+}
 
 /**
  * Show a change picked in the list in the documents side by side.
@@ -90,8 +170,7 @@ useHost()?.addEventListener('before-download', (event) => {
 		:fileid="file.fileid"
 		:forceSource
 		:mime="file.mime"
-		:source="file.encodedSource"
-		:e2EeIsEncrypted="isEncrypted"
+		:content
 		active
 		:onLoadedHandler="() => emit('loaded')" />
 </template>
