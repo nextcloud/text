@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import type { Editor } from '@tiptap/core'
+
 import { expect, mergeTests } from '@playwright/test'
 import { test as editorTest } from '../support/fixtures/editor.ts'
 import { test as uploadFileTest } from '../support/fixtures/upload-file.ts'
@@ -126,6 +128,9 @@ test.describe('link bubble', () => {
 		await editor.content.getByText('second paragraph').click()
 		await editor.press('End')
 		await editor.press('Shift+Home')
+		// ProseMirror picks up a keyboard selection only on the next selectionchange event
+		await expect.poll(() => editor.content.evaluate((el) => (el as HTMLElement & { editor: Editor }).editor.state.selection.empty))
+			.toBe(false)
 		await editor.press('Control+k')
 		const bubble = page.locator('.link-view-bubble')
 		await expect(bubble).toBeVisible()
