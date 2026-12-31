@@ -43,46 +43,49 @@ const singleLineBlockNodeTypes = new Set([
  * @param columnWidths - Array of column widths
  */
 function normalizeCells(row: Row, columnWidths: number[]): Cell[] {
-	return row.cells.map((cell, cellIdx) => {
-		const normalizedCell = { ...cell }
-		// Append newline to single-line cells with a block node
-		if (
-			normalizedCell.lines.length === 1
-			&& [...normalizedCell.nodeTypes].some((type) => singleLineBlockNodeTypes.has(type))
-		) {
-			normalizedCell.lines.push('')
-			row.length = Math.max(row.length, 2)
-		}
+	const hasSingleLineBlockNode = row.cells.some((cell) => {
+		return cell.lines.length === 1
+			&& [...cell.nodeTypes].some((type) => singleLineBlockNodeTypes.has(type))
+	})
+	const rowLength = Math.max(row.length, hasSingleLineBlockNode ? 2 : 0)
+	const isMultilineRow = rowLength > 1
 
-		// Normalize cells to have the same number of lines
-		while (normalizedCell.lines.length < row.length) {
-			normalizedCell.lines.push('')
-		}
-		// Normalize lines in cell to have the same length
-		normalizedCell.lines.forEach((line, lineIdx) => {
-			if (
-				[...normalizedCell.nodeTypes].some((type) => !alignNodeTypes.has(type))
-			) {
-				// Enforced left alignment.
-				normalizedCell.lines[lineIdx] = line.padEnd(columnWidths[cellIdx])
-				return
+	return row.cells.map((cell, cellIdx) => {
+		const width = columnWidths[cellIdx]
+		// Multiline rows are parsed as block markdown, where >= 4 leading spaces
+		// start an indented code block, so enforce left alignment across the row.
+		const enforceLeftAlign = isMultilineRow
+			|| [...cell.nodeTypes].some((type) => !alignNodeTypes.has(type))
+
+		const lines = cell.lines.map((line) => {
+			if (enforceLeftAlign) {
+				return line.padEnd(width)
 			}
 
 			// Pad according to alignment
-			if (normalizedCell.align === 'center') {
-				const spaces = Math.max(columnWidths[cellIdx] - line.length, 0)
+			if (cell.align === 'center') {
+				const spaces = Math.max(width - line.length, 0)
 				const spacesStart = line.length + Math.floor(spaces / 2)
-				const spacesEnd = line.length + Math.ceil(spaces / 2)
-				normalizedCell.lines[lineIdx] = line
-					.padStart(spacesStart)
-					.padEnd(spacesEnd)
-			} else if (normalizedCell.align === 'right') {
-				normalizedCell.lines[lineIdx] = line.padStart(columnWidths[cellIdx])
+				return line.padStart(spacesStart).padEnd(width)
+			} else if (cell.align === 'right') {
+				return line.padStart(width)
 			} else {
-				normalizedCell.lines[lineIdx] = line.padEnd(columnWidths[cellIdx])
+				return line.padEnd(width)
 			}
 		})
-		return normalizedCell
+
+		// Normalize cells to have the same number of lines
+		if (lines.length < rowLength) {
+			const emptyLine = ' '.repeat(width)
+			while (lines.length < rowLength) {
+				lines.push(emptyLine)
+			}
+		}
+
+		return {
+			...cell,
+			lines,
+		}
 	})
 }
 
@@ -98,10 +101,12 @@ function rowToMarkdown(
 	row: Row,
 	columnWidths: number[],
 ) {
+	const normalizedCells = normalizeCells(row, columnWidths)
+	const rowLength = normalizedCells[0]?.lines.length ?? 0
+
 	// Write row line by line
-	for (let lineIdx = 0; lineIdx < row.length; lineIdx++) {
+	for (let lineIdx = 0; lineIdx < rowLength; lineIdx++) {
 		state.write('| ')
-		const normalizedCells = normalizeCells(row, columnWidths)
 		normalizedCells.forEach((cell, cellIdx) => {
 			state.write(cell.lines[lineIdx])
 			if (cellIdx < normalizedCells.length - 1) {
@@ -111,8 +116,8 @@ function rowToMarkdown(
 			}
 		})
 
-		// If this is a multline row and not the last line, add '\'
-		if (lineIdx < row.length - 1) {
+		// If this is a multiline row and not the last line, add '\'
+		if (lineIdx < rowLength - 1) {
 			state.write(' \\')
 		}
 		state.write('\n')
@@ -190,7 +195,12 @@ function tableToMarkdown(state: MarkdownSerializerState, node: Node) {
 				.map((line) => line.replace(/\|/g, '\\$&'))
 
 			row.length = Math.max(row.length, lines.length)
-			const lineLength = Math.max(...lines.map((line) => line.length))
+			let lineLength = 0
+			for (const line of lines) {
+				if (line.length > lineLength) {
+					lineLength = line.length
+				}
+			}
 			columnWidths[cellIdx] = Math.max(columnWidths[cellIdx], lineLength)
 			const align = node.attrs?.align ?? ''
 			row.cells.push({ md, lines, nodeTypes, align })
