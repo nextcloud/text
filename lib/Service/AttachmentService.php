@@ -592,6 +592,12 @@ readonly class AttachmentService {
 	 * @throws LockedException
 	 */
 	public function moveAttachments(File $source, File $target): void {
+		// A file at the root of its mount point (a share received as a single
+		// file) only relocates the mount point when it is moved: the file itself
+		// stays in place in its owner's storage, so the attachments must not follow.
+		if (trim($source->getInternalPath(), '/') === '') {
+			return;
+		}
 		// if the parent directory has changed
 		if ($source->getParent()->getPath() !== $target->getParent()->getPath()) {
 			try {
