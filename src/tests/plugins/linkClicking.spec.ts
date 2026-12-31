@@ -39,6 +39,20 @@ describe('linkClicking plugin', () => {
 		editor.destroy()
 	})
 
+	it('passes relative links as is', () => {
+		const { editor, openLink, link } = setup('<p><a href="../sub/page.md#section">Test</a></p>')
+		click(link)
+		expect(openLink).toHaveBeenCalledWith('../sub/page.md#section')
+		editor.destroy()
+	})
+
+	it('passes absolute paths resolved against the browser URL', () => {
+		const { editor, openLink, link } = setup('<p><a href="/apps/files/">Test</a></p>')
+		click(link)
+		expect(openLink).toHaveBeenCalledWith(new URL('/apps/files/', window.location.href).href)
+		editor.destroy()
+	})
+
 	it('does not open the link when text is selected', () => {
 		const { editor, openLink, link } = setup('<p><a href="https://example.org/">Test</a></p>')
 		const range = document.createRange()

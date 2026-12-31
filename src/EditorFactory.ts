@@ -6,6 +6,7 @@
 import type { Extension } from '@tiptap/core'
 import type { Node } from '@tiptap/pm/model'
 import type { Raw } from 'vue'
+import type { DocumentLinkHandler } from './helpers/relativeLinks.ts'
 import type { Connection } from './types/Connection.ts'
 
 import { translate as t } from '@nextcloud/l10n'
@@ -56,6 +57,7 @@ const editorProps = {
  * @param options.isEmbedded wether the editor is embedded as a preview
  * @param options.mentionSearch hook to perform searches for mentions
  * @param options.openLink hook called when opening a link
+ * @param options.documentLinkHandler resolves links relative to the document
  * @param options.noLazyImages load images right away
  */
 function createRichEditor({
@@ -65,6 +67,7 @@ function createRichEditor({
 	isEmbedded = false,
 	mentionSearch = undefined,
 	openLink = undefined,
+	documentLinkHandler = undefined,
 	noLazyImages = false,
 }: {
 	extensions?: Extension[]
@@ -73,6 +76,7 @@ function createRichEditor({
 	isEmbedded?: boolean
 	mentionSearch?: (query: string) => Promise<Record<string, string>>
 	openLink?: (href: string) => void
+	documentLinkHandler?: DocumentLinkHandler
 	noLazyImages?: boolean
 } = {}): Raw<Editor> {
 	return markRaw(new Editor({
@@ -84,6 +88,7 @@ function createRichEditor({
 				isEmbedded,
 				mentionSearch,
 				openLink,
+				documentLinkHandler,
 				noLazyImages,
 			}),
 			FocusTrap,

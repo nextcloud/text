@@ -106,7 +106,7 @@ import { useEditorMethods } from '../composables/useEditorMethods.ts'
 import { provideEditorWidth } from '../composables/useEditorWidth.ts'
 import { provideFileProps } from '../composables/useFileProps.ts'
 import { useIndexedDbProvider } from '../composables/useIndexedDbProvider.ts'
-import { useOpenLinkHandler } from '../composables/useOpenLinkHandler.ts'
+import { provideDocumentLinkHandler } from '../composables/useOpenLinkHandler.ts'
 import { provideSaveService } from '../composables/useSaveService.ts'
 import { provideSyncService } from '../composables/useSyncService.ts'
 import { useSyntaxHighlighting } from '../composables/useSyntaxHighlighting.ts'
@@ -297,7 +297,7 @@ export default defineComponent({
 			CollaborationCaret.configure({ provider: { awareness } }),
 		]
 		const mentionSearch = inject(HOOK_MENTION_SEARCH, undefined)
-		const { openLinkHandler } = useOpenLinkHandler()
+		const { openLinkHandler } = provideDocumentLinkHandler(() => props.relativePath)
 		const editor = isRichEditor
 			? createRichEditor({
 					connection,
@@ -306,6 +306,7 @@ export default defineComponent({
 					isEmbedded: props.isEmbedded,
 					mentionSearch,
 					openLink: openLinkHandler.openLink,
+					documentLinkHandler: openLinkHandler,
 					noLazyImages: props.noLazyImages,
 				})
 			: createPlainEditor({ language, extensions })

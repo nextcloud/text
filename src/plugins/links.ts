@@ -10,7 +10,7 @@ import type { EditorView } from '@tiptap/pm/view'
 
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { isMobileDevice } from '../helpers/isMobileDevice.js'
-import { isLinkToSelfWithHash } from '../helpers/links.js'
+import { isLinkToSelfWithHash, isRelativeHref } from '../helpers/links.js'
 import LinkBubblePluginView from './LinkBubblePluginView.js'
 import { activeLinkAtPos, activeLinkFromSelection } from './linkHelpers.js'
 
@@ -241,7 +241,9 @@ export function linkClicking(openLink: (href: string) => void = (href) => {
 						window.history.replaceState({}, '', url.href)
 					} else if (document.getSelection()?.isCollapsed !== false) {
 						// Don't open the link when the click finished a text selection
-						openLink(linkEl.href)
+						// Relative links are passed as is to resolve them relative to the document
+						const href = linkEl.dataset.relativeHref ?? linkEl.getAttribute('href')
+						openLink(href && isRelativeHref(href) ? href : linkEl.href)
 					}
 				},
 			},

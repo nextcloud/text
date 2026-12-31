@@ -80,6 +80,17 @@ function isLinkToSelfWithHash(href) {
 }
 
 /**
+ * Whether the href is relative to the document: no scheme, no absolute path, not only a fragment or query
+ *
+ * @param {string|null|undefined} href the link href
+ */
+function isRelativeHref(href) {
+	return !!href
+		&& !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(href)
+		&& !/^[/#?]/.test(href)
+}
+
+/**
  * Open links, to be used as custom click handler
  *
  * @param {string} href the link href
@@ -89,4 +100,4 @@ function openLink(href) {
 	window.open(linkUrl.href, '_blank')
 }
 
-export { domHref, fileIdUrl, isLinkToSelfWithHash, openLink, parseHref }
+export { domHref, fileIdUrl, isLinkToSelfWithHash, isRelativeHref, openLink, parseHref }

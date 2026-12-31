@@ -6,6 +6,7 @@
 import type { LinkOptions } from '@tiptap/extension-link'
 import type { Mark, Node } from '@tiptap/pm/model'
 import type { MarkdownSerializerState } from 'prosemirror-markdown'
+import type { DocumentLinkHandler } from '../helpers/relativeLinks.ts'
 
 import { getMarkRange, isMarkActive } from '@tiptap/core'
 import TipTapLink, { isAllowedUri } from '@tiptap/extension-link'
@@ -14,12 +15,14 @@ import { domHref, parseHref } from '../helpers/links.js'
 import { logger } from '../helpers/logger.ts'
 import { linkPill } from '../plugins/linkPill.ts'
 import { focusLinkBubbleInput, linkClicking } from '../plugins/links.ts'
+import { relativeLinkView } from './relativeLinkView.ts'
 
 export const PROTOCOLS_TO_LINK_TO = ['http:', 'https:', 'mailto:', 'tel:']
 
 export interface RelativePathLinkOptions extends LinkOptions {
 	relativePath?: string
 	openLink?: (href: string) => void
+	documentLinkHandler?: Pick<DocumentLinkHandler, 'resolveHref' | 'resolvedHref'>
 }
 
 const parentDefaults: LinkOptions = {
@@ -89,6 +92,7 @@ const Link = TipTapLink.extend<RelativePathLinkOptions>({
 			...this.parent?.(),
 			relativePath: undefined,
 			openLink: undefined,
+			documentLinkHandler: undefined,
 			...parentDefaults,
 			markdownLinks: true,
 		}
@@ -239,6 +243,11 @@ const Link = TipTapLink.extend<RelativePathLinkOptions>({
 					.run()
 			},
 		}
+	},
+
+	addMarkView() {
+		const { documentLinkHandler } = this.options
+		return (props) => relativeLinkView(props, documentLinkHandler)
 	},
 
 	addProseMirrorPlugins() {
