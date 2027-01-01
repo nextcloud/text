@@ -276,6 +276,7 @@
     "Delete this table" : "Delete this table",
     "Add row below" : "Add row below",
     "Show folder description" : "Show folder description",
+    "The latest edits could not be saved before comparing. Try again to compare the file as it is stored." : "The latest edits could not be saved before comparing. Try again to compare the file as it is stored.",
     "Text editor" : "Text editor",
     "Removed" : "Removed",
     "Added" : "Added",

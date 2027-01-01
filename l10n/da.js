@@ -278,6 +278,7 @@ OC.L10N.register(
     "Delete this table" : "Slet denne tabel",
     "Add row below" : "Tilføj række nedenfor",
     "Show folder description" : "Vis mappebeskrivelse",
+    "The latest edits could not be saved before comparing. Try again to compare the file as it is stored." : "De seneste ændringer kunne ikke gemmes før sammenligningen. Prøv igen for at sammenligne den gemte udgave af filen.",
     "Text editor" : "Teksteditor",
     "Removed" : "Fjernet",
     "Added" : "Tilføjet",

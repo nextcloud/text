@@ -278,6 +278,7 @@ OC.L10N.register(
     "Delete this table" : "Zmazať túto tabuľku",
     "Add row below" : "Pridať riadok pod",
     "Show folder description" : "Zobraziť popis priečinka",
+    "The latest edits could not be saved before comparing. Try again to compare the file as it is stored." : "Najnovšie úpravy sa pred porovnaním nepodarilo uložiť. Skúste súbor porovnať znova v stave, v akom je uložený.",
     "Text editor" : "Textový editor",
     "Removed" : "Odstránené",
     "Added" : "Pridané",
