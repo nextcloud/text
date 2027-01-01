@@ -278,6 +278,7 @@ OC.L10N.register(
     "Delete this table" : "删除此表",
     "Add row below" : "在下方新增一列",
     "Show folder description" : "顯示資料夾描述",
+    "The latest edits could not be saved before comparing. Try again to compare the file as it is stored." : "比較前未能儲存最新修改。請再試一次，以比較檔案目前已儲存的版本。",
     "Text editor" : "文字編輯器",
     "Removed" : "移除了",
     "Added" : "添加了",
