@@ -278,6 +278,7 @@ OC.L10N.register(
     "Delete this table" : "Удалить таблицу",
     "Add row below" : "Добавить строку ниже",
     "Show folder description" : "Показывать описание папки",
+    "The latest edits could not be saved before comparing. Try again to compare the file as it is stored." : "Не удалось сохранить последние изменения перед сравнением. Повторите попытку, чтобы сравнить файл в сохранённом виде.",
     "Text editor" : "Редактор текста",
     "Removed" : "Удалено",
     "Added" : "Добавлено",
