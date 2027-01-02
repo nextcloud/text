@@ -9,12 +9,16 @@ import axios from '@nextcloud/axios'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope } from 'vue'
+import { createComparisonSession } from '../../comparison/session.ts'
 import { useSharedComparison } from '../../comparison/sharedComparison.ts'
 import { trackClosingSave } from '../../helpers/closingSaves.ts'
 
 vi.mock('../../comparison/session.ts', () => ({
 	createComparisonSession: vi.fn((before: string, after: string) => ({ before, after, destroy: vi.fn() })),
 }))
+vi.mock('@nextcloud/viewer', () => ({ getViewer: () => new EventTarget() }))
+vi.mock('@nextcloud/auth', async (importOriginal) => ({ ...await importOriginal<object>(), getCurrentUser: () => ({ uid: 'alice' }) }))
+vi.mock('@nextcloud/sharing/public', () => ({ isPublicShare: () => false }))
 
 const base = { source: 'https://cloud.example/v/1', encodedSource: 'https://cloud.example/v/1', path: '/plan.md' } as unknown as IFile
 const file = { source: 'https://cloud.example/f/plan.md', encodedSource: 'https://cloud.example/f/plan.md', path: '/plan.md' } as unknown as IFile
@@ -32,6 +36,29 @@ afterEach(() => {
 })
 
 describe('useSharedComparison', () => {
+	it('shows only the latest of overlapping reloads', async () => {
+		let late!: (data: string) => void
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: 'newest', headers: {} })
+		const reloaded = { ...file, source: 'https://cloud.example/f/reloaded.md' } as unknown as IFile
+		const scope = effectScope()
+		const comparison = scope.run(() => useSharedComparison(base, reloaded))!
+		await settle()
+
+		// The first reload still fetches the newer file when the second one ends
+		get.mockResolvedValueOnce({ data: 'old', headers: {} }).mockReturnValueOnce(new Promise((resolve) => {
+			late = (data) => resolve({ data, headers: {} })
+		}) as never)
+		comparison.reload()
+		await settle()
+		comparison.reload()
+		await settle()
+		late('stale')
+		await flushPromises()
+
+		expect(comparison.texts.value?.after.text).toBe('newest')
+		scope.stop()
+	})
+
 	it('loads the file again only once the viewer shows a newer state than the one it loaded', async () => {
 		// The editor the comparison replaces saved the file, so the viewer shows it at its new etag
 		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: new TextEncoder().encode('text').buffer, headers: { etag: '"after-save"' } })
@@ -52,10 +79,13 @@ describe('useSharedComparison', () => {
 
 	it('loads the newer file once every editor closing on it has saved it', async () => {
 		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: 'saved', headers: {} })
-		const edited = { ...file, source: 'https://cloud.example/f/edited.md', encodedSource: 'https://cloud.example/f/edited.md', fileid: 7 } as unknown as IFile
+		const source = 'https://cloud.example/remote.php/dav/files/alice/Notes/edited.md'
+		const edited = { ...file, source, encodedSource: source, path: '/Notes/edited.md', fileid: 7 } as unknown as IFile
+		const version = 'https://cloud.example/remote.php/dav/versions/alice/versions/7/100'
+		const older = { source: version, encodedSource: version, path: '/100', fileid: 7 } as unknown as IFile
 		let saved!: () => void
 		const scope = effectScope()
-		const comparison = scope.run(() => useSharedComparison(base, edited))!
+		scope.run(() => useSharedComparison(older, edited))
 		// The viewer closes the editors after the comparison started: one still saves, another closes without changes
 		trackClosingSave(7, new Promise<boolean>((resolve) => {
 			saved = () => resolve(true)
@@ -67,8 +97,10 @@ describe('useSharedComparison', () => {
 		saved()
 		await settle()
 		// Files come without caching rules: a stale copy would not show the save
-		expect(get).toHaveBeenCalledWith(edited.encodedSource, expect.objectContaining({ headers: { 'Cache-Control': 'no-cache' } }))
-		expect(comparison.session.value).toMatchObject({ after: 'saved' })
+		expect(get).toHaveBeenCalledWith(source, expect.objectContaining({ headers: { 'Cache-Control': 'no-cache' } }))
+		// Links and images resolve from the current file's folder, without asking for its versions
+		expect(get).toHaveBeenCalledTimes(2)
+		expect(createComparisonSession).toHaveBeenLastCalledWith('saved', 'saved', { filePath: '/Notes/edited.md' })
 		scope.stop()
 	})
 
@@ -91,6 +123,26 @@ describe('useSharedComparison', () => {
 		await settle()
 		expect(again.error.value).toBe(false)
 		expect(get).toHaveBeenCalledTimes(2)
+		scope.stop()
+	})
+
+	it('compares two old versions with links from the file\'s folder, without waiting for a save of the current file', async () => {
+		const version = (revision: number) => {
+			const source = `https://cloud.example/remote.php/dav/versions/alice/versions/12/${revision}`
+			// An old version's node only knows its revision
+			return { source, encodedSource: source, path: `/${revision}`, fileid: 12 } as unknown as IFile
+		}
+		// The editor of the current file is still saving, and never ends
+		trackClosingSave(12, new Promise<boolean>(() => {}))
+		vi.spyOn(axios, 'get').mockImplementation(async (url: string) => url.includes('/ocs/v2.php/apps/text/versions/12')
+			? { data: { ocs: { data: { path: '/Notes/plan.md', versions: [], versionsAvailable: true } } } }
+			: { data: url.endsWith('/100') ? 'older' : 'newer', headers: {} })
+		const scope = effectScope()
+		const comparison = scope.run(() => useSharedComparison(version(100), version(200)))!
+		await settle()
+
+		expect(comparison.error.value).toBe(false)
+		expect(createComparisonSession).toHaveBeenLastCalledWith('older', 'newer', { filePath: '/Notes/plan.md' })
 		scope.stop()
 	})
 
