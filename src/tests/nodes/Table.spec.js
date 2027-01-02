@@ -122,6 +122,147 @@ describe('Table extension', () => {
 		expect(markdownThroughEditor(table)).toBe(table)
 	})
 
+	test('center-aligned multiline table cell is not rendered as a code block', ({ editor, serializeMarkdown, markdownThroughEditor }) => {
+		editor.commands.setContent(
+			'<table>'
+			+ '<thead><tr><th style="text-align:center">Notes</th><th>Status</th></tr></thead>'
+			+ '<tbody><tr><td style="text-align:center"><p>Short</p><p>This is a longer paragraph.</p></td><td><p>Open</p></td></tr></tbody>'
+			+ '</table>',
+		)
+
+		const expected = `
+|            Notes            | Status |
+|:---------------------------:|--------|
+| Short                       | Open   | \\
+|                             |        | \\
+| This is a longer paragraph. |        |
+`.trimStart()
+
+		const serialized = serializeMarkdown()
+		expect(serialized).toBe(expected)
+
+		const rendered = markdownit.render(serialized)
+		expect(rendered).not.toContain('<pre>')
+		expect(rendered).not.toContain('<code>')
+		expect(rendered).toContain('<td style="text-align:center">\n<p>Short</p>\n<p>This is a longer paragraph.</p>\n</td>')
+		expect(markdownThroughEditor(serialized)).toBe(expected)
+	})
+
+	test('right-aligned multiline row and adjacent single-line block node do not render plain paragraphs as code blocks', ({ editor, serializeMarkdown, markdownThroughEditor }) => {
+		editor.commands.setContent(
+			'<table>'
+			+ '<thead><tr><th style="text-align:right">Amount</th><th style="text-align:right">Notes</th><th>Details</th></tr></thead>'
+			+ '<tbody>'
+			+ '<tr><td style="text-align:right"><p>1</p></td><td style="text-align:right"><p>Short</p><p>This is a longer paragraph.</p></td><td><p>Open</p></td></tr>'
+			+ '<tr><td style="text-align:right"><p>2</p></td><td style="text-align:right"><p>Brief</p></td><td><ul><li><p>item</p></li></ul></td></tr>'
+			+ '<tr><td style="text-align:right"><p>3</p></td><td style="text-align:right"><p>Done</p></td><td><p>Closed</p></td></tr>'
+			+ '</tbody>'
+			+ '</table>',
+		)
+
+		const expected = `
+| Amount |                       Notes | Details |
+|-------:|----------------------------:|---------|
+| 1      | Short                       | Open    | \\
+|        |                             |         | \\
+|        | This is a longer paragraph. |         |
+| 2      | Brief                       | - item  | \\
+|        |                             |         |
+|      3 |                        Done | Closed  |
+`.trimStart()
+
+		const serialized = serializeMarkdown()
+		expect(serialized).toBe(expected)
+
+		const rendered = markdownit.render(serialized)
+		expect(rendered).not.toContain('<pre>')
+		expect(rendered).not.toContain('<code>')
+		expect(rendered).toContain('<td style="text-align:right">\n<p>1</p>\n</td>')
+		expect(rendered).toContain('<td style="text-align:right">\n<p>Short</p>\n<p>This is a longer paragraph.</p>\n</td>')
+		expect(rendered).toContain('<td style="text-align:right">\n<p>Brief</p>\n</td>')
+		expect(markdownThroughEditor(serialized)).toBe(expected)
+	})
+
+	test('single-line center-aligned cells pad both leading and trailing spaces to column width', ({ editor, serializeMarkdown, markdownThroughEditor }) => {
+		editor.commands.setContent(
+			'<table>'
+			+ '<thead><tr><th style="text-align:center">Title</th><th style="text-align:center">Note</th></tr></thead>'
+			+ '<tbody>'
+			+ '<tr><td style="text-align:center"><p>A</p></td><td style="text-align:center"><p></p></td></tr>'
+			+ '<tr><td style="text-align:center"><p>Even</p></td><td style="text-align:center"><p>Wide column</p></td></tr>'
+			+ '<tr><td style="text-align:center"><p>Longer title</p></td><td style="text-align:center"><p>x</p></td></tr>'
+			+ '</tbody>'
+			+ '</table>',
+		)
+
+		const expected = `
+|    Title     |    Note     |
+|:------------:|:-----------:|
+|      A       |             |
+|     Even     | Wide column |
+| Longer title |      x      |
+`.trimStart()
+
+		const serialized = serializeMarkdown()
+		expect(serialized).toBe(expected)
+		expect(markdownThroughEditor(serialized)).toBe(expected)
+	})
+
+	test('center-aligned multiline cells preserve escaped pipes, nested lists, blockquotes, code blocks, and CRLF input', ({ editor, serializeMarkdown, markdownThroughEditor }) => {
+		const crlfInput = [
+			'|            Notes            |          Blocks          |',
+			'|:---------------------------:|:------------------------:|',
+			'| a \\| b                      | * item 1                 | \\',
+			'|                             |   * nested               | \\',
+			'| This is a longer \\| line.   |                          | \\',
+			'|                             | > quote                  |',
+			'| Short                       | ```js                    | \\',
+			'|                             | const x = 1              | \\',
+			'|                             | ```                      |',
+			'',
+			'    indented code outside table',
+			'',
+		].join('\r\n')
+
+		editor.commands.setContent(markdownit.render(crlfInput))
+		const serialized = serializeMarkdown()
+		expect(serialized).not.toContain('\r')
+
+		const rendered = markdownit.render(serialized)
+		expect(rendered).toContain('<p>a | b</p>')
+		expect(rendered).toContain('<p>This is a longer | line.</p>')
+		expect(rendered).toContain('<p>Short</p>')
+		expect(rendered).toContain('<pre><code class="language-js">const x = 1\n</code></pre>')
+		expect(rendered).toContain('<blockquote>\n<p>quote</p>\n</blockquote>')
+		expect(rendered).toContain('indented code outside table')
+		expect(markdownThroughEditor(serialized)).toBe(serialized)
+	})
+
+	test('large center-aligned multiline table cell serializes cleanly without code blocks', ({ editor, serializeMarkdown }) => {
+		const paragraphs = Array.from({ length: 200 }, (_, i) => `<p>L${i}</p>`)
+		paragraphs.push('<p>This is a much longer final paragraph line.</p>')
+		editor.commands.setContent(
+			'<table>'
+			+ '<thead><tr><th style="text-align:center">Notes</th><th>Status</th></tr></thead>'
+			+ `<tbody><tr><td style="text-align:center">${paragraphs.join('')}</td><td><p>Open</p></td></tr></tbody>`
+			+ '</table>',
+		)
+
+		const serialized = serializeMarkdown()
+		const lines = serialized.trimEnd().split('\n')
+		// Header + separator + 201 paragraphs + 200 blank separator lines
+		expect(lines).toHaveLength(2 + 401)
+		expect(lines[2]).toBe('| L0                                          | Open   | \\')
+		expect(lines[lines.length - 1]).toBe('| This is a much longer final paragraph line. |        |')
+
+		const rendered = markdownit.render(serialized)
+		expect(rendered).not.toContain('<pre>')
+		expect(rendered).not.toContain('<code>')
+		expect(rendered).toContain('<p>L0</p>')
+		expect(rendered).toContain('<p>L199</p>')
+		expect(rendered).toContain('<p>This is a much longer final paragraph line.</p>')
+	})
+
 	test('Load into editor', ({ editor, expectDocument }) => {
 		editor.commands.setContent(markdownit.render(input))
 
