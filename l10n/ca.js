@@ -278,6 +278,7 @@ OC.L10N.register(
     "Delete this table" : "Suprimeix aquesta taula",
     "Add row below" : "Afegeix una fila a continuació",
     "Show folder description" : "Mostra la descripció de la carpeta",
+    "The latest edits could not be saved before comparing. Try again to compare the file as it is stored." : "No s’han pogut desar els darrers canvis abans de fer la comparació. Torneu-ho a provar per comparar el fitxer tal com està desat.",
     "Text editor" : "Editor de text",
     "Removed" : "Suprimit",
     "Added" : "Afegit",
