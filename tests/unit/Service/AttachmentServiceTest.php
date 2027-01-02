@@ -490,4 +490,87 @@ class AttachmentServiceTest extends TestCase {
 		$result = $service->insertAttachmentFile($this->createContext($textFile), '/' . $name, $user);
 		$this->assertSame($isImage, $result['isImage']);
 	}
+	public function testMoveAttachmentsSkipsFileAtMountRoot(): void {
+		// A share received as a single file is the root of its mount point:
+		// moving it only relocates the mount, the attachments must not follow.
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->expects(self::never())->method('getUserFolder');
+
+		$source = $this->createMock(File::class);
+		$source->method('getInternalPath')->willReturn('');
+		$target = $this->createMock(File::class);
+
+		$service = $this->createService($rootFolder);
+		$service->moveAttachments($source, $target);
+	}
+
+	public function testMoveAttachmentsSkipsFileAtMountRootWithSlash(): void {
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->expects(self::never())->method('getUserFolder');
+
+		$source = $this->createMock(File::class);
+		$source->method('getInternalPath')->willReturn('/');
+		$target = $this->createMock(File::class);
+
+		$service = $this->createService($rootFolder);
+		$service->moveAttachments($source, $target);
+	}
+
+	public function testMoveAttachmentsFollowsOwnerMove(): void {
+		$attachmentFolder = $this->createMock(Folder::class);
+		$attachmentFolder->method('getName')->willReturn('.attachments.1');
+
+		$projectFolder = $this->createMock(Folder::class);
+		$projectFolder->method('getId')->willReturn(100);
+		$projectFolder->method('nodeExists')->with('.attachments.1')->willReturn(true);
+		$projectFolder->method('get')->with('.attachments.1')->willReturn($attachmentFolder);
+		$attachmentFolder->method('getParent')->willReturn($projectFolder);
+
+		$ownerTextFile = $this->createMock(File::class);
+		$ownerTextFile->method('getParent')->willReturn($projectFolder);
+		$userFolder = $this->createMock(IUserFolder::class);
+		$userFolder->method('getFirstNodeById')->with(1)->willReturn($ownerTextFile);
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->method('getUserFolder')->with('user')->willReturn($userFolder);
+
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('user');
+
+		$sourceParent = $this->createMock(Folder::class);
+		$sourceParent->method('getPath')->willReturn('/user/files/Project');
+		$sourceParent->method('getId')->willReturn(100);
+		$source = $this->createMock(File::class);
+		$source->method('getInternalPath')->willReturn('files/Project/note.md');
+		$source->method('getId')->willReturn(1);
+		$source->method('getOwner')->willReturn($user);
+		$source->method('getParent')->willReturn($sourceParent);
+
+		$targetParent = $this->createMock(Folder::class);
+		$targetParent->method('getPath')->willReturn('/user/files/Archive');
+		$target = $this->createMock(File::class);
+		$target->method('getParent')->willReturn($targetParent);
+
+		$attachmentFolder->expects(self::once())
+			->method('move')
+			->with('/user/files/Archive/.attachments.1');
+
+		$service = $this->createService($rootFolder);
+		$service->moveAttachments($source, $target);
+	}
+
+	public function testMoveAttachmentsStaysWhenParentUnchanged(): void {
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->expects(self::never())->method('getUserFolder');
+
+		$parent = $this->createMock(Folder::class);
+		$parent->method('getPath')->willReturn('/user/files/Project');
+		$source = $this->createMock(File::class);
+		$source->method('getInternalPath')->willReturn('files/Project/note.md');
+		$source->method('getParent')->willReturn($parent);
+		$target = $this->createMock(File::class);
+		$target->method('getParent')->willReturn($parent);
+
+		$service = $this->createService($rootFolder);
+		$service->moveAttachments($source, $target);
+	}
 }
