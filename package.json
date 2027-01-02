@@ -81,7 +81,7 @@
     "debounce": "^4.0.0",
     "escape-html": "^1.0.3",
     "highlight.js": "^11.13.0",
-    "katex": "^0.19.1",
+    "katex": "^0.19.4",
     "lib0": "^0.2.121",
     "lowlight": "^3.3.0",
     "markdown-it": "^15.2.0",
