@@ -136,7 +136,7 @@ export default {
 			.querySelector('meta[name="viewport"]')
 			.setAttribute(
 				'content',
-				'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0',
+				'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover',
 			)
 	},
 
@@ -204,6 +204,11 @@ body {
 	height: 100%;
 	position: fixed;
 	overflow: auto;
+	box-sizing: border-box;
+	padding-top: env(safe-area-inset-top);
+	padding-right: max(var(--default-grid-baseline), env(safe-area-inset-right));
+	padding-bottom: env(safe-area-inset-bottom);
+	padding-left: max(var(--default-grid-baseline), env(safe-area-inset-left));
 
 	&:deep(.text-editor) {
 		height: 100%;
