@@ -329,7 +329,7 @@ OC.L10N.register(
     "Add folder description" : "新增資料夾描述",
     "\"{name}\" already exist!" : "「{name}」已存在！",
     "Created \"{name}\"" : "已建立「{name}」",
-    "Copied to the clipboard" : "已複製到剪貼板",
+    "Copied to the clipboard" : "已複製到剪貼簿",
     "Could not copy to the clipboard" : "無法複製到剪貼簿",
     "Front matter" : "前言",
     "A table was pasted into a table. Nested tables are not supported." : "表格被貼上到表格中。不支援巢狀表格。",
