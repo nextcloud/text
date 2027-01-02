@@ -3,12 +3,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import type { Editor } from '@tiptap/core'
 import type { SaveService } from '../../services/SaveService.ts'
 import type { EventTypes, SyncService } from '../../services/SyncService.ts'
 import type { Connection } from '../../types/Connection.ts'
 import type { Document } from '../../types/Document.ts'
 
+import { Editor, Extension } from '@tiptap/core'
+import DocumentExtension from '@tiptap/extension-document'
+import Paragraph from '@tiptap/extension-paragraph'
+import Text from '@tiptap/extension-text'
+import { Plugin } from '@tiptap/pm/state'
 import { mount } from '@vue/test-utils'
 import mitt from 'mitt'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -32,14 +36,14 @@ const connection = shallowRef<Connection | undefined>({
  *
  * @param options options
  * @param options.version version on the stupped sync service
+ * @param options.editor editor that emits updates
  */
-function setup({ version = 2 } = {}) {
+function setup({ version = 2, editor = { on: vi.fn(), off: vi.fn() } as unknown as Editor } = {}) {
 	const syncService = {
 		bus: mitt<EventTypes>(),
 		version,
 		sendRemainingSteps: vi.fn(async () => {}),
 	}
-	const editor = { on: vi.fn(), off: vi.fn() }
 	const setDirty = vi.fn<(val: boolean) => Promise<void>>(async () => {})
 	let saveService: SaveService | undefined
 	mount(defineComponent({
@@ -47,7 +51,7 @@ function setup({ version = 2 } = {}) {
 		setup() {
 			({ saveService } = provideSaveService(
 				connection,
-				editor as unknown as Editor,
+				editor,
 				syncService as unknown as SyncService,
 				() => 'content',
 				new Doc(),
@@ -71,6 +75,45 @@ describe('provideSaveService', () => {
 	afterEach(() => {
 		vi.useRealTimers()
 		vi.clearAllMocks()
+	})
+
+	it.each([false, true])('does not autosave when editability changes to %s', async (editable) => {
+		const editor = new Editor({
+			editable: !editable,
+			extensions: [DocumentExtension, Paragraph, Text],
+		})
+		setup({ editor, version: -1 })
+
+		editor.setEditable(editable)
+		expect(editor.isEditable).toBe(editable)
+		await vi.advanceTimersByTimeAsync(1000)
+		editor.destroy()
+
+		expect(saveApi.save).not.toHaveBeenCalled()
+	})
+
+	it.each([false, true])('autosaves a content change (appended: %s)', async (append) => {
+		const editor = new Editor({
+			extensions: [DocumentExtension, Paragraph, Text, Extension.create({
+				addProseMirrorPlugins: () => [new Plugin({
+					appendTransaction: (transactions, _oldState, state) => transactions.some((tr) => tr.getMeta('appendText'))
+						? state.tr.insertText('Edit', 1)
+						: null,
+				})],
+			})],
+		})
+		setup({ editor })
+
+		if (append) {
+			editor.view.dispatch(editor.state.tr.setMeta('appendText', true))
+		} else {
+			editor.commands.insertContent('Edit')
+		}
+		expect(editor.getText()).toBe('Edit')
+		await vi.advanceTimersByTimeAsync(1000)
+		editor.destroy()
+
+		expect(saveApi.save).toHaveBeenCalledOnce()
 	})
 
 	it('is dirty while local changes are pending', async () => {
